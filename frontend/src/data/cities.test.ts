@@ -91,9 +91,10 @@ describe("catalog and map calibration", () => {
 
   it("projects known coordinates onto the supplied 600x600 map", () => {
     expect(MAP_VIEWBOX).toBe(600);
-    expect(projectLatLng(backendCity("marrakech").lat, backendCity("marrakech").lng)).toEqual(
-      { x: 56.3, y: 30.48 },
-    );
+    expect(projectLatLng(backendCity("marrakech").lat, backendCity("marrakech").lng)).toEqual({
+      x: 56.3,
+      y: 30.48,
+    });
     expect(projectLatLng(backendCity("fes").lat, backendCity("fes").lng)).toEqual({
       x: 74.39,
       y: 15.78,
