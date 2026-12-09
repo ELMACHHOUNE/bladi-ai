@@ -1,0 +1,196 @@
+import { motion, useReducedMotion, useSpring } from "motion/react";
+import { Sparkles } from "lucide-react";
+import { useRef } from "react";
+
+import { GuideAvatar } from "@/components/GuideAvatar";
+import { ZellijPattern } from "@/components/ZellijPattern";
+import { getPortraitAsset, mainGuide } from "@/data/characters";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { cn, format } from "@/lib/utils";
+import type { CatalogEntry, CharacterState } from "@/types";
+
+interface CharacterStageProps {
+  entry: CatalogEntry;
+  characterState: CharacterState;
+  reaction: string | null;
+  isStreaming: boolean;
+  isThinking: boolean;
+  onReact: () => void;
+  className?: string;
+}
+
+const animations: Record<
+  CharacterState,
+  { y?: number[]; rotate?: number[]; scale?: number[]; opacity?: number }
+> = {
+  idle: { y: [0, -4, 0], rotate: [0, 0.45, 0] },
+  greeting: { y: [0, -8, 0], scale: [1, 1.035, 1] },
+  listening: { rotate: [-1.1, 1.1, -1.1], y: [0, -1, 0] },
+  thinking: { y: [0, -2, 0], rotate: [-0.7, 0.7, -0.7] },
+  talking: { y: [0, -3, 0], scale: [1, 1.012, 1] },
+  error: { opacity: 0.82 },
+};
+
+const durations: Record<CharacterState, number> = {
+  idle: 5.5,
+  greeting: 1.8,
+  listening: 4.2,
+  thinking: 2.4,
+  talking: 1.05,
+  error: 0,
+};
+
+export function CharacterStage({
+  entry,
+  characterState,
+  reaction,
+  isStreaming,
+  isThinking,
+  onReact,
+  className,
+}: CharacterStageProps) {
+  const { language, t } = useLanguage();
+  const reduced = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rotateX = useSpring(0, { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(0, { stiffness: 150, damping: 20 });
+
+  const portrait = getPortraitAsset(entry.id);
+  const isMorocco = entry.id === "morocco";
+  const persona = entry.persona.name[language];
+  const city = isMorocco ? entry.names[language] : entry.names[language];
+  const showMainArtwork = isMorocco && mainGuide.hasArtwork;
+
+  const bubbleText = reaction
+    ? reaction
+    : isThinking
+      ? `${t.chat.thinking}…`
+      : isStreaming
+        ? `${t.chat.typing}…`
+        : entry.greetings[language];
+
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (reduced || event.pointerType === "touch" || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    rotateY.set(x * 4);
+    rotateX.set(y * -3);
+  }
+
+  function resetTilt() {
+    rotateX.set(0);
+    rotateY.set(0);
+  }
+
+  const activeAnimation = reduced ? undefined : animations[characterState];
+
+  return (
+    <div
+      ref={stageRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
+      className={cn(
+        "relative shrink-0 overflow-hidden border-b border-border bg-cream-deep/55 px-4 py-3",
+        className,
+      )}
+    >
+      <ZellijPattern className="text-terracotta" opacity={0.075} tile={52} />
+      <div
+        className="pointer-events-none absolute inset-x-[8%] bottom-3 top-2 rounded-t-full border border-border/70"
+        aria-hidden="true"
+      />
+      <div className="relative flex h-[clamp(128px,20vh,188px)] items-end gap-3">
+        <button
+          type="button"
+          onClick={onReact}
+          aria-label={t.character.reactAria}
+          className="group relative z-10 flex h-full w-[34%] min-w-[104px] max-w-[172px] shrink-0 items-end justify-center rounded-t-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cream-deep"
+        >
+          <span className="pointer-events-none absolute bottom-0 left-1/2 size-[72%] -translate-x-1/2 rounded-full bg-terracotta/10 blur-2xl" />
+          <motion.div
+            style={{ rotateX, rotateY, transformPerspective: 900 }}
+            animate={activeAnimation}
+            transition={
+              activeAnimation
+                ? {
+                    duration: durations[characterState],
+                    repeat:
+                      characterState === "greeting" || characterState === "error"
+                        ? 0
+                        : Infinity,
+                    ease: "easeInOut",
+                  }
+                : undefined
+            }
+            whileTap={reduced ? undefined : { scale: 0.97 }}
+            className="relative flex h-full w-full origin-bottom items-end justify-center"
+          >
+            {portrait?.hasArtwork ? (
+              <picture>
+                <source srcSet={portrait.svg} type="image/svg+xml" />
+                <img
+                  src={portrait.png}
+                  alt={format(t.featured.imageAlt, { name: persona, city })}
+                  draggable={false}
+                  className="h-full w-auto max-w-none select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
+                />
+              </picture>
+            ) : showMainArtwork ? (
+              <picture>
+                <source srcSet={mainGuide.svg} type="image/svg+xml" />
+                <img
+                  src={mainGuide.png}
+                  alt={t.character.mainLabel}
+                  draggable={false}
+                  className="h-full w-auto max-w-none select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
+                />
+              </picture>
+            ) : (
+              <GuideAvatar
+                name={persona}
+                city={city}
+                accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
+                variant={isMorocco ? "main" : "city"}
+                size="xl"
+                decorative
+                className="h-[88%] w-auto min-w-[88px] max-w-[148px] rounded-t-full rounded-b-[1.6rem] border-terracotta/20 bg-background/55"
+              />
+            )}
+          </motion.div>
+        </button>
+
+        <div
+          className="relative z-10 mb-1 min-w-0 flex-1 self-center rounded-[1.4rem] rounded-es-md border border-border bg-background/95 p-3 shadow-[0_12px_28px_-24px_rgba(27,27,47,0.7)] sm:p-3.5"
+          aria-live="polite"
+        >
+          <span
+            className="absolute -start-1.5 bottom-5 size-3 rotate-45 border-b border-s border-border bg-background/95"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-sans text-[0.58rem] font-bold uppercase tracking-[0.16em] text-terracotta">
+              <Sparkles className="size-3" />
+              {t.chat.greetingLabel}
+            </span>
+            <span className="rounded-full border border-border bg-card px-2 py-0.5 font-sans text-[0.55rem] font-semibold text-muted-foreground">
+              {t.character.states[characterState]}
+            </span>
+          </div>
+          <p
+            dir="auto"
+            className={cn(
+              "mt-2 line-clamp-4 text-sm leading-6 text-foreground sm:line-clamp-5",
+              reaction && "font-medium",
+            )}
+          >
+            {bubbleText}
+          </p>
+          <p className="mt-1.5 hidden font-sans text-[0.55rem] text-muted-foreground sm:block">
+            {t.chat.characterHint}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

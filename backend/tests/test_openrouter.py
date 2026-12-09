@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+
+from app.core.config import Settings
+from app.core.errors import UpstreamError
+from app.services.openrouter import OpenRouterService
+
+
+def _settings() -> Settings:
+    return Settings(
+        openrouter_api_key="test-key-not-real",
+        openrouter_model="test/model",
+        app_url="http://localhost:5173",
+        app_name="Halqa Test",
+    )
+
+
+def _sse_body() -> bytes:
+    chunks = [
+        {"model": "test/model", "choices": [{"delta": {"content": "Salam "}}]},
+        {"choices": [{"delta": {"content": "Marrakech."}}]},
+        {
+            "choices": [{"delta": {}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14},
+        },
+    ]
+    lines = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks]
+    lines.append("data: [DONE]\n\n")
+    return "".join(lines).encode()
+
+
+@pytest.mark.asyncio
+async def test_start_stream_parses_tokens_and_done() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["authorization"] = request.headers.get("authorization")
+        captured["referer"] = request.headers.get("http-referer")
+        captured["title"] = request.headers.get("x-title")
+        captured["payload"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=_sse_body(),
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    stream = await service.start_stream(
+        [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "hi"},
+        ]
+    )
+    events = [event async for event in stream.events()]
+    await client.aclose()
+
+    assert [event.type for event in events] == ["token", "token", "done"]
+    assert "".join(event.delta for event in events if event.type == "token") == "Salam Marrakech."
+    assert events[-1].metadata["finish_reason"] == "stop"
+    assert events[-1].metadata["usage"]["total_tokens"] == 14
+    assert captured["authorization"] == "Bearer test-key-not-real"
+    assert captured["referer"] == "http://localhost:5173"
+    assert captured["title"] == "Halqa Test"
+    payload = captured["payload"]
+    assert payload["stream"] is True
+    assert payload["model"] == "test/model"
+
+
+@pytest.mark.asyncio
+async def test_upstream_429_is_sanitized() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, content=b'{"error":{"message":"secret upstream text"}}')
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    with pytest.raises(UpstreamError) as exc_info:
+        await service.start_stream([{"role": "user", "content": "hi"}])
+    await client.aclose()
+    assert exc_info.value.code == "rate_limited"
+    assert "secret upstream text" not in exc_info.value.message
+
+
+@pytest.mark.asyncio
+async def test_upstream_authentication_error() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, content=b"{}")
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    with pytest.raises(UpstreamError) as exc_info:
+        await service.start_stream([{"role": "user", "content": "hi"}])
+    await client.aclose()
+    assert exc_info.value.code == "upstream_auth_failed"
+
+
+@pytest.mark.asyncio
+async def test_provider_error_event_raises() -> None:
+    body = b'data: {"error":{"message":"provider exploded with key sk-secret"}}\n\n'
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=body)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    stream = await service.start_stream([{"role": "user", "content": "hi"}])
+    with pytest.raises(UpstreamError) as exc_info:
+        async for _ in stream.events():
+            pass
+    await client.aclose()
+    assert "sk-secret" not in exc_info.value.message
+
+
+@pytest.mark.asyncio
+async def test_non_streaming_completion() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "test/model",
+                "choices": [
+                    {"message": {"content": "A complete answer."}, "finish_reason": "stop"}
+                ],
+                "usage": {"total_tokens": 12},
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    completion = await service.complete([{"role": "user", "content": "hi"}])
+    await client.aclose()
+    assert completion.text == "A complete answer."
+    assert completion.metadata["finish_reason"] == "stop"
+
+
+@pytest.mark.asyncio
+async def test_closing_generator_closes_upstream_response() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=_sse_body())
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    stream = await service.start_stream([{"role": "user", "content": "hi"}])
+    generator = stream.events()
+    first = await anext(generator)
+    assert first.type == "token"
+    await generator.aclose()
+    assert stream._response.is_closed
+    await client.aclose()

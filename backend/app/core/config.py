@@ -1,0 +1,69 @@
+"""Typed application configuration loaded from environment variables."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """Runtime settings for HALQA.
+
+    Values come from ``backend/.env`` (or real process environment variables,
+    which take precedence). No secret is ever sent to the browser.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=str(BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    openrouter_api_key: str = ""
+    openrouter_model: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    app_name: str = "Halqa"
+    app_url: str = "http://localhost:5173"
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    max_output_tokens: int = Field(default=700, ge=64, le=4000)
+    max_message_chars: int = Field(default=1500, ge=1, le=8000)
+    max_history_messages: int = Field(default=10, ge=0, le=40)
+    max_history_chars: int = Field(default=6000, ge=0, le=40000)
+    request_timeout_seconds: float = Field(default=60.0, ge=5.0, le=300.0)
+    chat_rate_limit: str = "12/minute"
+
+    mock_llm: bool = False
+    trust_proxy_headers: bool = False
+
+    @field_validator("openrouter_base_url")
+    @classmethod
+    def _strip_trailing_slash(cls, value: str) -> str:
+        return value.rstrip("/")
+
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+
+    @property
+    def has_openrouter_credentials(self) -> bool:
+        return bool(self.openrouter_api_key.strip() and self.openrouter_model.strip())
+
+    @property
+    def runtime_mode(self) -> str:
+        if self.mock_llm:
+            return "mock"
+        if not self.has_openrouter_credentials:
+            return "unconfigured"
+        return "live"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

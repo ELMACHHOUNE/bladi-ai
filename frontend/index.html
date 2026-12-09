@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="HALQA — meet illustrated Moroccan city guides and ask them about history, food, crafts and travel."
+    />
+    <meta name="theme-color" content="#FBF3E4" />
+    <meta property="og:title" content="HALQA — Moroccan city AI guides" />
+    <meta
+      property="og:description"
+      content="A living atlas of fictional Moroccan guides. Choose a city, meet its voice, and ask what matters."
+    />
+    <meta property="og:type" content="website" />
+    <title>HALQA — Moroccan city AI guides</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("halqa.theme");
+          var dark =
+            stored === "dark" ||
+            (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (error) {
+          /* storage can be unavailable */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
