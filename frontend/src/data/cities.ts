@@ -22,6 +22,14 @@ export const PORTRAIT_VISUAL_FEET: Record<string, MapPoint> = {
   tetouan: { x: 86.5, y: 16.2 },
 };
 
+export const PORTRAIT_MOBILE_FEET: Record<string, MapPoint> = {
+  marrakech: { x: 42.0, y: 34.0 },
+  fes: { x: 84.0, y: 34.0 },
+  rabat: { x: 67.0, y: 34.0 },
+  tanger: { x: 58.0, y: 15.0 },
+  tetouan: { x: 88.0, y: 16.2 },
+};
+
 export const FEATURED_ORDER = ["marrakech", "fes", "rabat", "tanger", "tetouan"];
 
 export function projectLatLng(lat: number, lng: number): MapPoint {

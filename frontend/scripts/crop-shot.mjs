@@ -1,0 +1,15 @@
+﻿import { chromium } from "@playwright/test";
+const b = await chromium.launch({executablePath:"C:\\Users\\LenOvo\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe"});
+const c = await b.newContext({viewport:{width:390,height:844}, locale:"en-US"});
+const p = await c.newPage();
+await p.goto("http://127.0.0.1:5173", {waitUntil:"domcontentloaded"});
+await p.waitForTimeout(1600);
+const map = p.getByRole("group", {name:/Morocco map/i});
+await map.scrollIntoViewIfNeeded();
+await p.waitForTimeout(500);
+await map.screenshot({path:"screenshots/map-390.png"});
+const featured = p.locator('#featured');
+await featured.scrollIntoViewIfNeeded();
+await p.waitForTimeout(400);
+await featured.screenshot({path:"screenshots/featured-390.png"});
+await b.close();

@@ -67,9 +67,9 @@
   --cream: #fbf3e4;
   --cream-deep: #222131;
   --ink: #f7ead2;
-  --map-land: #e7dac2;
-  --map-star: #c2410c;
-  --map-line: rgba(18, 18, 28, 0.42);
+  --map-land: #24489e;
+  --map-star: #f59e0b;
+  --map-line: rgba(251, 243, 228, 0.4);
 }
 
 @theme inline {

@@ -45,7 +45,7 @@ export function Header({ onSearch, className }: HeaderProps) {
             variant="secondary"
             size="sm"
             onClick={onSearch}
-            className="h-9 gap-2 rounded-full px-3 sm:px-4"
+            className="hidden h-9 gap-2 rounded-full px-3 sm:inline-flex sm:px-4"
             aria-label={t.nav.find}
           >
             <Search className="size-4" />

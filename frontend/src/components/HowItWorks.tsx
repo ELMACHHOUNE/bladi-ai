@@ -6,13 +6,12 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 interface HowItWorksProps {
-  onOpenMorocco: () => void;
   className?: string;
 }
 
 const icons = [Map, MessageCircle, Sparkles] as const;
 
-export function HowItWorks({ onOpenMorocco, className }: HowItWorksProps) {
+export function HowItWorks({ className }: HowItWorksProps) {
   const { t } = useLanguage();
 
   return (
@@ -32,10 +31,12 @@ export function HowItWorks({ onOpenMorocco, className }: HowItWorksProps) {
             <p className="max-w-2xl text-sm leading-7 text-muted-foreground lg:text-end">
               {t.how.description}
             </p>
-            <Button variant="outline" onClick={onOpenMorocco} className="gap-2">
-              <Compass className="size-4" />
-              {t.how.cta}
-              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            <Button asChild variant="outline" className="gap-2">
+              <a href="#top">
+                <Compass className="size-4" />
+                {t.how.cta}
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </a>
             </Button>
           </div>
         </div>

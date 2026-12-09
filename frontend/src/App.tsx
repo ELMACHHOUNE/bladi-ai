@@ -69,7 +69,7 @@ export default function App() {
           onOpenMorocco={() => openContext("morocco")}
         />
 
-        <HowItWorks onOpenMorocco={() => openContext("morocco")} />
+        <HowItWorks />
 
         <FeaturedCities
           cities={catalog?.cities ?? []}

@@ -5,10 +5,16 @@ import mapSvgUrl from "@/assets/map-maroc.svg";
 import mapSvgRaw from "@/assets/map-maroc.svg?raw";
 import { getPortraitAsset } from "@/data/characters";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { MAP_VIEWBOX, buildCityPresentation, visualPoint } from "@/data/cities";
+import {
+  MAP_VIEWBOX,
+  PORTRAIT_MOBILE_FEET,
+  buildCityPresentation,
+  visualPoint,
+} from "@/data/cities";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn, format } from "@/lib/utils";
-import type { CityEntry, CityPresentation } from "@/types";
+import type { CityEntry, CityPresentation, MapPoint } from "@/types";
 
 import { CalibrationPanel } from "./CalibrationPanel";
 
@@ -18,16 +24,15 @@ const STAR_PATH = pathMatches[1]?.[1] ?? "";
 
 function PortraitMarker({
   city,
-  presentation,
+  point,
   onSelect,
 }: {
   city: CityEntry;
-  presentation: CityPresentation;
+  point: MapPoint | null;
   onSelect: (cityId: string) => void;
 }) {
   const { language, t } = useLanguage();
   const asset = getPortraitAsset(city.id);
-  const point = visualPoint(presentation);
   const name = city.names[language];
   const persona = city.persona.name[language];
 
@@ -51,7 +56,7 @@ function PortraitMarker({
                   src={asset.png}
                   alt={format(t.featured.imageAlt, { name: persona, city: name })}
                   draggable={false}
-                  className="h-[clamp(58px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
+                  className="h-[clamp(48px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
                   loading="eager"
                   decoding="async"
                 />
@@ -141,6 +146,7 @@ export function MapCanvas({
   className,
 }: MapCanvasProps) {
   const { t } = useLanguage();
+  const isDesktop = useIsDesktop();
   const patternId = `map-zellij-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [override, setOverride] = useState<Record<string, { x: number; y: number }>>({});
   const portraitCities = useMemo(
@@ -159,6 +165,11 @@ export function MapCanvas({
   }, [cities, override]);
 
   const showFallback = !LAND_PATH || !STAR_PATH;
+  const portraitPoint = (cityId: string, presentation: CityPresentation | undefined) => {
+    const base = visualPoint(presentation);
+    if (!base || isDesktop) return base;
+    return PORTRAIT_MOBILE_FEET[cityId] ?? base;
+  };
   const isDev = import.meta.env.DEV;
   const calibration =
     isDev &&
@@ -218,14 +229,15 @@ export function MapCanvas({
         >
           {portraitCities.map((city) => {
             const presentation = presentations[city.id];
-            if (!presentation?.visual) return null;
+            const point = portraitPoint(city.id, presentation);
+            if (!presentation?.visual || !point) return null;
             return (
               <g key={city.id}>
                 <line
                   x1={presentation.mapX * 6}
                   y1={presentation.mapY * 6}
-                  x2={presentation.visual.x * 6}
-                  y2={presentation.visual.y * 6}
+                  x2={point.x * 6}
+                  y2={point.y * 6}
                   stroke={city.accent}
                   strokeWidth="1.5"
                   strokeDasharray="3 4"
@@ -300,7 +312,7 @@ export function MapCanvas({
               <PortraitMarker
                 key={city.id}
                 city={city}
-                presentation={presentation}
+                point={portraitPoint(city.id, presentation)}
                 onSelect={onSelect}
               />
             );

@@ -46,13 +46,13 @@ export function Hero({
       <div className="pointer-events-none absolute -right-52 bottom-0 size-[38rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--terracotta)_9%,transparent),transparent_70%)]" />
 
       <div className="container-page relative">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.18fr)] lg:gap-10 xl:gap-16">
-          <div className="relative z-10 mx-auto w-full max-w-xl lg:mx-0">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.18fr)] lg:gap-10 xl:gap-16">
+          <div className="relative z-10 mx-auto w-full min-w-0 max-w-xl lg:mx-0">
             <FadeIn>
               <p className="editorial-kicker">{t.hero.eyebrow}</p>
             </FadeIn>
 
-            <h1 className="mt-4 font-display text-[clamp(3.2rem,8vw,5.7rem)] font-semibold leading-[0.9] tracking-[-0.045em] rtl:tracking-normal">
+            <h1 className="mt-4 font-display text-[clamp(3.2rem,7vw,5.7rem)] font-semibold leading-[0.9] tracking-[-0.045em] rtl:tracking-normal">
               <TextReveal as="span" text={t.hero.titleLead} className="block" />
               <TextReveal
                 as="span"
@@ -107,15 +107,15 @@ export function Hero({
                     <Sparkles className="size-2.5" />
                     {t.hero.guideEyebrow}
                   </span>
-                  <span className="mt-0.5 block truncate font-display text-base font-semibold">
+                  <span className="mt-0.5 block font-display text-base font-semibold">
                     {t.hero.guideTitle}
                   </span>
-                  <span className="block truncate font-sans text-xs text-muted-foreground">
+                  <span className="line-clamp-2 block font-sans text-xs leading-snug text-muted-foreground">
                     {t.hero.guideBody}
                   </span>
                 </span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-background text-muted-foreground transition group-hover:border-terracotta/30 group-hover:text-terracotta">
-                  <ArrowUpRight className="size-4" />
+                  <ArrowUpRight className="size-4 rtl:-scale-x-100" />
                 </span>
               </button>
             </FadeIn>
@@ -143,7 +143,7 @@ export function Hero({
             </FadeIn>
           </div>
 
-          <FadeIn delay={0.16} className="relative z-0 mx-auto w-full max-w-[43rem]">
+          <FadeIn delay={0.16} className="relative z-0 mx-auto w-full min-w-0 max-w-[43rem]">
             <div className="pointer-events-none absolute inset-x-[10%] bottom-[6%] top-[2%] rounded-t-full border border-border/50" />
             <div className="relative">
               <span className="pointer-events-none absolute -left-2 top-[37%] z-0 hidden -rotate-90 font-sans text-[0.55rem] font-semibold uppercase tracking-[0.28em] text-muted-foreground/70 xl:block">
@@ -170,13 +170,6 @@ export function Hero({
                 <span className="size-1.5 rounded-full bg-terracotta motion-safe:animate-pulse" />
                 {t.hero.mapHint}
               </span>
-              <a
-                href="#how-it-works"
-                className="hidden items-center gap-1 font-sans text-[0.6rem] font-bold uppercase tracking-[0.12em] text-muted-foreground transition hover:text-foreground sm:flex"
-              >
-                {t.hero.scroll}
-                <ArrowDown className="size-3" />
-              </a>
             </div>
           </FadeIn>
         </div>

@@ -180,7 +180,7 @@ export function CharacterStage({
           <p
             dir="auto"
             className={cn(
-              "mt-2 line-clamp-4 text-sm leading-6 text-foreground sm:line-clamp-5",
+              "mt-2 line-clamp-5 text-[0.8rem] leading-5 text-foreground sm:text-sm sm:leading-6",
               reaction && "font-medium",
             )}
           >

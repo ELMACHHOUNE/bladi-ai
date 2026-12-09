@@ -1,0 +1,13 @@
+﻿import { chromium } from "@playwright/test";
+const b = await chromium.launch({executablePath:"C:\\Users\\LenOvo\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe"});
+const c = await b.newContext({viewport:{width:390,height:844}, locale:"en-US"});
+const p = await c.newPage();
+await p.goto("http://127.0.0.1:5173", {waitUntil:"domcontentloaded"});
+await p.waitForTimeout(1800);
+const footer = p.locator("footer");
+await footer.scrollIntoViewIfNeeded();
+await p.waitForTimeout(600);
+await footer.screenshot({path:"screenshots/footer-390.png"});
+console.log(await footer.locator("select").count());
+console.log(await footer.locator("select").first().evaluate(el => ({value:el.value, rect:el.getBoundingClientRect().toJSON(), cls:el.className, style:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})));
+await b.close();

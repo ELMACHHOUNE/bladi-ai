@@ -101,7 +101,7 @@ export function Footer({ onOpenMorocco, onSearch }: FooterProps) {
               </span>
               <LanguageSwitcher
                 className="border-cream/15 bg-cream/5 text-cream hover:bg-cream/10"
-                selectClassName="text-cream"
+                selectClassName="border-cream/15 bg-ink text-cream [&>option]:text-ink"
               />
               <span className="h-4 w-px bg-cream/10" />
               <span className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.18em] text-cream/35">
