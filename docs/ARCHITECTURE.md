@@ -1,0 +1,118 @@
+# HALQA architecture
+
+This document explains how the HALQA prototype is put together. Setup commands, API examples, and operational limits live in the root [README](../README.md).
+
+## System shape
+
+```text
+Browser (React + Vite)
+  |  GET /api/health, /api/cities
+  |  POST /api/chat?stream=true  (SSE)
+  v
+FastAPI backend
+  |  validates request + catalog entry
+  |  builds grounded system prompt
+  v
+LLM adapter
+  |-- MockLLM (deterministic local stream)
+  `-- OpenRouter (live SSE)
+```
+
+The backend is the only component that knows the OpenRouter key. The frontend contains no server secret and never renders raw model HTML: Markdown is parsed by `react-markdown` with a URL allowlist.
+
+## Backend
+
+### Request lifecycle
+
+1. `app/routers/chat.py` validates message/history budgets and looks up the city or `morocco` context.
+2. `app/services/chat_service.py` trims history, enforces roles, and assembles upstream messages.
+3. `app/services/prompt_builder.py` builds the system prompt from the curated city facts, persona, language, and disclosure.
+4. `app/services/openrouter.py` starts the upstream stream. A mock adapter provides the same interface for local tests.
+5. The router converts token/done/error events to SSE frames and guarantees a terminal event unless the client disconnects.
+6. The upstream session is closed in `finally`, even on cancellation or failure.
+
+### Catalog
+
+`app/data/cities.json` is the single source of truth for:
+
+- the 25 city entries and the `morocco` overview context
+- names, taglines, greetings, and suggestions in EN/FR/AR/Darija
+- personas and curated city facts
+- source labels, URLs, verification dates, and knowledge status
+- latitude/longitude and accent colours
+
+`app/services/catalog.py` validates unique IDs, the expected city count, the five portrait IDs, and the required context at startup. Invalid data fails fast rather than producing a broken UI.
+
+### Errors and safety
+
+- Consistent `{ "error": { "code", "message", "retryable" } }` envelope.
+- Pydantic rejects extra fields, blank messages, unsupported languages, and unknown context IDs.
+- History is capped by count and characters; only `user` / `assistant` roles are accepted.
+- The system prompt tells the model not to invent live prices, weather, hours, or schedules.
+- Rate limiting is in-memory SlowAPI (`12/minute` by default) and is intentionally development-grade.
+- `X-Forwarded-For` is only trusted when `TRUST_PROXY_HEADERS=true` behind a trusted proxy.
+- CORS origins come from `ALLOWED_ORIGINS`; credentials are disabled.
+
+## Frontend
+
+### Rendering and state
+
+- `App.tsx` owns selected city/context, search visibility, and the chat target.
+- The chat drawer is lazy-loaded with `React.lazy`; opening a city mounts it with a key so per-city state resets cleanly.
+- `useCatalog` and `useHealth` handle API loading/error state. The city catalog is fetched once and shared.
+- `LanguageProvider` and `ThemeProvider` persist choices in local storage and set `dir`/`lang`. Arabic and Arabic-script Darija use RTL; the map geography is never mirrored.
+- `MapCanvas` renders the supplied SVG geometry and overlays projected markers. Portrait guides use separate visual feet on mobile so labels stay readable; leader lines connect each illustration to its true anchor.
+- `CitySearch` uses an accessible command dialog with localized city aliases.
+
+### Chat lifecycle
+
+`useChat` is the state machine:
+
+1. Append the user message and a streaming assistant placeholder.
+2. Call `streamChat`, which parses SSE incrementally.
+3. Append deltas to the placeholder and keep the latest partial text.
+4. On `done`, mark the message complete; on `error`, mark it retryable.
+5. If the stream closes without a terminal event, throw `stream_incomplete` and keep the partial answer.
+6. Stop aborts the request but preserves what arrived. Retry removes the failed assistant turn and resends without duplicating the user message.
+7. Persist up to 40 messages / 12,000 characters per `halqa.history.v1.*` key. Corrupt or oversized history is discarded.
+
+### Map projection
+
+The supplied map uses a 600 × 600 viewBox. Positions are derived from:
+
+```text
+x = 627.31 + 36.19 * lng
+y = 1345.30 - 36.75 * lat
+left% = x / 6
+top%  = y / 6
+```
+
+Desktop and mobile portrait feet live in `src/data/cities.ts`. `?calibrate=1` exposes a development-only panel for checking markers; it never changes production data.
+
+### Accessibility and motion
+
+- Map markers and results are real buttons with labels.
+- Dialogs use Radix focus management; focus returns on close.
+- Status changes have live regions; icons have text alternatives.
+- Motion respects `prefers-reduced-motion`; there is no continuous decorative animation in the reading path.
+- Touch targets and layouts are checked at 360, 390, 768, 1024, and 1440 px.
+
+## Testing strategy
+
+| Layer | Tool | Coverage |
+| --- | --- | --- |
+| Backend unit/API | pytest | catalog validation, request limits, upstream mapping, prompt grounding, SSE framing |
+| Frontend unit | Vitest + Testing Library | SSE parsing, storage safety, map/catalog parity, chat state, composer |
+| Browser | Playwright | landing, persistence, RTL, command search, streamed chat, mobile overflow |
+| Visual | Playwright screenshots | responsive pages, chat, RTL, dark mode, console errors |
+
+Playwright runs against Vite's dev server and the mock backend. A real OpenRouter stream was also verified manually against the configured model.
+
+## Deployment notes
+
+- Serve the frontend from a static host and the API behind the same origin or an allowed CORS origin.
+- Disable proxy buffering for `/api/chat` so SSE tokens arrive immediately.
+- Replace in-memory rate limiting with a shared store before horizontal scaling.
+- Keep `.env` out of the image/repository; inject `OPENROUTER_API_KEY` at runtime.
+- Add authentication and server-side conversation storage before treating this as a multi-user product.
+- The app has no database and does not provide live prices, weather, opening hours, or bookings.

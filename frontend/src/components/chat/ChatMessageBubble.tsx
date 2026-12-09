@@ -46,7 +46,6 @@ interface ChatMessageBubbleProps {
   entry: CatalogEntry;
   canRetry: boolean;
   onRetry: () => void;
-  onErrorDismiss?: () => void;
 }
 
 export function ChatMessageBubble({
