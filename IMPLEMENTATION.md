@@ -14,6 +14,7 @@ This file tracks the build against `prompt.md`. It is intentionally short: the R
 - [x] Editorial sections: how it works, featured guides, all destinations, footer, disclosures.
 - [x] Calibration mode: `?calibrate=1` in development, drag/keyboard adjustment, copy/export, no production writes.
 - [x] Polish and verification: responsive QA, reduced motion, keyboard-only pass, Vitest, Playwright smoke tests, lint, typecheck, production build.
+- [x] Immersive experience: shareable `/experience/:cityId` route, lazy WebXR scene, placeholder rigged guide with procedural fallback, spoken welcome and localized topic prompts, browser voice I/O, in-scene VR panel, entry points, tests and credits.
 - [x] Documentation: README, commands, API/SSE contract, asset manifest, calibration workflow, limitations, unverified content.
 
 ## Map calibration status — visually verified
@@ -41,6 +42,15 @@ Portrait visual offsets are separate from geographic anchors. Leader lines conne
 
 On narrow screens the three southern portrait labels are spread into a readable row and portrait sizes are reduced; desktop retains the tighter geographic composition.
 
+## Immersive experience — implementation notes
+
+- Route: `src/hooks/useExperienceRoute.ts` parses `/experience/:cityId` with `pushState`/`popstate`; no extra router dependency. `App.tsx` lazy-loads the overlay and closes back to the map or the full chat drawer.
+- Scene: `src/components/experience/` contains the panorama, guide, HUD, in-scene `VRPanel`, text textures, and look controls. Enter VR uses `@react-three/xr` with `immersive-vr` support detection; the flat 360° scene remains the fallback.
+- Guide: `GuideAvatar` uses `frontend/public/models/guides/animated_human.glb` as a temporary CC0 placeholder. It resets and measures local bounds (including the armature transform), normalizes height to ~1.8 m, grounds the feet, and faces the camera. Animation clips follow the shared `CharacterState`; the procedural guide renders if loading fails.
+- Entry flow: the experience displays and, when voice output is enabled, speaks the localized `experience.welcome` using the city and persona names, then shows four topic prompts (medina, food, places, tips). Prompts are UI copy; answers still use the unchanged `/api/chat` SSE contract.
+- Model replacement (pending): the final humanoid GLB and its pose/placement are still being prepared. Add the file under `frontend/public/models/guides/`, update `model` in `src/data/experiences.ts`, refresh both credits files, and adjust `GUIDE_FACING` if the forward axis differs.
+- Knowledge dataset (planned): a richer per-city JSON dataset will ground AI answers. Keep the backend request/SSE contract stable and avoid duplicating city data in the experience components.
+
 ## Selected effect inspirations
 
 - 21st.dev: animated tooltip treatment for map markers and utility labels.
@@ -54,6 +64,9 @@ All are locally reimplemented with `motion` and project CSS. No unverified regis
 - Five supplied portraits: `marrakech`, `fes`, `rabat`, `tanger`, `tetouan` (`.svg` with `.png` fallback available in the source asset folder).
 - Main guide artwork is **not present**. The UI uses a deliberate zellij emblem fallback. Expected future filename: `frontend/public/characters/halqa-guide.svg`; set `hasArtwork: true` in `src/data/characters.ts` once supplied.
 - Generic destinations use a zellij-styled initial avatar built from project SVG and Lucide icons, not unrelated character art.
+- 360° panorama: `frontend/public/panoramas/rabat/stone_alley_demo.jpg` (Poly Haven `stone_alley_02`, CC0), labelled as a demonstration environment.
+- Placeholder guide model: `frontend/public/models/guides/animated_human.glb` (Quaternius Animated Human, CC0). The final humanoid model and its in-scene placement are still pending.
+- Experience credits live next to the assets in `CREDITS.md` and in `src/data/experiences.ts`.
 
 ## Acceptance checks
 
@@ -62,6 +75,7 @@ All are locally reimplemented with `motion` and project CSS. No unverified regis
 - Anchors remain aligned at all responsive widths; northern leader lines remain readable.
 - Chat streams, stops, retries without duplicating the user turn, and isolates history by city/context.
 - Four languages are usable; Arabic gets RTL; the map stays geographically stable.
+- The immersive route greets with localized welcome copy, offers topic prompts, streams answers through the existing API, and returns to chat or the map.
 - Keyboard-only use reaches every marker, search result and chat control; focus is restored on close.
 - No secrets are present in the frontend; raw AI HTML is never rendered.
 - Typecheck, ESLint, Vitest, production build, Ruff and pytest pass.
@@ -70,10 +84,10 @@ All are locally reimplemented with `motion` and project CSS. No unverified regis
 ## Verification — last full run
 
 - Backend: `pytest` 30 passed; `ruff check .` clean.
-- Frontend: `npm run typecheck` clean; `npm run lint` clean; Vitest 31 passed.
-- Production build: passed; main client 541.73 kB (179.49 kB gzip), lazy `ChatDrawer` 190.81 kB (57.96 kB gzip). Vite warns that the main chunk is over 500 kB; this is non-blocking because the chat drawer is already split out.
-- Playwright: 7 passed (landing, persisted language/theme, Arabic RTL, command search, streamed chat, mobile overflow).
+- Frontend: `npm run typecheck` clean; `npm run lint` clean; Vitest 52 passed across 9 files.
+- Production build: passed; main client 558.35 kB (184.12 kB gzip), lazy `ChatDrawer` 185.67 kB (56.27 kB gzip), lazy `Experience` 1,187.89 kB (320.59 kB gzip). Vite warns that several chunks exceed 500 kB; this is non-blocking because the chat and experience bundles are lazy-loaded and three.js/XR is inherently heavy.
+- Playwright: 10 passed (landing, persisted language/theme, Arabic RTL, command search, streamed chat, mobile overflow, immersive route/welcome/answer, unavailable city).
 - Live backend: `/api/health` reported `mode: live`; a real streamed chat request returned multiple `token` events and a terminal `done` event.
-- Visual QA: 360/390/768/1024/1440 screenshots, chat idle/answer, Arabic RTL, dark mode; no console/page errors reported by the QA script.
+- Visual QA: 360/390/768/1024/1440 screenshots, chat idle/answer, Arabic RTL, dark mode; the experience was also reviewed through Playwright screenshots during implementation.
 
-Remaining blocker: the main `halqa-guide` artwork is not present, so the intentional zellij emblem fallback is used. Live model quality, latency, and availability depend on the configured model.
+Remaining limitations: the main `halqa-guide` artwork is not present, so the intentional zellij emblem fallback is used; the immersive guide model is a temporary CC0 placeholder awaiting the final humanoid and composition; the per-city grounded knowledge dataset is still planned; WebXR headset sessions were not testable on this machine. Live model quality, latency, and availability depend on the configured model.

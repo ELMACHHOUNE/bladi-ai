@@ -76,6 +76,16 @@ The backend is the only component that knows the OpenRouter key. The frontend co
 6. Stop aborts the request but preserves what arrived. Retry removes the failed assistant turn and resends without duplicating the user message.
 7. Persist up to 40 messages / 12,000 characters per `halqa.history.v1.*` key. Corrupt or oversized history is discarded.
 
+### Immersive experience
+
+`/experience/:cityId` is parsed by `useExperienceRoute` with `pushState`/`popstate`, so the scene is shareable and supports browser back/forward without adding a router. `App` lazy-loads the experience overlay and only resolves an entry when `src/data/experiences.ts` lists a committed panorama and model.
+
+- Rendering: `ExperienceScene` mounts a react-three-fiber `Canvas` with an `XR` store, an `XROrigin`, the equirectangular panorama, the guide, and drag/touch look controls. A non-VR fallback keeps the same scene usable when WebXR is missing.
+- Guide: `GuideAvatar` normalizes the GLB to ~1.8 m, grounds the feet, faces it toward the camera, and switches animation clips with the shared `CharacterState`. A procedural guide renders while loading or if the GLB fails. The bundled GLB is a temporary CC0 placeholder; replace it and its credits rather than describing it as final.
+- Welcome and voice: on entry the localized `experience.welcome` copy is displayed, spoken through `speechSynthesis` when unmuted/browser-allowed, and then four localized topic prompts are offered. Prompt selection sends through the normal `useChat` / SSE path; prompts are UI copy, not model output.
+- In-headset UI: `VRPanel` renders the welcome/last answer, topic prompts, mute, and exit as canvas-textured 3D controls (so Arabic shaping stays correct). The HTML HUD remains the primary interface outside VR and the accessibility fallback.
+- Assets: panorama and model are CC0 demonstration assets with per-folder `CREDITS.md`; the panorama is never presented as a photograph of the city.
+
 ### Map projection
 
 The supplied map uses a 600 × 600 viewBox. Positions are derived from:
@@ -103,7 +113,7 @@ Desktop and mobile portrait feet live in `src/data/cities.ts`. `?calibrate=1` ex
 | --- | --- | --- |
 | Backend unit/API | pytest | catalog validation, request limits, upstream mapping, prompt grounding, SSE framing |
 | Frontend unit | Vitest + Testing Library | SSE parsing, storage safety, map/catalog parity, chat state, composer |
-| Browser | Playwright | landing, persistence, RTL, command search, streamed chat, mobile overflow |
+| Browser | Playwright | landing, persistence, RTL, command search, streamed chat, mobile overflow, immersive route/welcome/scene fallbacks |
 | Visual | Playwright screenshots | responsive pages, chat, RTL, dark mode, console errors |
 
 Playwright runs against Vite's dev server and the mock backend. A real OpenRouter stream was also verified manually against the configured model.

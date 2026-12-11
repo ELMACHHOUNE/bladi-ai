@@ -10,6 +10,10 @@ test.describe("immersive experience", () => {
     await expect(
       page.getByRole("region", { name: /360° immersive experience with Omar/i }),
     ).toBeVisible();
+    await expect(page.getByText(/Welcome to Rabat/i).first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "What should I see in the medina of Rabat?" }),
+    ).toBeVisible();
 
     const input = page.getByRole("textbox", { name: /Ask Omar a question/i });
     await expect(input).toBeVisible();

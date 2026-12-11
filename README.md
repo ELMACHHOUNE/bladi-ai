@@ -20,6 +20,7 @@ halqa/
   map-maroc.svg       Original supplied map artwork
   docs/               Architecture and implementation notes
   IMPLEMENTATION.md   Build log, calibration notes, acceptance checks
+  AGENTS.md           Repository guidance for coding agents
   README.md           This file
   LICENSE             MIT license
 ```
@@ -221,6 +222,7 @@ Rate limiting is in-memory and development-grade (`12/minute` by default). `X-Fo
 
 Rabat ships with a WebXR-capable, first-person guide scene at `/experience/rabat`. Open it from the hero, the map badge, the Rabat featured card, or the chat header.
 
+- Entering the scene shows a welcome from the local guide and speaks it when voice output is enabled and the browser allows it. It then offers topic prompts for the medina, food, places, and practical tips.
 - The scene is a licensed demonstration environment, explicitly labelled as **not a photograph of Rabat**.
 - The 3D guide idles, listens, thinks, and talks in sync with the existing chat state machine.
 - Voice input uses the browser's `SpeechRecognition`; only the final transcript is sent, through the existing `/api/chat` endpoint. Voice output uses `speechSynthesis` and can be muted.
@@ -228,13 +230,24 @@ Rabat ships with a WebXR-capable, first-person guide scene at `/experience/rabat
 - **Enter VR** starts an `immersive-vr` session when the device and browser support it. Otherwise the same scene remains usable with drag/touch look controls and fullscreen.
 - The route is shareable, supports browser back/forward, and closes back to the map or into the full chat drawer.
 
+The welcome and four topic prompts are localized UI copy (`experience.welcome` and `experience.prompt*` in `src/i18n/strings.ts`) filled with the current guide and city names. They are not AI-generated and make no request; choosing a prompt sends it through the normal chat API. A richer per-city knowledge file can be added later without changing this flow.
+
 The experience is intentionally opt-in per city: only a city with both a licensed panorama and model appears in `frontend/src/data/experiences.ts`. Add new scenes there; do not advertise a panorama that is not committed.
+
+### Replacing the placeholder guide model
+
+The current GLB is a temporary CC0 placeholder used to validate the pipeline; the final humanoid model and its in-scene composition are still being replaced.
+
+1. Put the new `.glb` under `frontend/public/models/guides/`.
+2. Point `model` in `frontend/src/data/experiences.ts` at the new file.
+3. Update the model credit there and in `frontend/public/models/guides/CREDITS.md`.
+4. Keep the model Y-up and roughly 1.8 m tall; `GuideAvatar` normalizes height and grounds the feet. If the new model's forward axis differs, adjust `GUIDE_FACING` in `src/components/experience/GuideAvatar.tsx`.
+5. The procedural guide still appears automatically if the GLB fails to load.
 
 Assets:
 
 - Panorama: Poly Haven `stone_alley_02`, CC0 — see `frontend/public/panoramas/rabat/CREDITS.md`.
-- Rigged guide: Quaternius Animated Human, CC0 — see `frontend/public/models/guides/CREDITS.md`.
-- The procedural fallback guide renders if the GLB fails to load.
+- Rigged guide: Quaternius Animated Human, CC0 (placeholder) — see `frontend/public/models/guides/CREDITS.md`.
 
 ## Architecture
 
@@ -306,7 +319,7 @@ The calibration panel reports projected coordinates. Update the projection const
 
 - Map: `map-maroc.svg` supplied with the project; SVG metadata credits **vector.ma**. HALQA preserves the supplied geometry and treats the map as illustrative travel context.
 - 360° panorama: Poly Haven **Stone Alley 02**, CC0 1.0, downscaled to 4096 × 2048 for the web. Credits: `frontend/public/panoramas/rabat/CREDITS.md`.
-- 3D guide model: Quaternius **Animated Human** via the `codepawl/quaternius-glb` distribution, CC0 1.0. Credits: `frontend/public/models/guides/CREDITS.md`.
+- 3D guide model: temporary Quaternius **Animated Human** placeholder via the `codepawl/quaternius-glb` distribution, CC0 1.0. It will be swapped for the final humanoid. Credits: `frontend/public/models/guides/CREDITS.md`.
 - Characters: the supplied artwork was moved into `frontend/public/characters/` for runtime use. The five guide identities are fictional.
 - Main guide artwork `halqa-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
 - Fonts: Fraunces, Plus Jakarta Sans, and Amiri via Fontsource packages.
@@ -319,13 +332,13 @@ Last recorded run on this machine:
 
 - Backend: `pytest` 30 passed; `ruff check .` clean
 - Frontend: `npm run typecheck` clean; `npm run lint` clean
-- Vitest: 31 passed
-- Production build: passed (main client chunk ~542 kB / ~180 kB gzip; lazy chat chunk ~191 kB / ~58 kB gzip)
-- Playwright: 7 passed (landing, language/theme persistence, Arabic RTL, command search, streamed chat, mobile overflow)
+- Vitest: 52 passed across 9 files
+- Production build: passed (main client 558.35 kB / 184.12 kB gzip; lazy `ChatDrawer` 185.67 kB / 56.27 kB gzip; lazy `Experience` 1,187.89 kB / 320.59 kB gzip)
+- Playwright: 10 passed (landing, language/theme persistence, Arabic RTL, command search, streamed chat, mobile overflow, immersive route/welcome/answer/unavailable city)
 - Live backend: `/api/health` reported `mode: live`, and a real `POST /api/chat?stream=true` produced multiple `token` events followed by `done` with the configured OpenRouter model
 - Visual QA screenshots generated at 360, 390, 768, 1024, and 1440 px, plus chat, RTL, and dark mode
 
-The production build prints a >500 kB chunk warning. It is not a failure; the chat drawer is already lazy-loaded.
+The production build prints a >500 kB chunk warning now that the WebXR scene is included. It is not a failure; the chat drawer and experience are already lazy-loaded. The experience chunk remains large because three.js and the XR stack are heavy.
 
 ## Deployment limitations
 
@@ -342,6 +355,9 @@ The production build prints a >500 kB chunk warning. It is not a failure; the ch
 
 - Live OpenRouter streaming works with the configured free model; model-specific quality, latency, and availability remain dependent on the selected model.
 - `halqa-guide` artwork is missing by design; the fallback is intentional.
+- The immersive guide uses a temporary CC0 placeholder GLB. The final humanoid model, its animation set, and its exact in-scene pose/placement are still being prepared and will replace the current one.
+- The welcome and topic prompts are localized UI copy. A richer per-city JSON knowledge dataset for AI grounding is planned but not yet wired into the backend.
+- WebXR headset sessions cannot be exercised on this development machine; only the flat 360° scene, device fallbacks, and browser voice APIs were tested here.
 - Some of the 25 non-featured city knowledge entries are marked `curated` or `unverified`; the five featured cities use verified UNESCO/official sources with verification dates.
 - Playwright browser downloads may need the `HALQA_CHROME` override on machines with a version mismatch.
 

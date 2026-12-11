@@ -33,6 +33,8 @@ interface ExperienceHUDProps {
   entry: CityEntry;
   health: HealthResponse | null;
   messages: ChatMessage[];
+  welcome: string;
+  suggestions: string[];
   status: ChatStatus;
   chatError: ChatError | null;
   interimTranscript: string;
@@ -67,6 +69,8 @@ export function ExperienceHUD({
   entry,
   health,
   messages,
+  welcome,
+  suggestions,
   status,
   chatError,
   interimTranscript,
@@ -97,7 +101,6 @@ export function ExperienceHUD({
 
   const persona = entry.persona.name[language];
   const city = entry.names[language];
-  const suggestions = entry.suggestions[language];
   const busy = status === "thinking" || status === "streaming";
 
   const lastUser = [...messages].reverse().find((message) => message.role === "user");
@@ -284,14 +287,12 @@ export function ExperienceHUD({
           ) : null}
 
           <p
-            key={lastGuide?.id ?? "greeting"}
+            key={lastGuide?.id ?? "welcome"}
             dir="auto"
             className="chat-scroll max-h-36 overflow-y-auto whitespace-pre-wrap text-balance text-[0.95rem] leading-relaxed text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:max-h-44 sm:text-base"
           >
             {lastGuide?.content ||
-              (status === "thinking"
-                ? `${t.experience.statusThinking}…`
-                : entry.greetings[language])}
+              (status === "thinking" ? `${t.experience.statusThinking}…` : welcome)}
             {status === "streaming" ? (
               <span className="ms-0.5 inline-block h-4 w-[2px] animate-caret bg-saffron align-middle" />
             ) : null}

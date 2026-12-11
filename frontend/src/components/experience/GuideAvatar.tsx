@@ -391,24 +391,6 @@ function GltfGuide({ url, state }: { url: string; state: CharacterState }) {
   }, [actions, state]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      console.log(
-        "[guide-debug]",
-        JSON.stringify({
-          names: Object.keys(actions),
-          state,
-          clip: currentAction.current?.getClip().name ?? null,
-          running: currentAction.current?.isRunning() ?? false,
-          time: currentAction.current?.time ?? null,
-          groupY: group.current?.rotation.y ?? null,
-          sceneRot: [scene.rotation.x, scene.rotation.y, scene.rotation.z],
-        }),
-      );
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, [actions, scene, state]);
-
-  useEffect(() => {
     return () => {
       mixer.stopAllAction();
     };

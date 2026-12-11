@@ -10,6 +10,7 @@ import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { speechLocale } from "@/lib/speech";
+import { format } from "@/lib/utils";
 import type { CharacterState, CityEntry, HealthResponse } from "@/types";
 
 import { ExperienceHUD } from "./ExperienceHUD";
@@ -130,6 +131,20 @@ function ExperienceView({
   const asset = getExperienceAsset(entry.id);
   const chat = useChat({ contextId: entry.id, entry, language });
 
+  const persona = entry.persona.name[language];
+  const city = entry.names[language];
+  const welcome = format(t.experience.welcome, { name: persona, city });
+  const suggestions = useMemo(
+    () =>
+      [
+        t.experience.promptMedina,
+        t.experience.promptFood,
+        t.experience.promptPlaces,
+        t.experience.promptTips,
+      ].map((prompt) => format(prompt, { city })),
+    [city, t],
+  );
+
   const locale = speechLocale[language];
   const synthesis = useSpeechSynthesis({ lang: locale });
   const speech = useSpeechRecognition({
@@ -154,6 +169,7 @@ function ExperienceView({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const spokenIdRef = useRef<string | null>("__init__");
+  const greetedRef = useRef<string | null>(null);
   const xrStore = useMemo(() => createXRStore(), []);
 
   const { cancel: cancelSpeech, speak, speaking } = synthesis;
@@ -224,6 +240,17 @@ function ExperienceView({
     if (!muted) speak(lastGuide.content);
   }, [lastGuide, muted, speak]);
 
+  useEffect(() => {
+    if (muted || chat.messages.length > 0) return;
+    const key = `${entry.id}:${language}`;
+    if (greetedRef.current === key) return;
+    const timer = window.setTimeout(() => {
+      greetedRef.current = key;
+      speak(welcome);
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [chat.messages.length, entry.id, language, muted, speak, welcome]);
+
   const handleSend = useCallback(
     (text: string) => {
       const trimmed = text.trim();
@@ -288,9 +315,6 @@ function ExperienceView({
       ? "talking"
       : chat.characterState;
 
-  const persona = entry.persona.name[language];
-  const city = entry.names[language];
-
   if (!asset) {
     return <ExperienceUnavailable cityId={entry.id} onExit={onExit} />;
   }
@@ -319,8 +343,8 @@ function ExperienceView({
               guideName={persona}
               cityName={city}
               hint={t.experience.suggestions}
-              suggestions={entry.suggestions[language]}
-              lastResponse={lastGuide?.content ?? entry.greetings[language]}
+              suggestions={suggestions}
+              lastResponse={lastGuide?.content ?? welcome}
               rtl={rtl}
               muted={muted}
               muteLabel={t.experience.mute}
@@ -340,6 +364,8 @@ function ExperienceView({
         entry={entry}
         health={health}
         messages={chat.messages}
+        welcome={welcome}
+        suggestions={suggestions}
         status={chat.status}
         chatError={chat.error}
         interimTranscript={speech.interimTranscript}
