@@ -1,4 +1,4 @@
-import { Compass, MapPin } from "lucide-react";
+import { Compass, Headset, MapPin } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import mapSvgUrl from "@/assets/map-maroc.svg";
@@ -134,6 +134,8 @@ interface MapCanvasProps {
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
+  experienceCityId?: string | null;
+  onOpenExperience?: (cityId: string) => void;
   className?: string;
 }
 
@@ -143,16 +145,15 @@ export function MapCanvas({
   loading = false,
   error = null,
   onRetry,
+  experienceCityId = null,
+  onOpenExperience,
   className,
 }: MapCanvasProps) {
   const { t } = useLanguage();
   const isDesktop = useIsDesktop();
   const patternId = `map-zellij-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [override, setOverride] = useState<Record<string, { x: number; y: number }>>({});
-  const portraitCities = useMemo(
-    () => cities.filter((city) => city.portrait),
-    [cities],
-  );
+  const portraitCities = useMemo(() => cities.filter((city) => city.portrait), [cities]);
   const dotCities = useMemo(() => cities.filter((city) => !city.portrait), [cities]);
   const presentations = useMemo(() => {
     const built = Object.fromEntries(cities.map((city) => [city.id, buildCityPresentation(city)]));
@@ -178,10 +179,7 @@ export function MapCanvas({
 
   return (
     <div
-      className={cn(
-        "relative isolate w-full [container-type:inline-size]",
-        className,
-      )}
+      className={cn("relative isolate w-full [container-type:inline-size]", className)}
       role="group"
       aria-label={t.map.aria}
     >
@@ -193,12 +191,7 @@ export function MapCanvas({
           aria-hidden="true"
         >
           <defs>
-            <pattern
-              id={patternId}
-              width="28"
-              height="28"
-              patternUnits="userSpaceOnUse"
-            >
+            <pattern id={patternId} width="28" height="28" patternUnits="userSpaceOnUse">
               <g fill="none" stroke="var(--map-line)" strokeWidth="0.55">
                 <rect x="5" y="5" width="18" height="18" />
                 <rect x="5" y="5" width="18" height="18" transform="rotate(45 14 14)" />
@@ -340,6 +333,19 @@ export function MapCanvas({
         >
           <Compass className="size-3.5" />
         </div>
+
+        {experienceCityId && onOpenExperience && !loading ? (
+          <button
+            type="button"
+            onClick={() => onOpenExperience(experienceCityId)}
+            className="group absolute bottom-1 right-1 z-20 inline-flex items-center gap-2 rounded-full border border-terracotta/35 bg-ink/90 px-3 py-1.5 text-cream shadow-sm backdrop-blur-sm transition hover:border-terracotta hover:bg-ink sm:bottom-3 sm:right-3"
+          >
+            <Headset className="size-3.5 text-saffron transition group-hover:-translate-y-0.5" />
+            <span className="font-sans text-[0.58rem] font-bold uppercase tracking-[0.12em]">
+              {t.experience.badge}
+            </span>
+          </button>
+        ) : null}
 
         {calibration ? (
           <CalibrationPanel

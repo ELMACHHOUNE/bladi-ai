@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Compass, Search, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Compass, Headset, Search, Sparkles } from "lucide-react";
 
 import { FadeIn, TextReveal } from "@/components/effects/TextReveal";
 import { Magnetic } from "@/components/effects/Magnetic";
@@ -18,6 +18,8 @@ interface HeroProps {
   onSelectCity: (cityId: string) => void;
   onSearch: () => void;
   onOpenMorocco: () => void;
+  experienceCityId: string | null;
+  onOpenExperience: (cityId: string) => void;
   className?: string;
 }
 
@@ -29,6 +31,8 @@ export function Hero({
   onSelectCity,
   onSearch,
   onOpenMorocco,
+  experienceCityId,
+  onOpenExperience,
   className,
 }: HeroProps) {
   const { t } = useLanguage();
@@ -54,12 +58,7 @@ export function Hero({
 
             <h1 className="mt-4 font-display text-[clamp(3.2rem,7vw,5.7rem)] font-semibold leading-[0.9] tracking-[-0.045em] rtl:tracking-normal">
               <TextReveal as="span" text={t.hero.titleLead} className="block" />
-              <TextReveal
-                as="span"
-                text={t.hero.titleMiddle}
-                className="block"
-                delay={0.08}
-              />
+              <TextReveal as="span" text={t.hero.titleMiddle} className="block" delay={0.08} />
               <TextReveal
                 as="span"
                 text={t.hero.titleAccent}
@@ -86,6 +85,17 @@ export function Hero({
                   <Search className="size-4" />
                   {t.hero.find}
                 </Button>
+                {experienceCityId ? (
+                  <Button
+                    onClick={() => onOpenExperience(experienceCityId)}
+                    size="lg"
+                    variant="ghost"
+                    className="group gap-2 border border-dashed border-terracotta/40 text-terracotta hover:border-terracotta/60"
+                  >
+                    <Headset className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                    {t.experience.start}
+                  </Button>
+                ) : null}
               </div>
             </FadeIn>
 
@@ -161,6 +171,8 @@ export function Hero({
                 loading={loading}
                 error={error}
                 onRetry={onRetry}
+                experienceCityId={experienceCityId}
+                onOpenExperience={onOpenExperience}
                 className="pt-3"
               />
             </div>

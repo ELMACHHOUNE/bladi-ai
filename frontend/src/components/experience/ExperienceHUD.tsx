@@ -1,0 +1,417 @@
+import {
+  Headset,
+  Info,
+  Loader2,
+  MapPin,
+  Maximize,
+  MessageCircle,
+  Mic,
+  MicOff,
+  Minimize,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import { useRef, useState } from "react";
+
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { cn, format } from "@/lib/utils";
+import type {
+  ChatError,
+  ChatMessage,
+  ChatStatus,
+  CityEntry,
+  HealthResponse,
+  SpeechRecognitionErrorCode,
+} from "@/types";
+
+interface ExperienceHUDProps {
+  entry: CityEntry;
+  health: HealthResponse | null;
+  messages: ChatMessage[];
+  status: ChatStatus;
+  chatError: ChatError | null;
+  interimTranscript: string;
+  speechSupported: boolean;
+  listening: boolean;
+  speaking: boolean;
+  speechError: SpeechRecognitionErrorCode | null;
+  muted: boolean;
+  demo: boolean;
+  vrSupported: boolean | null;
+  inVR: boolean;
+  vrError: boolean;
+  fullscreen: boolean;
+  onSend: (text: string) => void;
+  onStop: () => void;
+  onRetry: () => void;
+  onMicToggle: () => void;
+  onToggleMute: () => void;
+  onEnterVr: () => void;
+  onExitVr: () => void;
+  onToggleFullscreen: () => void;
+  onReturnToChat: () => void;
+  onExit: () => void;
+}
+
+const PILL =
+  "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-2 font-sans text-[0.62rem] font-bold uppercase tracking-[0.12em] text-cream/85 backdrop-blur-md transition hover:border-white/35 hover:bg-black/55 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:cursor-not-allowed disabled:opacity-40";
+
+type VoiceStatus = "idle" | "listening" | "thinking" | "speaking";
+
+export function ExperienceHUD({
+  entry,
+  health,
+  messages,
+  status,
+  chatError,
+  interimTranscript,
+  speechSupported,
+  listening,
+  speaking,
+  speechError,
+  muted,
+  demo,
+  vrSupported,
+  inVR,
+  vrError,
+  fullscreen,
+  onSend,
+  onStop,
+  onRetry,
+  onMicToggle,
+  onToggleMute,
+  onEnterVr,
+  onExitVr,
+  onToggleFullscreen,
+  onReturnToChat,
+  onExit,
+}: ExperienceHUDProps) {
+  const { language, rtl, t } = useLanguage();
+  const [draft, setDraft] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const persona = entry.persona.name[language];
+  const city = entry.names[language];
+  const suggestions = entry.suggestions[language];
+  const busy = status === "thinking" || status === "streaming";
+
+  const lastUser = [...messages].reverse().find((message) => message.role === "user");
+  const lastGuide = [...messages].reverse().find((message) => message.role === "assistant");
+
+  let voiceStatus: VoiceStatus = "idle";
+  if (listening) voiceStatus = "listening";
+  else if (status === "thinking") voiceStatus = "thinking";
+  else if (status === "streaming" || speaking) voiceStatus = "speaking";
+
+  const statusLabels: Record<VoiceStatus, string> = {
+    idle: t.experience.statusIdle,
+    listening: t.experience.statusListening,
+    thinking: t.experience.statusThinking,
+    speaking: t.experience.statusSpeaking,
+  };
+
+  const statusTone: Record<VoiceStatus, string> = {
+    idle: "bg-cream/50",
+    listening: "bg-terracotta motion-safe:animate-pulse",
+    thinking: "bg-saffron motion-safe:animate-pulse",
+    speaking: "bg-emerald-300/80",
+  };
+
+  const modeLabel =
+    health?.mode === "mock"
+      ? t.chat.modeMock
+      : health?.mode === "unconfigured"
+        ? t.chat.modeUnconfigured
+        : t.chat.modeLive;
+  const modeTone =
+    health?.mode === "mock"
+      ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
+      : health?.mode === "unconfigured"
+        ? "border-red-400/30 bg-red-400/10 text-red-200"
+        : "border-emerald-400/25 bg-emerald-400/10 text-emerald-200";
+
+  const chatErrorMessage = chatError
+    ? ((t.errors as Record<string, string>)[chatError.code] ?? chatError.message)
+    : null;
+
+  const speechErrorMessage = speechError ? t.experience.micErrors[speechError] : null;
+
+  function submit() {
+    const text = draft.trim();
+    if (!text || busy) return;
+    onSend(text);
+    setDraft("");
+  }
+
+  function handleMic() {
+    if (!speechSupported) {
+      inputRef.current?.focus();
+      return;
+    }
+    onMicToggle();
+  }
+
+  return (
+    <div
+      dir={rtl ? "rtl" : "ltr"}
+      className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 p-3 text-cream sm:p-5"
+    >
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex max-w-[85%] flex-wrap items-start gap-2">
+          <button type="button" onClick={onReturnToChat} className={PILL}>
+            <MessageCircle className="size-3.5" />
+            <span className="hidden sm:inline">{t.experience.returnToChat}</span>
+          </button>
+
+          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 backdrop-blur-md">
+            <span className="relative grid size-9 shrink-0 place-items-center rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
+              {persona.slice(0, 1)}
+              <span
+                className={cn(
+                  "absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border border-black/70",
+                  statusTone[voiceStatus],
+                )}
+              />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="truncate font-display text-sm font-semibold text-cream">{persona}</p>
+                <span
+                  className={cn(
+                    "rounded-full border px-1.5 py-0.5 font-sans text-[0.48rem] font-bold uppercase tracking-[0.08em]",
+                    modeTone,
+                  )}
+                >
+                  {modeLabel}
+                </span>
+              </div>
+              <p className="mt-0.5 flex items-center gap-1 truncate font-sans text-[0.58rem] uppercase tracking-[0.16em] text-cream/50">
+                <MapPin className="size-2.5" />
+                {city}
+              </p>
+              <p
+                className="mt-1 flex items-center gap-1.5 font-sans text-[0.56rem] font-bold uppercase tracking-[0.16em] text-cream/70"
+                aria-live="polite"
+              >
+                <span className={cn("size-1.5 rounded-full", statusTone[voiceStatus])} />
+                {statusLabels[voiceStatus]}
+                {muted ? ` · ${t.experience.mute}` : ""}
+              </p>
+            </div>
+          </div>
+
+          {demo ? (
+            <span className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-saffron/25 bg-saffron/10 px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.1em] text-saffron/90">
+              <Info className="size-3" />
+              {t.experience.demoBadge}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={inVR ? onExitVr : onEnterVr}
+            disabled={!inVR && vrSupported === false}
+            title={
+              vrSupported === false
+                ? t.experience.vrUnsupported
+                : inVR
+                  ? t.experience.exitVr
+                  : t.experience.enterVr
+            }
+            className={cn(PILL, inVR && "border-emerald-400/40 text-emerald-200")}
+            aria-label={inVR ? t.experience.exitVr : t.experience.enterVr}
+          >
+            {vrSupported === null && !inVR ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Headset className="size-4" />
+            )}
+            <span className="hidden sm:inline">
+              {inVR ? t.experience.exitVr : t.experience.enterVr}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleMute}
+            className={cn(PILL, "size-9 justify-center px-0")}
+            aria-label={muted ? t.experience.unmute : t.experience.mute}
+            title={muted ? t.experience.unmute : t.experience.mute}
+            aria-pressed={muted}
+          >
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className={cn(PILL, "hidden size-9 justify-center px-0 sm:inline-flex")}
+            aria-label={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
+            title={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
+          >
+            {fullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onExit}
+            className={cn(PILL, "size-9 justify-center px-0")}
+            aria-label={t.experience.exitAria}
+            title={t.experience.close}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-2.5">
+        <div className="pointer-events-auto w-full rounded-2xl border border-white/12 bg-black/45 px-4 py-3 backdrop-blur-md">
+          {lastUser ? (
+            <p className="mb-1.5 truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
+              {t.experience.you} · {lastUser.content}
+            </p>
+          ) : null}
+
+          {interimTranscript ? (
+            <p className="mb-1.5 text-sm italic text-cream/65">“{interimTranscript}”</p>
+          ) : null}
+
+          <p
+            key={lastGuide?.id ?? "greeting"}
+            dir="auto"
+            className="chat-scroll max-h-36 overflow-y-auto whitespace-pre-wrap text-balance text-[0.95rem] leading-relaxed text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:max-h-44 sm:text-base"
+          >
+            {lastGuide?.content ||
+              (status === "thinking"
+                ? `${t.experience.statusThinking}…`
+                : entry.greetings[language])}
+            {status === "streaming" ? (
+              <span className="ms-0.5 inline-block h-4 w-[2px] animate-caret bg-saffron align-middle" />
+            ) : null}
+          </p>
+
+          {demo ? (
+            <p className="mt-2 flex items-start gap-1.5 border-t border-white/10 pt-2 font-sans text-[0.6rem] leading-relaxed text-cream/55">
+              <Info className="mt-0.5 size-3 shrink-0 text-saffron/80" />
+              {format(t.experience.demoNote, { city })}
+            </p>
+          ) : null}
+        </div>
+
+        {chatErrorMessage ? (
+          <div className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl border border-red-400/25 bg-red-500/10 px-3.5 py-2 text-[0.7rem] leading-relaxed text-red-100">
+            <span>{chatErrorMessage}</span>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-300/30 px-2.5 py-1 font-sans text-[0.6rem] font-bold uppercase tracking-[0.1em] transition hover:bg-red-400/15"
+            >
+              <RotateCcw className="size-3" />
+              {t.experience.tryAgain}
+            </button>
+          </div>
+        ) : null}
+
+        {speechErrorMessage || vrError ? (
+          <p className="pointer-events-auto max-w-xl rounded-xl border border-amber-300/25 bg-amber-400/10 px-3.5 py-2 text-center font-sans text-[0.68rem] leading-relaxed text-amber-100">
+            {speechErrorMessage ?? (vrError ? t.experience.vrError : null)}
+          </p>
+        ) : null}
+
+        {!busy && messages.length === 0 ? (
+          <div className="pointer-events-auto flex max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+            {suggestions.slice(0, 4).map((question) => (
+              <button
+                key={question}
+                type="button"
+                onClick={() => onSend(question)}
+                className="shrink-0 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 font-sans text-[0.66rem] text-cream/75 backdrop-blur-md transition hover:border-white/35 hover:text-cream"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2">
+          <button
+            type="button"
+            onClick={handleMic}
+            aria-pressed={listening}
+            aria-label={
+              listening ? t.experience.micStop : format(t.experience.micStart, { name: persona })
+            }
+            title={speechSupported ? t.experience.tapMic : t.experience.micUnavailable}
+            className={cn(
+              "relative grid size-14 shrink-0 place-items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60",
+              listening
+                ? "border-terracotta/70 bg-terracotta/85 text-cream shadow-[0_0_36px_rgba(194,65,12,0.55)]"
+                : "border-saffron/40 bg-black/45 text-saffron backdrop-blur-md hover:bg-black/65",
+              !speechSupported && "text-cream/45",
+            )}
+          >
+            {listening ? (
+              <>
+                <span className="absolute inset-0 animate-ping rounded-full bg-terracotta/30" />
+                <Mic className="relative size-5" />
+              </>
+            ) : (
+              <MicOff className="size-5" />
+            )}
+          </button>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit();
+            }}
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 py-1.5 pe-1.5 ps-4 backdrop-blur-md focus-within:border-white/35"
+          >
+            <input
+              ref={inputRef}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={format(t.experience.askPlaceholder, { name: persona, city })}
+              aria-label={format(t.experience.askAria, { name: persona })}
+              className="min-w-0 flex-1 bg-transparent font-sans text-sm text-cream placeholder:text-cream/40 focus:outline-none"
+            />
+            {busy ? (
+              <button
+                type="button"
+                onClick={onStop}
+                aria-label={t.experience.stopResponse}
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-cream/15 text-cream transition hover:bg-cream/25"
+              >
+                <Square className="size-3.5" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!draft.trim()}
+                aria-label={t.experience.send}
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-saffron/90 text-ink transition hover:bg-saffron disabled:opacity-40"
+              >
+                <Send className="size-4 rtl:-scale-x-100" />
+              </button>
+            )}
+          </form>
+        </div>
+
+        <p className="max-w-xl text-center font-sans text-[0.58rem] leading-relaxed text-cream/45">
+          <Sparkles className="me-1 inline size-3 text-saffron/70" />
+          {speechSupported ? t.experience.transcriptHint : t.experience.micUnavailable}
+        </p>
+        <p className="max-w-xl text-center font-sans text-[0.55rem] leading-relaxed text-cream/35">
+          {t.experience.aiNote}
+        </p>
+      </div>
+    </div>
+  );
+}

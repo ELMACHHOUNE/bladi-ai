@@ -1,4 +1,4 @@
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
 import { getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -9,20 +9,36 @@ interface FeaturedCitiesProps {
   cities: CityEntry[];
   loading: boolean;
   onSelect: (cityId: string) => void;
+  experienceCityId: string | null;
+  onOpenExperience: (cityId: string) => void;
 }
 
-function knowledgeLabel(entry: CityEntry, labels: { verified: string; curated: string; unverified: string }) {
+function knowledgeLabel(
+  entry: CityEntry,
+  labels: { verified: string; curated: string; unverified: string },
+) {
   if (entry.knowledge_status === "curated_verified") return labels.verified;
   if (entry.knowledge_status === "curated") return labels.curated;
   return labels.unverified;
 }
 
-function CityCard({ city, onSelect }: { city: CityEntry; onSelect: (cityId: string) => void }) {
+function CityCard({
+  city,
+  onSelect,
+  experienceCityId,
+  onOpenExperience,
+}: {
+  city: CityEntry;
+  onSelect: (cityId: string) => void;
+  experienceCityId: string | null;
+  onOpenExperience: (cityId: string) => void;
+}) {
   const { language, t } = useLanguage();
   const asset = getPortraitAsset(city.id);
   const name = city.names[language];
   const persona = city.persona.name[language];
   const tagline = city.tagline[language];
+  const immersive = city.id === experienceCityId;
   const label = knowledgeLabel(city, {
     verified: t.featured.knowledgeVerified,
     curated: t.featured.knowledgeCurated,
@@ -53,6 +69,17 @@ function CityCard({ city, onSelect }: { city: CityEntry; onSelect: (cityId: stri
         <span className="absolute start-3 top-3 rounded-full border border-border/80 bg-background/85 px-2 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.13em] text-muted-foreground backdrop-blur">
           {label}
         </span>
+        {immersive ? (
+          <button
+            type="button"
+            onClick={() => onOpenExperience(city.id)}
+            className="absolute end-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink/90 px-2.5 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.12em] text-cream shadow-sm backdrop-blur transition hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-label={`${t.experience.badge} — ${name}`}
+          >
+            <Headset className="size-3 text-saffron" />
+            {t.experience.badge}
+          </button>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -70,7 +97,13 @@ function CityCard({ city, onSelect }: { city: CityEntry; onSelect: (cityId: stri
   );
 }
 
-export function FeaturedCities({ cities, loading, onSelect }: FeaturedCitiesProps) {
+export function FeaturedCities({
+  cities,
+  loading,
+  onSelect,
+  experienceCityId,
+  onOpenExperience,
+}: FeaturedCitiesProps) {
   const { t } = useLanguage();
   const featured = cities.filter((city) => city.featured).slice(0, 5);
 
@@ -105,7 +138,13 @@ export function FeaturedCities({ cities, loading, onSelect }: FeaturedCitiesProp
                 />
               ))
             : featured.map((city) => (
-                <CityCard key={city.id} city={city} onSelect={onSelect} />
+                <CityCard
+                  key={city.id}
+                  city={city}
+                  onSelect={onSelect}
+                  experienceCityId={experienceCityId}
+                  onOpenExperience={onOpenExperience}
+                />
               ))}
         </div>
 

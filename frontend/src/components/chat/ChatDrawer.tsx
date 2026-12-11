@@ -1,17 +1,11 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import {
-  ArrowDown,
-  Check,
-  Globe2,
-  Plus,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowDown, Check, Globe2, Headset, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { GuideAvatar } from "@/components/GuideAvatar";
 import { ZellijPattern } from "@/components/ZellijPattern";
 import { Button } from "@/components/ui/button";
+import { hasExperience } from "@/data/experiences";
 import { DialogDescription, DialogOverlay, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useChat } from "@/hooks/useChat";
@@ -27,11 +21,18 @@ interface ChatDrawerProps {
   entry: CatalogEntry | null;
   health: HealthResponse | null;
   onClose: () => void;
+  onOpenExperience: (cityId: string) => void;
 }
 
 const languageOptions: Language[] = ["en", "fr", "ar", "darija"];
 
-export function ChatDrawer({ contextId, entry, health, onClose }: ChatDrawerProps) {
+export function ChatDrawer({
+  contextId,
+  entry,
+  health,
+  onClose,
+  onOpenExperience,
+}: ChatDrawerProps) {
   const { language, setLanguage, t } = useLanguage();
   const chat = useChat({
     contextId: entry ? contextId : null,
@@ -168,9 +169,7 @@ export function ChatDrawer({ contextId, entry, health, onClose }: ChatDrawerProp
             "sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-[100dvh] sm:max-h-none sm:w-[min(580px,94vw)] sm:translate-x-0 sm:translate-y-0 sm:rounded-none sm:border-y-0 sm:border-r-0 sm:data-[state=closed]:animate-drawer-out sm:data-[state=open]:animate-drawer-in",
           )}
         >
-          <DialogTitle className="sr-only">
-            {format(t.chat.cityContext, { city })}
-          </DialogTitle>
+          <DialogTitle className="sr-only">{format(t.chat.cityContext, { city })}</DialogTitle>
           <DialogDescription className="sr-only">{t.chat.subtitle}</DialogDescription>
 
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
@@ -243,6 +242,18 @@ export function ChatDrawer({ contextId, entry, health, onClose }: ChatDrawerProp
                       ))}
                     </select>
                   </label>
+                  {hasExperience(entry.id) ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => onOpenExperience(entry.id)}
+                      aria-label={t.experience.start}
+                      title={t.experience.badge}
+                    >
+                      <Headset className="size-4 text-terracotta" />
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="ghost"

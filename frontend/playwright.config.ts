@@ -12,6 +12,7 @@ const python =
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  workers: 2,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [["list"]],
@@ -21,9 +22,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5173",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    launchOptions: process.env.HALQA_CHROME
-      ? { executablePath: process.env.HALQA_CHROME }
-      : {},
+    launchOptions: process.env.HALQA_CHROME ? { executablePath: process.env.HALQA_CHROME } : {},
   },
   projects: [
     {

@@ -1,6 +1,6 @@
 # HALQA
 
-HALQA is a multilingual Moroccan city-guide experience: an illustrated, interactive map of 25 destinations, five fictional local guides, and streamed conversations backed by OpenRouter. The interface is editorial rather than dashboard-like, with cream paper tones, zellij-blue actions, terracotta accents, and full English / French / Arabic / Darija support.
+HALQA is a multilingual Moroccan city-guide experience: an illustrated, interactive map of 25 destinations, five fictional local guides, and streamed conversations backed by OpenRouter. The interface is editorial rather than dashboard-like, with cream paper tones, zellij-blue actions, terracotta accents, and full English / French / Arabic / Darija support. A published 360° scene for Rabat adds a WebXR-capable, voice-enabled guide without replacing the map or chat.
 
 - Repository: <https://github.com/ELMACHHOUNE/bladi-ai>
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -15,6 +15,8 @@ halqa/
   backend/            FastAPI app, catalog, tests
   frontend/           Vite + React + TypeScript client
   frontend/public/characters/  Runtime guide artwork
+  frontend/public/panoramas/   Licensed 360° environments
+  frontend/public/models/      Licensed 3D guide models
   map-maroc.svg       Original supplied map artwork
   docs/               Architecture and implementation notes
   IMPLEMENTATION.md   Build log, calibration notes, acceptance checks
@@ -104,9 +106,9 @@ No Makefile is required on Windows. These documented commands are the cross-plat
 | Backend | `backend\.venv\Scripts\python.exe -m ruff check .` | Lint / import order |
 | Frontend | `npm run typecheck` | Strict TypeScript check |
 | Frontend | `npm run lint` | ESLint |
-| Frontend | `npm test` | Vitest (31 tests) |
+| Frontend | `npm test` | Vitest (52 tests) |
 | Frontend | `npm run build` | Typecheck + production build |
-| Frontend | `npm run test:e2e` | Playwright smoke suite |
+| Frontend | `npm run test:e2e` | Playwright suite (10 tests) |
 | Frontend | `npm run format:check` | Prettier check |
 | QA | `node scripts/visual-qa.mjs` | Responsive screenshots + console errors |
 
@@ -215,6 +217,25 @@ Errors use a consistent envelope:
 
 Rate limiting is in-memory and development-grade (`12/minute` by default). `X-Forwarded-For` is trusted only when `TRUST_PROXY_HEADERS=true`.
 
+## Immersive 360° experience
+
+Rabat ships with a WebXR-capable, first-person guide scene at `/experience/rabat`. Open it from the hero, the map badge, the Rabat featured card, or the chat header.
+
+- The scene is a licensed demonstration environment, explicitly labelled as **not a photograph of Rabat**.
+- The 3D guide idles, listens, thinks, and talks in sync with the existing chat state machine.
+- Voice input uses the browser's `SpeechRecognition`; only the final transcript is sent, through the existing `/api/chat` endpoint. Voice output uses `speechSynthesis` and can be muted.
+- The answer text, demo label, AI disclosure, mode badge, suggestions, and text composer remain available when voice or WebGL is unavailable.
+- **Enter VR** starts an `immersive-vr` session when the device and browser support it. Otherwise the same scene remains usable with drag/touch look controls and fullscreen.
+- The route is shareable, supports browser back/forward, and closes back to the map or into the full chat drawer.
+
+The experience is intentionally opt-in per city: only a city with both a licensed panorama and model appears in `frontend/src/data/experiences.ts`. Add new scenes there; do not advertise a panorama that is not committed.
+
+Assets:
+
+- Panorama: Poly Haven `stone_alley_02`, CC0 — see `frontend/public/panoramas/rabat/CREDITS.md`.
+- Rigged guide: Quaternius Animated Human, CC0 — see `frontend/public/models/guides/CREDITS.md`.
+- The procedural fallback guide renders if the GLB fails to load.
+
 ## Architecture
 
 ### Backend
@@ -235,7 +256,11 @@ The browser never receives the OpenRouter key. The backend builds the system pro
 
 ### Frontend
 
-- `src/App.tsx`: page composition, search/chat orchestration, lazy chat drawer
+- `src/App.tsx`: page composition, search/chat orchestration, lazy chat drawer, `/experience/:cityId` overlay
+- `src/components/experience/`: 360° scene, guide model with procedural fallback, in-scene VR panel, HUD, canvas-texture Arabic labels
+- `src/data/experiences.ts`: published panorama/model manifest and availability helpers
+- `src/hooks/useExperienceRoute.ts`: lightweight shareable route with back/forward support
+- `src/hooks/useSpeechRecognition.ts`, `useSpeechSynthesis.ts`: browser voice I/O and chunked speech
 - `src/components/Hero.tsx`, `HowItWorks.tsx`, `FeaturedCities.tsx`, `AllDestinations.tsx`, `Footer.tsx`, `Header.tsx`: landing experience
 - `src/components/MapCanvas.tsx`: supplied SVG map, projected markers, portrait guides, mobile layout, dev calibration
 - `src/components/CitySearch.tsx`: accessible command dialog with localized aliases
@@ -280,6 +305,8 @@ The calibration panel reports projected coordinates. Update the projection const
 ## Assets and attribution
 
 - Map: `map-maroc.svg` supplied with the project; SVG metadata credits **vector.ma**. HALQA preserves the supplied geometry and treats the map as illustrative travel context.
+- 360° panorama: Poly Haven **Stone Alley 02**, CC0 1.0, downscaled to 4096 × 2048 for the web. Credits: `frontend/public/panoramas/rabat/CREDITS.md`.
+- 3D guide model: Quaternius **Animated Human** via the `codepawl/quaternius-glb` distribution, CC0 1.0. Credits: `frontend/public/models/guides/CREDITS.md`.
 - Characters: the supplied artwork was moved into `frontend/public/characters/` for runtime use. The five guide identities are fictional.
 - Main guide artwork `halqa-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
 - Fonts: Fraunces, Plus Jakarta Sans, and Amiri via Fontsource packages.

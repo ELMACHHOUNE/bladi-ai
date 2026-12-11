@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { AllDestinations } from "@/components/AllDestinations";
 import { CitySearch } from "@/components/CitySearch";
@@ -7,10 +7,12 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
+import { firstExperienceCity, hasExperience } from "@/data/experiences";
 import { useCatalog } from "@/hooks/useCatalog";
+import { useExperienceRoute } from "@/hooks/useExperienceRoute";
 import { useHealth } from "@/hooks/useHealth";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import type { CatalogEntry } from "@/types";
+import type { CatalogEntry, CityEntry } from "@/types";
 
 const ChatDrawer = lazy(() =>
   import("@/components/chat/ChatDrawer").then((module) => ({
@@ -18,10 +20,21 @@ const ChatDrawer = lazy(() =>
   })),
 );
 
+const Experience = lazy(() =>
+  import("@/components/experience/Experience").then((module) => ({
+    default: module.Experience,
+  })),
+);
+
 export default function App() {
   const { t } = useLanguage();
   const { catalog, loading, error, reload } = useCatalog();
   const health = useHealth();
+  const {
+    cityId: experienceCityId,
+    open: openExperienceRoute,
+    close: closeExperienceRoute,
+  } = useExperienceRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatContextId, setChatContextId] = useState<string | null>(null);
 
@@ -30,6 +43,17 @@ export default function App() {
     if (chatContextId === "morocco") return catalog.contexts.morocco ?? null;
     return catalog.cities.find((city) => city.id === chatContextId) ?? null;
   }, [catalog, chatContextId]);
+
+  const experienceEntry = useMemo<CityEntry | null>(() => {
+    if (!experienceCityId || !catalog) return null;
+    const city = catalog.cities.find((item) => item.id === experienceCityId);
+    return city && hasExperience(city.id) ? city : null;
+  }, [catalog, experienceCityId]);
+
+  const experienceDemoCity = useMemo<CityEntry | null>(
+    () => (catalog ? firstExperienceCity(catalog.cities) : null),
+    [catalog],
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -46,6 +70,15 @@ export default function App() {
     setSearchOpen(false);
     setChatContextId(contextId);
   }
+
+  const openExperience = useCallback(
+    (cityId: string) => {
+      setSearchOpen(false);
+      setChatContextId(null);
+      openExperienceRoute(cityId);
+    },
+    [openExperienceRoute],
+  );
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background">
@@ -67,6 +100,8 @@ export default function App() {
           onSelectCity={openContext}
           onSearch={() => setSearchOpen(true)}
           onOpenMorocco={() => openContext("morocco")}
+          experienceCityId={experienceDemoCity?.id ?? null}
+          onOpenExperience={openExperience}
         />
 
         <HowItWorks />
@@ -75,6 +110,8 @@ export default function App() {
           cities={catalog?.cities ?? []}
           loading={loading}
           onSelect={openContext}
+          experienceCityId={experienceDemoCity?.id ?? null}
+          onOpenExperience={openExperience}
         />
 
         <AllDestinations
@@ -103,6 +140,29 @@ export default function App() {
             entry={entry}
             health={health}
             onClose={() => setChatContextId(null)}
+            onOpenExperience={openExperience}
+          />
+        </Suspense>
+      ) : null}
+
+      {experienceCityId ? (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[70] grid place-items-center bg-[#0d0b09] font-sans text-sm text-cream/70">
+              {t.experience.loading}
+            </div>
+          }
+        >
+          <Experience
+            cityId={experienceCityId}
+            entry={experienceEntry}
+            catalogLoading={loading}
+            health={health}
+            onExit={closeExperienceRoute}
+            onReturnToChat={(cityId) => {
+              closeExperienceRoute();
+              setChatContextId(cityId);
+            }}
           />
         </Suspense>
       ) : null}
