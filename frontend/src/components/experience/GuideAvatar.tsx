@@ -1,5 +1,5 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { CharacterState } from "@/types";
@@ -12,7 +12,9 @@ const GOLD = "#c3a24d";
 const FEZ_RED = "#a03028";
 const DARK = "#2b211b";
 
-const GUIDE_POSITION: [number, number, number] = [0, 0, -4.4];
+const DESKTOP_POSITION: [number, number, number] = [-2.7, 0, -3.6];
+const NARROW_POSITION: [number, number, number] = [0, 0, -4.8];
+const GUIDE_FACING = 0.64;
 const GUIDE_HEIGHT = 1.78;
 
 function isTalking(state: CharacterState) {
@@ -329,6 +331,17 @@ function ProceduralGuide({ state }: { state: CharacterState }) {
   );
 }
 
+function localBounds(object: THREE.Object3D) {
+  object.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(object);
+  const parent = object.parent;
+  if (parent) {
+    parent.updateWorldMatrix(true, false);
+    box.applyMatrix4(parent.matrixWorld.clone().invert());
+  }
+  return box;
+}
+
 function GltfGuide({ url, state }: { url: string; state: CharacterState }) {
   const { scene, animations } = useGLTF(url);
   const group = useRef<THREE.Group>(null);
@@ -336,23 +349,19 @@ function GltfGuide({ url, state }: { url: string; state: CharacterState }) {
   const currentAction = useRef<THREE.AnimationAction | null>(null);
 
   useEffect(() => {
-    const box = new THREE.Box3().setFromObject(scene);
+    scene.scale.setScalar(1);
+    scene.position.set(0, 0, 0);
+
+    const box = localBounds(scene);
     const size = box.getSize(new THREE.Vector3());
     if (!Number.isFinite(size.y) || size.y <= 0) return;
 
     scene.scale.setScalar(GUIDE_HEIGHT / size.y);
-    const scaled = new THREE.Box3().setFromObject(scene);
-    console.log("[guide-debug]", {
-      size: size.toArray(),
-      scale: GUIDE_HEIGHT / size.y,
-      scaledMin: scaled.min.toArray(),
-      scaledMax: scaled.max.toArray(),
-      scenePosition: scene.position.toArray(),
-    });
+    const scaled = localBounds(scene);
     scene.position.set(
-      scene.position.x - (scaled.min.x + scaled.max.x) / 2,
-      scene.position.y - scaled.min.y,
-      scene.position.z,
+      -(scaled.min.x + scaled.max.x) / 2,
+      -scaled.min.y,
+      -(scaled.min.z + scaled.max.z) / 2,
     );
   }, [scene]);
 
@@ -382,13 +391,31 @@ function GltfGuide({ url, state }: { url: string; state: CharacterState }) {
   }, [actions, state]);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      console.log(
+        "[guide-debug]",
+        JSON.stringify({
+          names: Object.keys(actions),
+          state,
+          clip: currentAction.current?.getClip().name ?? null,
+          running: currentAction.current?.isRunning() ?? false,
+          time: currentAction.current?.time ?? null,
+          groupY: group.current?.rotation.y ?? null,
+          sceneRot: [scene.rotation.x, scene.rotation.y, scene.rotation.z],
+        }),
+      );
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [actions, scene, state]);
+
+  useEffect(() => {
     return () => {
       mixer.stopAllAction();
     };
   }, [mixer]);
 
   return (
-    <group ref={group}>
+    <group ref={group} rotation={[0, GUIDE_FACING, 0]}>
       <primitive object={scene} />
     </group>
   );
@@ -415,8 +442,11 @@ export interface GuideAvatarProps {
 }
 
 export function GuideAvatar({ state, modelUrl }: GuideAvatarProps) {
+  const aspect = useThree((state) => state.size.width / Math.max(state.size.height, 1));
+  const position = aspect >= 1.3 ? DESKTOP_POSITION : NARROW_POSITION;
+
   return (
-    <group position={GUIDE_POSITION}>
+    <group position={position}>
       <SoftShadow />
       <ModelErrorBoundary fallback={<ProceduralGuide state={state} />}>
         <Suspense fallback={<ProceduralGuide state={state} />}>
