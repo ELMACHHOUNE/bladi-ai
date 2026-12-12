@@ -52,6 +52,8 @@ interface ArrivalPalaceScrollProps {
   copy: AboutScrollCopy;
   rtl?: boolean;
   onOpenMap: () => void;
+  onOpenHome?: () => void;
+  onOpenCities?: () => void;
 }
 
 /* The palace film and its stills, exactly as shipped with the
@@ -351,6 +353,17 @@ const STILE = `
   color: rgba(243, 235, 224, 0.72);
 }
 .arrival-palace-scroll .aps-nav-brand { color: var(--aps-elfenbein); }
+.arrival-palace-scroll .aps-nav a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.45s ease;
+}
+.arrival-palace-scroll .aps-nav a:hover,
+.arrival-palace-scroll .aps-nav a:focus-visible { color: var(--aps-elfenbein); }
+.arrival-palace-scroll .aps-nav a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
 .arrival-palace-scroll .aps-nav-brand i {
   font-style: normal;
   margin-left: 1em;
@@ -836,7 +849,13 @@ function Row({ title }: { title: { before: string; italic: string } }) {
   );
 }
 
-export function ArrivalPalaceScroll({ copy, rtl = false, onOpenMap }: ArrivalPalaceScrollProps) {
+export function ArrivalPalaceScroll({
+  copy,
+  rtl = false,
+  onOpenMap,
+  onOpenHome = onOpenMap,
+  onOpenCities = onOpenMap,
+}: ArrivalPalaceScrollProps) {
   const reduce = useReducedMotion();
   const calm = !!reduce;
   const level = calm ? undefined : LEVEL;
@@ -1045,10 +1064,28 @@ export function ArrivalPalaceScroll({ copy, rtl = false, onOpenMap }: ArrivalPal
 
           <nav className="aps-nav" data-aps data-aps-name="nav">
             <span className="aps-nav-brand">
-              {copy.brand}
+              <a
+                href="/"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenHome();
+                }}
+              >
+                {copy.brand}
+              </a>
               <i>/ 01</i>
             </span>
-            <span className="aps-nav-place">{copy.place}</span>
+            <span className="aps-nav-place">
+              <a
+                href="#cities"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenCities();
+                }}
+              >
+                {copy.place}
+              </a>
+            </span>
             <button type="button" className="aps-nav-back" onClick={onOpenMap}>
               {copy.back}
               <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden />
