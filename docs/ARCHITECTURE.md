@@ -64,6 +64,14 @@ The backend is the only component that knows the OpenRouter key. The frontend co
 - `MapCanvas` renders the supplied SVG geometry and overlays projected markers. Portrait guides use separate visual feet on mobile so labels stay readable; leader lines connect each illustration to its true anchor.
 - `CitySearch` uses an accessible command dialog with localized city aliases.
 
+### Landing composition
+
+- `GuideLauncher` renders the fixed AI-head launcher and the slide-up guide panel. It uses the transparent head artwork and localized prompts; city conversations still mount the lazy `ChatDrawer`.
+- `Header`, `Footer`, and the page shell use `Logo`/`Wordmark` with the shared brand assets under `frontend/public/logo/`.
+- `FeaturedCities` uses the React Bits `FlexCarousel` for the five transparent portraits. WebGL2 detection selects the carousel; otherwise the same data renders as a card grid. The local shader multiplies by image alpha so portraits read as cutouts.
+- `AllDestinations` uses the React Bits `DriftWall` with `renderItem` and `onSelect`. Each tile is a button with `data-item-id`; duplicate wall copies are hidden from the accessibility tree and removed from tab order while remaining clickable.
+- `HowItWorks` now contains only the intro headline block; the circular how-it-works section was removed.
+
 ### Chat lifecycle
 
 `useChat` is the state machine:

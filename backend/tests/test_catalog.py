@@ -28,14 +28,14 @@ def test_five_supplied_portraits_match_artwork() -> None:
     assert portraits == {"marrakech", "fes", "rabat", "tanger", "tetouan"}
 
 
-def test_featured_cities_have_verified_unesco_sources() -> None:
+def test_featured_cities_have_verified_official_sources() -> None:
     catalog = get_catalog()
     by_id = {city.id: city for city in catalog.cities}
     for city_id in ("marrakech", "fes", "rabat", "tetouan"):
         city = by_id[city_id]
         assert city.knowledge_status == "curated_verified"
         assert city.sources
-        assert "unesco.org" in str(city.sources[0].url)
+        assert "visitmorocco.com" in str(city.sources[0].url)
 
 
 def test_cities_endpoint(client) -> None:

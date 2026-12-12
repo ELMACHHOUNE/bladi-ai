@@ -126,7 +126,7 @@ const en = {
     seeAll: "See all 25 destinations",
     carouselAria: "Featured guide portraits",
     carouselHint: "Drag or use the arrow keys. Click the centred guide to start talking.",
-    knowledgeVerified: "UNESCO-grounded",
+    knowledgeVerified: "Verified sources",
     knowledgeCurated: "Curated",
     knowledgeUnverified: "Community notes",
   },
@@ -164,7 +164,7 @@ const en = {
     copyright: "HALQA — a fictional circle of Moroccan guides.",
     sources: "Sources & verification",
     sourceNote:
-      "Featured city facts cite UNESCO where verified. Other entries are marked curated or unverified.",
+      "Featured city facts use verified official sources where available. Other entries are marked curated or unverified.",
     version: "Prototype · 2026",
   },
   chat: {
@@ -523,7 +523,7 @@ const fr: Dictionary = {
     seeAll: "Voir les 25 destinations",
     carouselAria: "Portraits des guides à la une",
     carouselHint: "Faites glisser ou utilisez les flèches. Cliquez sur le guide au centre pour commencer.",
-    knowledgeVerified: "Fondé sur l'UNESCO",
+    knowledgeVerified: "Sources vérifiées",
     knowledgeCurated: "Curaté",
     knowledgeUnverified: "Notes à vérifier",
   },
@@ -561,7 +561,7 @@ const fr: Dictionary = {
     copyright: "HALQA — un cercle fictif de guides marocains.",
     sources: "Sources et vérification",
     sourceNote:
-      "Les faits des villes à la une citent l'UNESCO lorsqu'ils sont vérifiés. Les autres entrées sont marquées curatées ou non vérifiées.",
+      "Les faits des villes à la une s'appuient sur des sources officielles vérifiées lorsque disponibles. Les autres entrées sont marquées curatées ou non vérifiées.",
     version: "Prototype · 2026",
   },
   chat: {
@@ -923,7 +923,7 @@ const ar: Dictionary = {
     seeAll: "شاهد الوجهات الخمس والعشرين",
     carouselAria: "صور المرشدين المختارين",
     carouselHint: "اسحب أو استخدم الأسهم. انقر على المرشد في الوسط لبدء المحادثة.",
-    knowledgeVerified: "موثّق من اليونسكو",
+    knowledgeVerified: "مصادر موثّقة",
     knowledgeCurated: "منسّق",
     knowledgeUnverified: "ملاحظات للتحقق",
   },
@@ -960,7 +960,7 @@ const ar: Dictionary = {
     copyright: "حلقة — دائرة خيالية من المرشدين المغاربة.",
     sources: "المصادر والتحقق",
     sourceNote:
-      "تستشهد مدن الوجهات المختارة باليونسكو حيث تم التحقق. المدخلات الأخرى موسومة كمنسّقة أو غير متحقق منها.",
+      "تعتمد معلومات مدن الوجهات المختارة على مصادر رسمية موثّقة حيث تتوفر. المدخلات الأخرى موسومة كمنسّقة أو غير متحقق منها.",
     version: "نموذج أولي · 2026",
   },
   chat: {
@@ -1311,7 +1311,7 @@ const darija: Dictionary = {
     seeAll: "Chouf 25 wjha",
     carouselAria: "Portraits dyal dliks mokhtarin",
     carouselHint: "Jbed wla sta3mel les flèches. Klik 3la dlik li f lwest bach tbda lhdra.",
-    knowledgeVerified: "M2akkad men UNESCO",
+    knowledgeVerified: "Msader m2akkda",
     knowledgeCurated: "Mnejjem",
     knowledgeUnverified: "M7taj t2akkod",
   },
@@ -1349,7 +1349,7 @@ const darija: Dictionary = {
     copyright: "HALQA — da2ira khayaliya dyal dliks maghribiyin.",
     sources: "Masader w t2akkod",
     sourceNote:
-      "Lmdon featured kaystchhdo b UNESCO melli m2akkad. Lb9iya m3allmin b mnejjem wla m7taj t2akkod.",
+      "Lmdon featured kaystfado men msader rasmiyin m2akkdin melli kaynin. Lb9iya m3allmin b mnejjem wla m7taj t2akkod.",
     version: "Prototype · 2026",
   },
   chat: {

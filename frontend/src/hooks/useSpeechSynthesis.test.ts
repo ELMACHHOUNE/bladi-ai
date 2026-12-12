@@ -14,7 +14,7 @@ describe("chunkSpeech", () => {
 
   it("splits long answers into sentence-sized chunks", () => {
     const text =
-      "Rabat is the capital of Morocco. The medina is a UNESCO World Heritage site. " +
+      "Rabat is the capital of Morocco. The medina is a historic urban ensemble. " +
       "The Kasbah of the Udayas overlooks the Bou Regreg river.";
 
     const chunks = chunkSpeech(text, 60);

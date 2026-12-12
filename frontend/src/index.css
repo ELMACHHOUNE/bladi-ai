@@ -204,16 +204,16 @@
   }
 
   .footer-lang button {
-    color: rgba(251, 243, 228, 0.62);
+    color: color-mix(in srgb, var(--foreground) 62%, transparent);
   }
 
   .footer-lang button:hover {
-    color: #fbf3e4;
+    color: var(--foreground);
   }
 
   .footer-lang button[aria-pressed="true"] {
-    background: #fbf3e4;
-    color: #1b1b2f;
+    background: var(--foreground);
+    color: var(--background);
   }
 
   .editorial-kicker {

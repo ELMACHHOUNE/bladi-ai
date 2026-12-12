@@ -16,7 +16,7 @@ def test_prompt_contains_persona_and_grounding() -> None:
     assert "Marrakech" in prompt
     assert "1070" in prompt
     assert "Koutoubia" in prompt
-    assert "whc.unesco.org/en/list/331" in prompt
+    assert "visitmorocco.com" in prompt
     assert "Never invent facts" in prompt
     assert "Reply in natural, contemporary English" in prompt
 

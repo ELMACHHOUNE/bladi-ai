@@ -84,7 +84,7 @@ Build the system prompt per city from `cities.json`:
 - Scope: answers about this city (history, landmarks, food, crafts, festivals, neighborhoods, transport, practical tips, day trips). If asked about another Moroccan city, give a brief answer and invite the user to click that city's character. Politely refuse off-topic requests.
 - Honesty: never invent facts, dates, prices or opening hours; say when unsure and suggest verifying locally. Keep answers concise and well structured; use short lists when helpful.
 - Reply in the user's selected language (Darija written in Latin or Arabic script depending on the user's script).
-- Seed `cities.json` with rich, **accurate** key facts for the 5 main cities (Marrakech, Fes, Rabat, Tanger, Tetouan: history timeline, landmarks, UNESCO status, food, crafts, festivals, tips) injected as grounding context, and generic Morocco-wide facts for the other cities.
+- Seed `cities.json` with rich, **accurate** key facts for the 5 main cities (Marrakech, Fes, Rabat, Tanger, Tetouan: history timeline, landmarks, heritage designations, food, crafts, festivals, tips) injected as grounding context, and generic Morocco-wide facts for the other cities.
 
 ## 8. Project structure and quality
 
@@ -130,7 +130,7 @@ Render Markdown with raw HTML disabled, safe URL protocols and safe external lin
 
 ### Knowledge and localization
 
-Provide curated factual context for the five featured cities, with source URLs and verification dates where actually verified. Prefer UNESCO and official cultural/tourism sources; do not fabricate citations or claim web access if unavailable. Mark unverified facts for review. Distinguish historical facts from changing practical information. Do not invent live prices, weather, opening hours or schedules. Personas are fictional AI guides, not real residents or licensed tour guides. Display a small AI disclosure. Support EN/FR/AR/Darija in UI strings, greetings, search aliases and responses. Use RTL for Arabic and Arabic-script Darija, `dir=auto` for individual messages; do not mirror map geography. Persist language and theme. Keep selected language authoritative unless the user explicitly requests another response language.
+Provide curated factual context for the five featured cities, with source URLs and verification dates where actually verified. Prefer official cultural and tourism sources; do not fabricate citations or claim web access if unavailable. Mark unverified facts for review. Distinguish historical facts from changing practical information. Do not invent live prices, weather, opening hours or schedules. Personas are fictional AI guides, not real residents or licensed tour guides. Display a small AI disclosure. Support EN/FR/AR/Darija in UI strings, greetings, search aliases and responses. Use RTL for Arabic and Arabic-script Darija, `dir=auto` for individual messages; do not mirror map geography. Persist language and theme. Keep selected language authoritative unless the user explicitly requests another response language.
 
 ### Testing and definition of done
 

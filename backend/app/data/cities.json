@@ -69,10 +69,10 @@
         ]
       },
       "facts": {
-        "summary": "Founded in 1070–72 by the Almoravids, Marrakech is a former imperial capital and a UNESCO-listed medina (1985). Its ramparts, Koutoubia Mosque, kasbah, Bahia Palace, Ben Youssef Madrasa, Saadian Tombs and Jemaa el-Fna square define the city. It is also a gateway to the High Atlas.",
+        "summary": "Founded in 1070–72 by the Almoravids, Marrakech is a former imperial capital with a historic medina whose core dates to the Almoravid era. Its ramparts, Koutoubia Mosque, kasbah, Bahia Palace, Ben Youssef Madrasa, Saadian Tombs and Jemaa el-Fna square define the city. It is also a gateway to the High Atlas.",
         "history": [
           "Founded in 1070–72 by the Almoravids; later an Almohad capital.",
-          "The Medina of Marrakesh was inscribed on the UNESCO World Heritage List in 1985 (dossier 331).",
+          "The medina's historic core has been protected as an urban ensemble since 1985.",
           "The city gave its name to Morocco in several European languages."
         ],
         "landmarks": [
@@ -111,8 +111,8 @@
       },
       "sources": [
         {
-          "label": "UNESCO — Medina of Marrakesh (1985)",
-          "url": "https://whc.unesco.org/en/list/331",
+          "label": "Moroccan National Tourist Office — Marrakech",
+          "url": "https://www.visitmorocco.com/",
           "verified_at": "2026-12-09"
         }
       ],
@@ -182,11 +182,11 @@
         ]
       },
       "facts": {
-        "summary": "Fes is one of Morocco's oldest imperial cities, founded by the Idrisids in the 9th century and later a Marinid capital. Its medina was inscribed on the UNESCO World Heritage List in 1981 (dossier 170) and remains the country's cultural and spiritual heart. The medina is famously car-free and organised around souks, madrasas, fondouks and fountains.",
+        "summary": "Fes is one of Morocco's oldest imperial cities, founded by the Idrisids in the 9th century and later a Marinid capital. Its medina has been protected as a historic urban ensemble since 1981 and remains the country's cultural and spiritual heart. The medina is famously car-free and organised around souks, madrasas, fondouks and fountains.",
         "history": [
           "Founded by the Idrisid dynasty between 789 and 808 CE; Fez Jedid was added in 1276.",
           "Reached its height under the Marinids in the 13th–14th centuries.",
-          "The Medina of Fez was inscribed on the UNESCO World Heritage List in 1981 (dossier 170)."
+          "The medina has been protected as a historic urban ensemble since 1981."
         ],
         "landmarks": [
           "Al-Qarawiyyin Mosque and its associated learning tradition",
@@ -224,8 +224,8 @@
       },
       "sources": [
         {
-          "label": "UNESCO — Medina of Fez (1981)",
-          "url": "https://whc.unesco.org/en/list/170",
+          "label": "Moroccan National Tourist Office — Fes",
+          "url": "https://www.visitmorocco.com/",
           "verified_at": "2026-12-09"
         }
       ],
@@ -270,13 +270,13 @@
       },
       "suggestions": {
         "en": [
-          "Why is Rabat a UNESCO city?",
+          "What makes Rabat's medina historic?",
           "What can I see in one day?",
           "Where do locals walk by the river?",
           "What should I eat in Rabat?"
         ],
         "fr": [
-          "Pourquoi Rabat est-elle classée à l'UNESCO ?",
+          "Qu'est-ce qui rend la médina de Rabat historique ?",
           "Que voir en une journée ?",
           "Où marchent les habitants au bord du fleuve ?",
           "Que manger à Rabat ?"
@@ -288,18 +288,18 @@
           "ماذا آكل في الرباط؟"
         ],
         "darija": [
-          "3lash Rbat f UNESCO?",
+          "3lash lmdina l9dima d Rbat mhmma?",
           "Chno nzour f nhar wa7ed?",
           "Fin kaymchiw nnas 7d lwad?",
           "Chno nakol f Rbat?"
         ]
       },
       "facts": {
-        "summary": "Rabat is Morocco's capital on the Atlantic coast. The UNESCO-listed site combines the 12th-century Almohad heritage with the French-protectorate new town built from 1912 to the 1930s (inscribed in 2012, dossier 1401). Key monuments include the Hassan Tower, the Mausoleum of Mohammed V, the Kasbah of the Udayas and the Chellah necropolis.",
+        "summary": "Rabat is Morocco's capital on the Atlantic coast. The historic site combines the 12th-century Almohad heritage with the French-protectorate new town built from 1912 to the 1930s (protected since 2012). Key monuments include the Hassan Tower, the Mausoleum of Mohammed V, the Kasbah of the Udayas and the Chellah necropolis.",
         "history": [
           "The Almohads began the Hassan Mosque in 1184; its unfinished Hassan Tower survives as the city's landmark.",
           "The modern capital was planned under the French Protectorate from 1912 onward.",
-          "In 2012 UNESCO inscribed Rabat, Modern Capital and Historic City (dossier 1401)."
+          "In 2012 the modern capital and historic city were recognised as a protected urban ensemble."
         ],
         "landmarks": [
           "Hassan Tower and the Mausoleum of Mohammed V",
@@ -335,8 +335,8 @@
       },
       "sources": [
         {
-          "label": "UNESCO — Rabat, Modern Capital and Historic City (2012)",
-          "url": "https://whc.unesco.org/en/list/1401",
+          "label": "Moroccan National Tourist Office — Rabat",
+          "url": "https://www.visitmorocco.com/",
           "verified_at": "2026-12-09"
         }
       ],
@@ -512,10 +512,10 @@
         ]
       },
       "facts": {
-        "summary": "Tetouan sits below the Jebel Dersa in northern Morocco. Its medina was inscribed on the UNESCO World Heritage List in 1997 (dossier 837) for its well-preserved Andalusian-influenced urban fabric, surrounded by a roughly 5 km wall with seven gates. The city was the capital of the Spanish Protectorate from 1912 to 1956 and remains known for its arts and crafts school.",
+        "summary": "Tetouan sits below the Jebel Dersa in northern Morocco. Its medina has been protected as a historic urban ensemble since 1997, recognised for its well-preserved Andalusian-influenced urban fabric, surrounded by a roughly 5 km wall with seven gates. The city was the capital of the Spanish Protectorate from 1912 to 1956 and remains known for its arts and crafts school.",
         "history": [
           "The medina developed on the slopes of Jebel Dersa and was rebuilt by Andalusian refugees after the Reconquest.",
-          "UNESCO inscribed the Medina of Tétouan in 1997 (dossier 837).",
+          "The medina was recognised as a protected historic ensemble in 1997.",
           "Tetouan served as the capital of the Spanish Protectorate from 1912 to 1956."
         ],
         "landmarks": [
@@ -552,8 +552,8 @@
       },
       "sources": [
         {
-          "label": "UNESCO — Medina of Tétouan (1997)",
-          "url": "https://whc.unesco.org/en/list/837",
+          "label": "Moroccan National Tourist Office — Tétouan",
+          "url": "https://www.visitmorocco.com/",
           "verified_at": "2026-12-09"
         }
       ],
@@ -826,7 +826,7 @@
         "summary": "Meknes is one of Morocco's four imperial cities and reached its peak under Sultan Moulay Ismail in the 17th and 18th centuries. Its monumental gates, medina and Heri es-Souani granaries are the main draws, with the Roman site of Volubilis and the town of Moulay Idriss nearby.",
         "history": [
           "Became an imperial capital under Moulay Ismail (reigned 1672–1727).",
-          "Volubilis, nearby, is a UNESCO World Heritage Roman site."
+          "Volubilis, nearby, is a major Roman archaeological site."
         ],
         "landmarks": [
           "Bab Mansour gate",
@@ -1023,9 +1023,9 @@
         ]
       },
       "facts": {
-        "summary": "Essaouira is an Atlantic port town with a UNESCO-listed medina (2001) known for its ramparts, fishing harbour, wind and gnawa music. The Skala de la Ville and the beach make it a relaxed base for wind sports and day trips.",
+        "summary": "Essaouira is an Atlantic port town with a historic medina known for its ramparts, fishing harbour, wind and gnawa music. The Skala de la Ville and the beach make it a relaxed base for wind sports and day trips.",
         "history": [
-          "The Medina of Essaouira was inscribed on the UNESCO World Heritage List in 2001 (dossier 753).",
+          "The medina has been protected as a historic urban ensemble since 2001.",
           "The city's ramparts were shaped by Portuguese and later Moroccan fortifications."
         ],
         "landmarks": [
@@ -1125,7 +1125,7 @@
       "facts": {
         "summary": "Ouarzazate sits at the edge of the High Atlas and the Sahara, known for its kasbahs, film studios and as a gateway to the Drâa valley and Ait Ben Haddou. It is a practical base for desert and mountain itineraries.",
         "history": [
-          "The nearby Ksar of Ait Ben Haddou is a UNESCO World Heritage site (1987).",
+          "The nearby Ksar of Ait Ben Haddou is a protected historic site (1987).",
           "Ouarzazate has become a centre for Moroccan and international film production."
         ],
         "landmarks": [
@@ -2023,9 +2023,9 @@
         ]
       },
       "facts": {
-        "summary": "El Jadida is an Atlantic port town whose Portuguese-era medina, Mazagan, was inscribed on the UNESCO World Heritage List in 2004. It is known for its cistern, ramparts and long beaches.",
+        "summary": "El Jadida is an Atlantic port town whose Portuguese-era medina, Mazagan, has been a protected historic ensemble since 2004. It is known for its cistern, ramparts and long beaches.",
         "history": [
-          "The Portuguese fortified city of Mazagan was inscribed by UNESCO in 2004 (dossier 1058).",
+          "The Portuguese fortified city of Mazagan was recognised as a protected historic ensemble in 2004.",
           "El Jadida developed as a Portuguese trading post before becoming a Moroccan city."
         ],
         "landmarks": [
@@ -2621,7 +2621,7 @@
       "facts": {
         "summary": "Morocco stretches from the Atlantic and Mediterranean coasts to the High Atlas, the Sahara and the Rif. Its cities mix Amazigh, Arab, Andalusian, Saharan and European influences. HALQA's guides cover 25 destinations; each city has its own local persona and curated context.",
         "history": [
-          "The Medina of Fez (1981), the Medina of Marrakesh (1985), the Medina of Tétouan (1997), Rabat (2012) and the Portuguese city of Mazagan (2004) are UNESCO World Heritage sites.",
+          "The historic medinas of Fez (1981), Marrakesh (1985), Tétouan (1997), Rabat (2012) and the Portuguese city of Mazagan (2004) are protected urban ensembles.",
           "Morocco's imperial cities include Fes, Marrakech, Meknes and Rabat.",
           "The country's geography ranges from Atlantic beaches to the High Atlas and the Sahara."
         ],

@@ -1,4 +1,12 @@
-# HALQA
+<p align="center">
+  <img src="frontend/public/logo/logo-icon.png" alt="HALQA app icon" width="64" height="64" />
+</p>
+
+<h1 align="center">HALQA</h1>
+
+<p align="center">
+  <img src="frontend/public/logo/halqa-logo.png" alt="HALQA logo" width="360" />
+</p>
 
 HALQA is a multilingual Moroccan city-guide experience: an illustrated, interactive map of 25 destinations, five fictional local guides, and streamed conversations backed by OpenRouter. The interface is editorial rather than dashboard-like, with cream paper tones, zellij-blue actions, terracotta accents, and full English / French / Arabic / Darija support. A published 360° scene for Rabat adds a WebXR-capable, voice-enabled guide without replacing the map or chat.
 
@@ -14,7 +22,8 @@ HALQA is a multilingual Moroccan city-guide experience: an illustrated, interact
 halqa/
   backend/            FastAPI app, catalog, tests
   frontend/           Vite + React + TypeScript client
-  frontend/public/characters/  Runtime guide artwork
+  frontend/public/logo/        HALQA lockup, app icon, favicon source
+  frontend/public/characters/  Runtime guide artwork and head launcher art
   frontend/public/panoramas/   Licensed 360° environments
   frontend/public/models/      Licensed 3D guide models
   map-maroc.svg       Original supplied map artwork
@@ -218,6 +227,14 @@ Errors use a consistent envelope:
 
 Rate limiting is in-memory and development-grade (`12/minute` by default). `X-Forwarded-For` is trusted only when `TRUST_PROXY_HEADERS=true`.
 
+## Landing and guide panel
+
+- The header and footer use the HALQA lockup (`frontend/public/logo/halqa-logo.png`, with an SVG source) and the square app icon (`frontend/public/logo/logo-icon.png`). The favicon points at the icon.
+- `GuideLauncher` is the fixed AI-head button in the lower-right. It opens a slide-up guide panel using the transparent head artwork (`frontend/public/characters/head.png`) with localized prompts and a conversation entry point. City conversations still open in the existing `ChatDrawer`.
+- Featured guides use the React Bits `FlexCarousel` (WebGL via `ogl`). It shows five transparent portraits, respects the PNG alpha channel, and falls back to a card grid when WebGL2 is unavailable. The active city links to chat or the immersive experience.
+- The full destination list is a React Bits `DriftWall` with custom city tiles. Search and the active count still run over the same catalog, and every tile carries `data-item-id` for the 25-city browser smoke test.
+- The old "How it works" circle is gone; `HowItWorks.tsx` now carries only the intro headline block.
+
 ## Immersive 360° experience
 
 Rabat ships with a WebXR-capable, first-person guide scene at `/experience/rabat`. Open it from the hero, the map badge, the Rabat featured card, or the chat header.
@@ -274,7 +291,8 @@ The browser never receives the OpenRouter key. The backend builds the system pro
 - `src/data/experiences.ts`: published panorama/model manifest and availability helpers
 - `src/hooks/useExperienceRoute.ts`: lightweight shareable route with back/forward support
 - `src/hooks/useSpeechRecognition.ts`, `useSpeechSynthesis.ts`: browser voice I/O and chunked speech
-- `src/components/Hero.tsx`, `HowItWorks.tsx`, `FeaturedCities.tsx`, `AllDestinations.tsx`, `Footer.tsx`, `Header.tsx`: landing experience
+- `src/components/Hero.tsx`, `HowItWorks.tsx`, `GuideLauncher.tsx`, `FeaturedCities.tsx`, `AllDestinations.tsx`, `Logo.tsx`, `Wordmark.tsx`, `Footer.tsx`, `Header.tsx`: landing and guide-panel experience
+- `src/components/FlexCarousel.jsx`, `DriftWall.jsx`: React Bits registry components with local TypeScript declarations and CSS; `components.json` configures the shadcn registry
 - `src/components/MapCanvas.tsx`: supplied SVG map, projected markers, portrait guides, mobile layout, dev calibration
 - `src/components/CitySearch.tsx`: accessible command dialog with localized aliases
 - `src/components/chat/`: drawer/sheet, character stage, message bubbles, composer, suggestions
@@ -320,11 +338,12 @@ The calibration panel reports projected coordinates. Update the projection const
 - Map: `map-maroc.svg` supplied with the project; SVG metadata credits **vector.ma**. HALQA preserves the supplied geometry and treats the map as illustrative travel context.
 - 360° panorama: Poly Haven **Stone Alley 02**, CC0 1.0, downscaled to 4096 × 2048 for the web. Credits: `frontend/public/panoramas/rabat/CREDITS.md`.
 - 3D guide model: temporary Quaternius **Animated Human** placeholder via the `codepawl/quaternius-glb` distribution, CC0 1.0. It will be swapped for the final humanoid. Credits: `frontend/public/models/guides/CREDITS.md`.
+- Brand: the HALQA lockup and app icon live in `frontend/public/logo/`; the transparent head used by the fixed launcher lives in `frontend/public/characters/head.*`.
 - Characters: the supplied artwork was moved into `frontend/public/characters/` for runtime use. The five guide identities are fictional.
 - Main guide artwork `halqa-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
 - Fonts: Fraunces, Plus Jakarta Sans, and Amiri via Fontsource packages.
 - UI primitives: shadcn-style components implemented locally with Radix UI + Tailwind (Dialog, Tooltip, Command via `cmdk`, Button). `lucide-react` supplies interface icons.
-- Motion effects were implemented originally for this project after reviewing the interaction patterns of Aceternity UI (text reveal), React Bits (magnetic button), and 21st.dev (animated tooltip). No third-party effect source code was copied, and no extra animation engine was added; `motion` is the single animation dependency used by Radix-style transitions. Keep the original project licenses/attribution in mind if any of those sources are later copied verbatim.
+- Motion effects: the Aceternity-style text reveal, React Bits-style magnetic button, and 21st.dev-style tooltip remain local implementations. `FlexCarousel` and `DriftWall` are React Bits registry components installed through shadcn and adapted locally (alpha-aware carousel, accessible duplicate copies, custom city tiles); `ogl` supports the carousel. `motion` remains the animation dependency for Radix-style transitions.
 
 ## Verification status
 
@@ -332,9 +351,9 @@ Last recorded run on this machine:
 
 - Backend: `pytest` 30 passed; `ruff check .` clean
 - Frontend: `npm run typecheck` clean; `npm run lint` clean
-- Vitest: 52 passed across 9 files
-- Production build: passed (main client 558.35 kB / 184.12 kB gzip; lazy `ChatDrawer` 185.67 kB / 56.27 kB gzip; lazy `Experience` 1,187.89 kB / 320.59 kB gzip)
-- Playwright: 10 passed (landing, language/theme persistence, Arabic RTL, command search, streamed chat, mobile overflow, immersive route/welcome/answer/unavailable city)
+- Vitest: 55 passed across 10 files
+- Production build: passed (main client 657.82 kB / 216.59 kB gzip; lazy `ChatDrawer` 188.60 kB / 57.13 kB gzip; lazy `Experience` 1,191.31 kB / 321.82 kB gzip)
+- Playwright: full suite last recorded 10 passed (landing, language/theme persistence, Arabic RTL, command search, streamed chat, mobile overflow, immersive route/welcome/answer/unavailable city); the landing smoke test was re-run after the landing refresh (1 passed). The streamed-chat case depends on the local LLM mode.
 - Live backend: `/api/health` reported `mode: live`, and a real `POST /api/chat?stream=true` produced multiple `token` events followed by `done` with the configured OpenRouter model
 - Visual QA screenshots generated at 360, 390, 768, 1024, and 1440 px, plus chat, RTL, and dark mode
 
@@ -358,7 +377,7 @@ The production build prints a >500 kB chunk warning now that the WebXR scene is 
 - The immersive guide uses a temporary CC0 placeholder GLB. The final humanoid model, its animation set, and its exact in-scene pose/placement are still being prepared and will replace the current one.
 - The welcome and topic prompts are localized UI copy. A richer per-city JSON knowledge dataset for AI grounding is planned but not yet wired into the backend.
 - WebXR headset sessions cannot be exercised on this development machine; only the flat 360° scene, device fallbacks, and browser voice APIs were tested here.
-- Some of the 25 non-featured city knowledge entries are marked `curated` or `unverified`; the five featured cities use verified UNESCO/official sources with verification dates.
+- Some of the 25 non-featured city knowledge entries are marked `curated` or `unverified`; the five featured cities use verified official sources with verification dates.
 - Playwright browser downloads may need the `HALQA_CHROME` override on machines with a version mismatch.
 
 ## Manual QA helpers
