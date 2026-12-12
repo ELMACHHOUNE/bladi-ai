@@ -338,7 +338,7 @@ export function MapCanvas({
           <button
             type="button"
             onClick={() => onOpenExperience(experienceCityId)}
-            className="group absolute bottom-1 right-1 z-20 inline-flex items-center gap-2 rounded-full border border-terracotta/35 bg-ink/90 px-3 py-1.5 text-cream shadow-sm backdrop-blur-sm transition hover:border-terracotta hover:bg-ink sm:bottom-3 sm:right-3"
+            className="group absolute bottom-1 right-1 z-20 inline-flex items-center gap-2 rounded-full border border-terracotta/35 bg-ink-solid/90 px-3 py-1.5 text-cream shadow-sm backdrop-blur-sm transition hover:border-terracotta hover:bg-ink-solid sm:bottom-3 sm:right-3"
           >
             <Headset className="size-3.5 text-saffron transition group-hover:-translate-y-0.5" />
             <span className="font-sans text-[0.58rem] font-bold uppercase tracking-[0.12em]">

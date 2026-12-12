@@ -14,9 +14,9 @@
   --card-foreground: #1b1b2f;
   --popover: #fff9ef;
   --popover-foreground: #1b1b2f;
-  --primary: #1e3a8a;
+  --primary: #c1272d;
   --primary-foreground: #fbf3e4;
-  --secondary: #0f766e;
+  --secondary: #006233;
   --secondary-foreground: #fbf3e4;
   --muted: #f1e5d0;
   --muted-foreground: #6d6358;
@@ -26,16 +26,17 @@
   --destructive-foreground: #fff7ed;
   --border: rgba(27, 27, 47, 0.14);
   --input: rgba(27, 27, 47, 0.18);
-  --ring: #1e3a8a;
+  --ring: #c1272d;
   --terracotta: #c2410c;
-  --zellij: #1e3a8a;
-  --emerald-ma: #0f766e;
+  --zellij: #006233;
+  --emerald-ma: #006233;
   --saffron: #f59e0b;
   --cream: #fbf3e4;
   --cream-deep: #f3e6cf;
   --ink: #1b1b2f;
-  --map-land: #1e3a8a;
-  --map-star: #f59e0b;
+  --ink-solid: #1b1b2f;
+  --map-land: #c1272d;
+  --map-star: #006233;
   --map-line: rgba(251, 243, 228, 0.52);
   --radius: 1rem;
 }
@@ -47,9 +48,9 @@
   --card-foreground: #f7ead2;
   --popover: #1a1a28;
   --popover-foreground: #f7ead2;
-  --primary: #afc0ff;
+  --primary: #f2777c;
   --primary-foreground: #12121c;
-  --secondary: #5eead4;
+  --secondary: #4ade80;
   --secondary-foreground: #12121c;
   --muted: #21212f;
   --muted-foreground: #b8ac98;
@@ -59,16 +60,17 @@
   --destructive-foreground: #1b1b2f;
   --border: rgba(247, 234, 210, 0.16);
   --input: rgba(247, 234, 210, 0.2);
-  --ring: #afc0ff;
+  --ring: #f2777c;
   --terracotta: #fb923c;
-  --zellij: #afc0ff;
-  --emerald-ma: #5eead4;
+  --zellij: #4ade80;
+  --emerald-ma: #4ade80;
   --saffron: #fbbf24;
   --cream: #fbf3e4;
   --cream-deep: #222131;
   --ink: #f7ead2;
-  --map-land: #24489e;
-  --map-star: #f59e0b;
+  --ink-solid: #1b1b2f;
+  --map-land: #9b2226;
+  --map-star: #2fae6a;
   --map-line: rgba(251, 243, 228, 0.4);
 }
 
@@ -99,6 +101,7 @@
   --color-cream: var(--cream);
   --color-cream-deep: var(--cream-deep);
   --color-ink: var(--ink);
+  --color-ink-solid: var(--ink-solid);
 
   --font-display: "Fraunces Variable", "Amiri", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -198,6 +201,19 @@
 
   .hairline {
     border-color: var(--border);
+  }
+
+  .footer-lang button {
+    color: rgba(251, 243, 228, 0.62);
+  }
+
+  .footer-lang button:hover {
+    color: #fbf3e4;
+  }
+
+  .footer-lang button[aria-pressed="true"] {
+    background: #fbf3e4;
+    color: #1b1b2f;
   }
 
   .editorial-kicker {

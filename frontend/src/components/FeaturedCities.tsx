@@ -73,7 +73,7 @@ function CityCard({
           <button
             type="button"
             onClick={() => onOpenExperience(city.id)}
-            className="absolute end-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink/90 px-2.5 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.12em] text-cream shadow-sm backdrop-blur transition hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="absolute end-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink-solid/90 px-2.5 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.12em] text-cream shadow-sm backdrop-blur transition hover:bg-ink-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={`${t.experience.badge} — ${name}`}
           >
             <Headset className="size-3 text-saffron" />

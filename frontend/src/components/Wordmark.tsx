@@ -28,7 +28,7 @@ export function Wordmark({
         className,
       )}
     >
-      <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-primary/25 bg-primary text-primary-foreground shadow-[0_6px_18px_-12px_rgba(30,58,138,0.8)] transition-transform duration-300 group-hover:rotate-12">
+      <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-primary/25 bg-primary text-primary-foreground shadow-[0_6px_18px_-12px_rgba(193,39,45,0.8)] transition-transform duration-300 group-hover:rotate-12">
         <ZellijStar className="size-5" />
         <span className="absolute inset-[3px] rounded-full border border-primary-foreground/20" />
       </span>
@@ -39,7 +39,7 @@ export function Wordmark({
         {!compact ? (
           <span
             className={cn(
-              "mt-1 font-arabic text-[0.88rem] text-terracotta",
+              "mt-1 font-arabic text-[0.88rem] text-emerald-ma",
               inverse && "text-saffron",
             )}
             dir="rtl"

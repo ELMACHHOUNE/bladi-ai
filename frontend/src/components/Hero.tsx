@@ -62,7 +62,7 @@ export function Hero({
               <TextReveal
                 as="span"
                 text={t.hero.titleAccent}
-                className="block italic text-terracotta"
+                className="block italic text-emerald-ma"
                 delay={0.16}
               />
             </h1>

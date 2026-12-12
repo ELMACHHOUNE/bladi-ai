@@ -3,10 +3,13 @@ import {
   ArrowUpRight,
   CalendarRange,
   Headset,
+  Languages,
   MapPin,
 } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { useEffect, useId, useRef } from "react";
+
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export interface AboutCard {
   art: string;
@@ -370,6 +373,47 @@ const STILE = `
   color: rgba(243, 235, 224, 0.42);
 }
 .arrival-palace-scroll .aps-nav-place { text-align: center; }
+.arrival-palace-scroll .aps-nav-end {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.arrival-palace-scroll .aps-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(243, 235, 224, 0.55);
+}
+.arrival-palace-scroll .aps-lang > svg {
+  flex-shrink: 0;
+  transition: color 0.45s ease;
+}
+.arrival-palace-scroll .aps-lang:hover > svg { color: var(--aps-elfenbein); }
+.arrival-palace-scroll .aps-lang-group {
+  border-color: rgba(243, 235, 224, 0.18);
+  background: rgba(243, 235, 224, 0.06);
+  letter-spacing: 0;
+}
+.arrival-palace-scroll .aps-lang-group button {
+  color: rgba(243, 235, 224, 0.6);
+  letter-spacing: 0.08em;
+}
+.arrival-palace-scroll .aps-lang-group button:hover {
+  color: var(--aps-elfenbein);
+}
+.arrival-palace-scroll .aps-lang-group button[aria-pressed="true"] {
+  background: var(--aps-gold);
+  color: var(--aps-base);
+}
+.arrival-palace-scroll .aps-lang-select {
+  border-color: rgba(243, 235, 224, 0.18);
+  background: rgba(20, 19, 18, 0.85);
+  color: var(--aps-elfenbein);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.arrival-palace-scroll .aps-lang-select option { color: #1b1b2f; }
 .arrival-palace-scroll .aps-nav-back {
   justify-self: end;
   display: inline-flex;
@@ -1086,10 +1130,19 @@ export function ArrivalPalaceScroll({
                 {copy.place}
               </a>
             </span>
-            <button type="button" className="aps-nav-back" onClick={onOpenMap}>
-              {copy.back}
-              <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden />
-            </button>
+            <div className="aps-nav-end">
+              <span className="aps-lang">
+                <Languages size={13} strokeWidth={1.5} aria-hidden />
+                <LanguageSwitcher
+                  className="aps-lang-group"
+                  selectClassName="aps-lang-select"
+                />
+              </span>
+              <button type="button" className="aps-nav-back" onClick={onOpenMap}>
+                {copy.back}
+                <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden />
+              </button>
+            </div>
           </nav>
 
           <div className="aps-stage">

@@ -16,7 +16,7 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-border bg-ink text-cream">
+    <footer className="border-t border-border bg-ink-solid text-cream">
       <div className="container-page py-12 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.6fr)_minmax(0,0.9fr)]">
           <div>
@@ -26,7 +26,7 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
               <button
                 type="button"
                 onClick={onOpenMorocco}
-                className="inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 font-sans text-[0.68rem] font-bold text-ink transition hover:bg-saffron"
+                className="inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 font-sans text-[0.68rem] font-bold text-ink-solid transition hover:bg-saffron"
               >
                 <Compass className="size-3.5" />
                 {t.footer.start}
@@ -108,8 +108,8 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
                 {t.footer.language}
               </span>
               <LanguageSwitcher
-                className="border-cream/15 bg-cream/5 text-cream hover:bg-cream/10"
-                selectClassName="border-cream/15 bg-ink text-cream [&>option]:text-ink"
+                className="footer-lang border-cream/15 bg-cream/5 text-cream hover:bg-cream/10"
+                selectClassName="border-cream/15 bg-ink-solid text-cream [&>option]:text-ink-solid"
               />
               <span className="h-4 w-px bg-cream/10" />
               <span className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.18em] text-cream/35">
