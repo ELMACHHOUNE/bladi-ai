@@ -9,7 +9,10 @@ interface UseSpeechSynthesisOptions {
 interface UseSpeechSynthesisReturn {
   supported: boolean;
   speaking: boolean;
+  paused: boolean;
   speak: (text: string) => void;
+  pause: () => void;
+  resume: () => void;
   cancel: () => void;
 }
 
@@ -62,6 +65,7 @@ export function useSpeechSynthesis(
 
   const [supported, setSupported] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const callbacksRef = useRef({ onStart, onEnd });
   const generationRef = useRef(0);
@@ -96,6 +100,19 @@ export function useSpeechSynthesis(
     if (typeof window === "undefined") return;
     window.speechSynthesis?.cancel();
     setSpeaking(false);
+    setPaused(false);
+  }, []);
+
+  const pause = useCallback(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    window.speechSynthesis.pause();
+    setPaused(true);
+  }, []);
+
+  const resume = useCallback(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    window.speechSynthesis.resume();
+    setPaused(false);
   }, []);
 
   const speak = useCallback(
@@ -108,6 +125,7 @@ export function useSpeechSynthesis(
       const generation = generationRef.current + 1;
       generationRef.current = generation;
       setSpeaking(true);
+      setPaused(false);
       callbacksRef.current.onStart?.();
 
       const speakAt = (index: number) => {
@@ -115,6 +133,7 @@ export function useSpeechSynthesis(
         const chunk = chunks[index];
         if (!chunk) {
           setSpeaking(false);
+          setPaused(false);
           callbacksRef.current.onEnd?.();
           return;
         }
@@ -142,5 +161,5 @@ export function useSpeechSynthesis(
     [lang, pickVoice],
   );
 
-  return { supported, speaking, speak, cancel };
+  return { supported, speaking, paused, speak, pause, resume, cancel };
 }

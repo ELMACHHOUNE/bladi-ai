@@ -87,9 +87,13 @@ interface ExperienceSceneProps {
   muted: boolean;
   muteLabel: string;
   unmuteLabel: string;
+  stopVoiceLabel: string;
+  continueVoiceLabel: string;
   exitLabel: string;
   onAsk: (question: string) => void;
   onToggleMute: () => void;
+  onStopVoice: () => void;
+  onContinueVoice: () => void;
   onExit: () => void;
 }
 
@@ -107,9 +111,13 @@ export function ExperienceScene({
   muted,
   muteLabel,
   unmuteLabel,
+  stopVoiceLabel,
+  continueVoiceLabel,
   exitLabel,
   onAsk,
   onToggleMute,
+  onStopVoice,
+  onContinueVoice,
   onExit,
 }: ExperienceSceneProps) {
   const inVR = useXR((state) => state.session != null);
@@ -141,9 +149,13 @@ export function ExperienceScene({
           muted={muted}
           muteLabel={muteLabel}
           unmuteLabel={unmuteLabel}
+          stopVoiceLabel={stopVoiceLabel}
+          continueVoiceLabel={continueVoiceLabel}
           exitLabel={exitLabel}
           onAsk={onAsk}
           onToggleMute={onToggleMute}
+          onStopVoice={onStopVoice}
+          onContinueVoice={onContinueVoice}
           onExit={onExit}
         />
       ) : null}

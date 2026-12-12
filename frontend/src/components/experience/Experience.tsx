@@ -9,6 +9,7 @@ import { useChat } from "@/hooks/useChat";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { markdownToPlainText } from "@/lib/plainText";
 import { speechLocale } from "@/lib/speech";
 import { format } from "@/lib/utils";
 import type { CharacterState, CityEntry, HealthResponse } from "@/types";
@@ -166,13 +167,14 @@ function ExperienceView({
   const [inVR, setInVR] = useState(false);
   const [vrError, setVrError] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [voiceStopped, setVoiceStopped] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const spokenIdRef = useRef<string | null>("__init__");
   const greetedRef = useRef<string | null>(null);
   const xrStore = useMemo(() => createXRStore(), []);
 
-  const { cancel: cancelSpeech, speak, speaking } = synthesis;
+  const { cancel: cancelSpeech, speak, speaking, paused: voicePaused, pause, resume } = synthesis;
   const { stop: stopListening } = speech;
 
   useEffect(() => {
@@ -187,6 +189,7 @@ function ExperienceView({
   useEffect(() => {
     cancelSpeech();
     stopListening();
+    setVoiceStopped(false);
   }, [cancelSpeech, language, stopListening]);
 
   useEffect(() => {
@@ -229,6 +232,11 @@ function ExperienceView({
     [chat.messages],
   );
 
+  const lastResponseText = useMemo(
+    () => (lastGuide ? markdownToPlainText(lastGuide.content) : welcome),
+    [lastGuide, welcome],
+  );
+
   useEffect(() => {
     if (spokenIdRef.current === "__init__") {
       spokenIdRef.current = lastGuide?.id ?? null;
@@ -236,12 +244,13 @@ function ExperienceView({
     }
     if (!lastGuide || lastGuide.status !== "complete") return;
     if (spokenIdRef.current === lastGuide.id) return;
+    if (muted || voiceStopped) return;
     spokenIdRef.current = lastGuide.id;
-    if (!muted) speak(lastGuide.content);
-  }, [lastGuide, muted, speak]);
+    speak(markdownToPlainText(lastGuide.content));
+  }, [lastGuide, muted, speak, voiceStopped]);
 
   useEffect(() => {
-    if (muted || chat.messages.length > 0) return;
+    if (muted || voiceStopped || chat.messages.length > 0) return;
     const key = `${entry.id}:${language}`;
     if (greetedRef.current === key) return;
     const timer = window.setTimeout(() => {
@@ -249,7 +258,7 @@ function ExperienceView({
       speak(welcome);
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [chat.messages.length, entry.id, language, muted, speak, welcome]);
+  }, [chat.messages.length, entry.id, language, muted, speak, voiceStopped, welcome]);
 
   const handleSend = useCallback(
     (text: string) => {
@@ -257,6 +266,7 @@ function ExperienceView({
       if (!trimmed || chat.streaming) return;
       cancelSpeech();
       stopListening();
+      setVoiceStopped(false);
       chat.send(trimmed);
     },
     [cancelSpeech, chat, stopListening],
@@ -264,6 +274,7 @@ function ExperienceView({
 
   const handleMic = useCallback(() => {
     cancelSpeech();
+    setVoiceStopped(false);
     void speech.toggle();
   }, [cancelSpeech, speech]);
 
@@ -271,6 +282,18 @@ function ExperienceView({
     cancelSpeech();
     chat.stop();
   }, [cancelSpeech, chat]);
+
+  const handleStopVoice = useCallback(() => {
+    setVoiceStopped(true);
+    if (speaking) pause();
+    else cancelSpeech();
+    stopListening();
+  }, [cancelSpeech, pause, speaking, stopListening]);
+
+  const handleContinueVoice = useCallback(() => {
+    setVoiceStopped(false);
+    if (voicePaused) resume();
+  }, [resume, voicePaused]);
 
   const enterVR = useCallback(async () => {
     setVrError(false);
@@ -311,7 +334,7 @@ function ExperienceView({
 
   const avatarState: CharacterState = speech.listening
     ? "listening"
-    : speaking
+    : speaking && !voicePaused
       ? "talking"
       : chat.characterState;
 
@@ -344,14 +367,18 @@ function ExperienceView({
               cityName={city}
               hint={t.experience.suggestions}
               suggestions={suggestions}
-              lastResponse={lastGuide?.content ?? welcome}
+              lastResponse={lastResponseText}
               rtl={rtl}
               muted={muted}
               muteLabel={t.experience.mute}
               unmuteLabel={t.experience.unmute}
+              stopVoiceLabel={t.experience.stopVoice}
+              continueVoiceLabel={t.experience.continueVoice}
               exitLabel={t.experience.exitVr}
               onAsk={handleSend}
               onToggleMute={() => setMuted((current) => !current)}
+              onStopVoice={handleStopVoice}
+              onContinueVoice={handleContinueVoice}
               onExit={exitVR}
             />
           </Suspense>
@@ -371,7 +398,8 @@ function ExperienceView({
         interimTranscript={speech.interimTranscript}
         speechSupported={speech.supported}
         listening={speech.listening}
-        speaking={speaking}
+        speaking={speaking && !voicePaused}
+        voicePaused={voicePaused}
         speechError={speech.error}
         muted={muted}
         demo={asset.demo}
@@ -384,6 +412,8 @@ function ExperienceView({
         onRetry={chat.retry}
         onMicToggle={handleMic}
         onToggleMute={() => setMuted((current) => !current)}
+        onStopVoice={handleStopVoice}
+        onContinueVoice={handleContinueVoice}
         onEnterVr={() => void enterVR()}
         onExitVr={exitVR}
         onToggleFullscreen={() => void toggleFullscreen()}

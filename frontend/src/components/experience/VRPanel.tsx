@@ -14,12 +14,13 @@ const PANEL_HOVER = "#234a3c";
 interface PanelButtonProps {
   label: string;
   y: number;
+  x?: number;
   rtl: boolean;
   width?: number;
   onSelect: () => void;
 }
 
-function PanelButton({ label, y, rtl, width = 0.76, onSelect }: PanelButtonProps) {
+function PanelButton({ label, y, x = 0, rtl, width = 0.76, onSelect }: PanelButtonProps) {
   const ref = useRef<THREE.Group>(null);
   const hovered = useHover(ref);
   const texture = useTextTexture({
@@ -35,7 +36,7 @@ function PanelButton({ label, y, rtl, width = 0.76, onSelect }: PanelButtonProps
   const planeWidth = Math.min(width * 0.92, 0.075 * texture.aspect);
 
   return (
-    <group ref={ref} position={[0, y, 0.02]} onClick={onSelect}>
+    <group ref={ref} position={[x, y, 0.02]} onClick={onSelect}>
       <RoundedBox args={[width, 0.1, 0.02]} radius={0.02} smoothness={3}>
         <meshStandardMaterial
           color={hovered ? PANEL_HOVER : PANEL}
@@ -60,9 +61,13 @@ interface VRPanelProps {
   muted: boolean;
   muteLabel: string;
   unmuteLabel: string;
+  stopVoiceLabel: string;
+  continueVoiceLabel: string;
   exitLabel: string;
   onAsk: (question: string) => void;
   onToggleMute: () => void;
+  onStopVoice: () => void;
+  onContinueVoice: () => void;
   onExit: () => void;
 }
 
@@ -83,12 +88,13 @@ function ResponseBoard({
     color: PARCHMENT,
     fontSize: 30,
     width: 768,
-    maxLines: 9,
+    maxLines: 12,
     align: rtl ? "right" : "left",
     padding: 28,
   });
   const width = 0.9;
   const height = Math.min(width / texture.aspect, 0.86);
+  const textWidth = Math.min(width, height * texture.aspect);
 
   return (
     <group position={position} rotation={rotation}>
@@ -101,7 +107,7 @@ function ResponseBoard({
           opacity={0.62}
         />
       </RoundedBox>
-      <TextPlane texture={texture} width={width} position={[0, 0, 0.012]} />
+      <TextPlane texture={texture} width={textWidth} position={[0, 0, 0.012]} />
     </group>
   );
 }
@@ -121,9 +127,13 @@ export function VRPanel({
   muted,
   muteLabel,
   unmuteLabel,
+  stopVoiceLabel,
+  continueVoiceLabel,
   exitLabel,
   onAsk,
   onToggleMute,
+  onStopVoice,
+  onContinueVoice,
   onExit,
 }: VRPanelProps) {
   const titleTexture = useTextTexture({
@@ -152,7 +162,7 @@ export function VRPanel({
   return (
     <>
       <group position={[-1.02, 1.12, -1.88]} rotation={[0, 0.45, 0]}>
-        <RoundedBox args={[0.9, 1.3, 0.02]} radius={0.03} smoothness={3} position={[0, -0.02, 0]}>
+        <RoundedBox args={[0.9, 1.5, 0.02]} radius={0.03} smoothness={3} position={[0, -0.02, 0]}>
           <meshPhysicalMaterial
             color="#0d1712"
             roughness={0.25}
@@ -162,26 +172,43 @@ export function VRPanel({
           />
         </RoundedBox>
 
-        <TextPlane texture={titleTexture} width={0.76} position={[0, 0.54, 0.015]} />
-        <TextPlane texture={hintTexture} width={0.74} position={[0, 0.41, 0.015]} />
+        <TextPlane texture={titleTexture} width={0.76} position={[0, 0.62, 0.015]} />
+        <TextPlane texture={hintTexture} width={0.74} position={[0, 0.49, 0.015]} />
 
         {questions.map((question, index) => (
           <PanelButton
             key={question}
             label={question}
-            y={0.27 - index * 0.12}
+            y={0.34 - index * 0.12}
             rtl={rtl}
             onSelect={() => onAsk(question)}
           />
         ))}
 
         <PanelButton
+          label={stopVoiceLabel}
+          x={-0.21}
+          y={-0.04}
+          width={0.4}
+          rtl={rtl}
+          onSelect={onStopVoice}
+        />
+        <PanelButton
+          label={continueVoiceLabel}
+          x={0.21}
+          y={-0.04}
+          width={0.4}
+          rtl={rtl}
+          onSelect={onContinueVoice}
+        />
+
+        <PanelButton
           label={muted ? unmuteLabel : muteLabel}
-          y={-0.12}
+          y={-0.17}
           rtl={rtl}
           onSelect={onToggleMute}
         />
-        <PanelButton label={exitLabel} y={-0.24} rtl={rtl} onSelect={onExit} />
+        <PanelButton label={exitLabel} y={-0.29} rtl={rtl} onSelect={onExit} />
       </group>
 
       {lastResponse ? (

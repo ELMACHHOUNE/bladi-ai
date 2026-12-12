@@ -8,6 +8,8 @@ import {
   Mic,
   MicOff,
   Minimize,
+  Pause,
+  Play,
   RotateCcw,
   Send,
   Sparkles,
@@ -19,6 +21,7 @@ import {
 import { useRef, useState } from "react";
 
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { markdownToPlainText } from "@/lib/plainText";
 import { cn, format } from "@/lib/utils";
 import type {
   ChatError,
@@ -41,6 +44,7 @@ interface ExperienceHUDProps {
   speechSupported: boolean;
   listening: boolean;
   speaking: boolean;
+  voicePaused: boolean;
   speechError: SpeechRecognitionErrorCode | null;
   muted: boolean;
   demo: boolean;
@@ -53,6 +57,8 @@ interface ExperienceHUDProps {
   onRetry: () => void;
   onMicToggle: () => void;
   onToggleMute: () => void;
+  onStopVoice: () => void;
+  onContinueVoice: () => void;
   onEnterVr: () => void;
   onExitVr: () => void;
   onToggleFullscreen: () => void;
@@ -77,6 +83,7 @@ export function ExperienceHUD({
   speechSupported,
   listening,
   speaking,
+  voicePaused,
   speechError,
   muted,
   demo,
@@ -89,6 +96,8 @@ export function ExperienceHUD({
   onRetry,
   onMicToggle,
   onToggleMute,
+  onStopVoice,
+  onContinueVoice,
   onEnterVr,
   onExitVr,
   onToggleFullscreen,
@@ -241,6 +250,18 @@ export function ExperienceHUD({
             </span>
           </button>
 
+          {speaking || voicePaused ? (
+            <button
+              type="button"
+              onClick={voicePaused ? onContinueVoice : onStopVoice}
+              className={cn(PILL, "size-9 justify-center px-0")}
+              aria-label={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
+              title={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
+            >
+              {voicePaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </button>
+          ) : null}
+
           <button
             type="button"
             onClick={onToggleMute}
@@ -291,8 +312,11 @@ export function ExperienceHUD({
             dir="auto"
             className="chat-scroll max-h-36 overflow-y-auto whitespace-pre-wrap text-balance text-[0.95rem] leading-relaxed text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:max-h-44 sm:text-base"
           >
-            {lastGuide?.content ||
-              (status === "thinking" ? `${t.experience.statusThinking}…` : welcome)}
+            {lastGuide
+              ? markdownToPlainText(lastGuide.content)
+              : status === "thinking"
+                ? `${t.experience.statusThinking}…`
+                : welcome}
             {status === "streaming" ? (
               <span className="ms-0.5 inline-block h-4 w-[2px] animate-caret bg-saffron align-middle" />
             ) : null}
