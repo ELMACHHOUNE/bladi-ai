@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { firstExperienceCity, hasExperience } from "@/data/experiences";
+import { useAboutRoute } from "@/hooks/useAboutRoute";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useExperienceRoute } from "@/hooks/useExperienceRoute";
 import { useHealth } from "@/hooks/useHealth";
@@ -26,6 +27,12 @@ const Experience = lazy(() =>
   })),
 );
 
+const AboutPage = lazy(() =>
+  import("@/components/about/AboutPage").then((module) => ({
+    default: module.AboutPage,
+  })),
+);
+
 export default function App() {
   const { t } = useLanguage();
   const { catalog, loading, error, reload } = useCatalog();
@@ -35,6 +42,7 @@ export default function App() {
     open: openExperienceRoute,
     close: closeExperienceRoute,
   } = useExperienceRoute();
+  const { about: aboutOpen, open: openAboutRoute, close: closeAboutRoute } = useAboutRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatContextId, setChatContextId] = useState<string | null>(null);
 
@@ -80,6 +88,20 @@ export default function App() {
     [openExperienceRoute],
   );
 
+  if (aboutOpen) {
+    return (
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 z-[70] grid place-items-center bg-[#141312] font-sans text-sm text-cream/70">
+            {t.common.loading}
+          </div>
+        }
+      >
+        <AboutPage onClose={closeAboutRoute} />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background">
       <a
@@ -89,7 +111,7 @@ export default function App() {
         {t.nav.skip}
       </a>
 
-      <Header onSearch={() => setSearchOpen(true)} />
+      <Header onSearch={() => setSearchOpen(true)} onOpenAbout={openAboutRoute} />
 
       <main>
         <Hero
@@ -123,7 +145,11 @@ export default function App() {
         />
       </main>
 
-      <Footer onOpenMorocco={() => openContext("morocco")} onSearch={() => setSearchOpen(true)} />
+      <Footer
+        onOpenMorocco={() => openContext("morocco")}
+        onSearch={() => setSearchOpen(true)}
+        onOpenAbout={openAboutRoute}
+      />
 
       <CitySearch
         open={searchOpen}

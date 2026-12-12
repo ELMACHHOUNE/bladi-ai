@@ -9,10 +9,11 @@ import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   onSearch: () => void;
+  onOpenAbout: () => void;
   className?: string;
 }
 
-export function Header({ onSearch, className }: HeaderProps) {
+export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
   const { t } = useLanguage();
 
   return (
@@ -38,6 +39,13 @@ export function Header({ onSearch, className }: HeaderProps) {
           >
             {t.nav.cities}
           </a>
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            className="rounded-full px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+          >
+            {t.nav.about}
+          </button>
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-1.5">

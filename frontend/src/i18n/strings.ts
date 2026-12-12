@@ -33,6 +33,7 @@ const en = {
     home: "HALQA home",
     how: "How it works",
     cities: "Cities",
+    about: "About",
     find: "Find a city",
     start: "Start a chat",
     menu: "Menu",
@@ -332,6 +333,60 @@ const en = {
     retry: "Retry",
     preview: "Preview mode is on. A live answer needs an OpenRouter key.",
   },
+  about: {
+    brand: "HALQA",
+    place: "Morocco · 25 cities",
+    back: "Back to the map",
+    openingKicker: "A living atlas of Morocco",
+    openingTitle: "Salam, traveller.",
+    noteNumber: "01 / The invitation",
+    noteText:
+      "HALQA is a circle of fictional local guides — one voice for each of twenty-five Moroccan destinations.",
+    statement: ["One map.", "One voice", "for every place."],
+    brandNote: "02 / The guides",
+    targetKicker: "03 / The destination",
+    targetTitle: "Choose a city. Ask anything.",
+    ctaLabel: "Open the map",
+    ctaRing: "OPEN THE MAP · OPEN THE MAP · ",
+    houseKicker: "04 / The house",
+    houseTitleBefore: "A small ",
+    houseTitleItalic: "circle.",
+    houseText:
+      "HALQA is not a booking funnel or a top-ten list. It is a quiet place to meet a place: pick a city on the map, meet its fictional guide, and ask about the history, food, crafts and small details that make Morocco feel close.",
+    sceneNote:
+      "The opening scene is a licensed CC0 demonstration alley, not a photograph of a specific city. The immersive view follows the same principle: honest, clearly labelled and open to explore.",
+    facts: [
+      { title: "Destinations", value: "25 cities" },
+      { title: "Languages", value: "EN · FR · AR · Darija" },
+      { title: "Voices", value: "Fictional local guides" },
+    ],
+    roomsKicker: "05 / Meet the guides",
+    roomsTitleBefore: "Three voices ",
+    roomsTitleItalic: "to begin.",
+    roomsCta: "Open the map",
+    rooms: [
+      {
+        art: "Rabat",
+        title: "Omar",
+        text: "Calm and articulate, between the old medina and the modern capital. He suggests walks, cafés and river views.",
+        alt: "Illustration of Omar, the fictional guide to Rabat",
+      },
+      {
+        art: "Fes",
+        title: "Hamza",
+        text: "Thoughtful and precise, curious about craft — from a brass plate to a leather babouche. He never rushes a conversation.",
+        alt: "Illustration of Hamza, the fictional guide to Fes",
+      },
+      {
+        art: "Marrakech",
+        title: "Youssef",
+        text: "Warm, direct and a little poetic. He recommends neighbourhoods and timing rather than a generic top ten.",
+        alt: "Illustration of Youssef, the fictional guide to Marrakech",
+      },
+    ],
+    disclaimer:
+      "HALQA guides are fictional AI voices, not licensed tour guides. Answers are AI-generated; verify practical details locally.",
+  },
 };
 
 export type Dictionary = typeof en;
@@ -369,6 +424,7 @@ const fr: Dictionary = {
     home: "Accueil HALQA",
     how: "Comment ça marche",
     cities: "Villes",
+    about: "À propos",
     find: "Trouver une ville",
     start: "Commencer",
     menu: "Menu",
@@ -676,6 +732,60 @@ const fr: Dictionary = {
     retry: "Réessayer",
     preview: "Le mode aperçu est actif. Une réponse en direct nécessite une clé OpenRouter.",
   },
+  about: {
+    brand: "HALQA",
+    place: "Maroc · 25 villes",
+    back: "Retour à la carte",
+    openingKicker: "Un atlas vivant du Maroc",
+    openingTitle: "Salam, voyageur.",
+    noteNumber: "01 / L'invitation",
+    noteText:
+      "HALQA est un cercle de guides locaux fictifs — une voix pour chacune des vingt-cinq destinations marocaines.",
+    statement: ["Une carte.", "Une voix", "pour chaque lieu."],
+    brandNote: "02 / Les guides",
+    targetKicker: "03 / La destination",
+    targetTitle: "Choisissez une ville. Demandez tout.",
+    ctaLabel: "Ouvrir la carte",
+    ctaRing: "OUVRIR LA CARTE · OUVRIR LA CARTE · ",
+    houseKicker: "04 / La maison",
+    houseTitleBefore: "Un petit ",
+    houseTitleItalic: "cercle.",
+    houseText:
+      "HALQA n'est ni un tunnel de réservation ni un top dix. C'est un endroit calme pour rencontrer un lieu : choisissez une ville sur la carte, rencontrez son guide fictif, et interrogez-vous sur l'histoire, la cuisine, l'artisanat et les petits détails qui rendent le Maroc proche.",
+    sceneNote:
+      "La scène d'ouverture est une ruelle de démonstration sous licence CC0, et non la photographie d'une ville précise. La vue immersive suit le même principe : honnête, clairement étiquetée et ouverte à l'exploration.",
+    facts: [
+      { title: "Destinations", value: "25 villes" },
+      { title: "Langues", value: "EN · FR · AR · Darija" },
+      { title: "Voix", value: "Guides locaux fictifs" },
+    ],
+    roomsKicker: "05 / Rencontrez les guides",
+    roomsTitleBefore: "Trois voix ",
+    roomsTitleItalic: "pour commencer.",
+    roomsCta: "Ouvrir la carte",
+    rooms: [
+      {
+        art: "Rabat",
+        title: "Omar",
+        text: "Calme et éloquent, entre la vieille médina et la capitale moderne. Il suggère des promenades, des cafés et des vues sur le fleuve.",
+        alt: "Illustration d'Omar, le guide fictif de Rabat",
+      },
+      {
+        art: "Fes",
+        title: "Hamza",
+        text: "Réfléchi et précis, curieux de l'artisanat — d'une plaque de laiton à une babouche de cuir. Il ne précipite jamais une conversation.",
+        alt: "Illustration de Hamza, le guide fictif de Fes",
+      },
+      {
+        art: "Marrakech",
+        title: "Youssef",
+        text: "Chaleureux, direct et un peu poétique. Il recommande des quartiers et des horaires plutôt qu'un top dix générique.",
+        alt: "Illustration de Youssef, le guide fictif de Marrakech",
+      },
+    ],
+    disclaimer:
+      "Les guides HALQA sont des voix d'IA fictives, et non des guides touristiques agréés. Les réponses sont générées par IA ; vérifiez les détails pratiques sur place.",
+  },
 };
 
 const ar: Dictionary = {
@@ -711,6 +821,7 @@ const ar: Dictionary = {
     home: "الصفحة الرئيسية لحلقة",
     how: "كيف يعمل",
     cities: "المدن",
+    about: "حول",
     find: "ابحث عن مدينة",
     start: "ابدأ محادثة",
     menu: "القائمة",
@@ -1002,6 +1113,60 @@ const ar: Dictionary = {
     retry: "إعادة المحاولة",
     preview: "وضع المعاينة مفعّل. الإجابة المباشرة تحتاج مفتاح OpenRouter.",
   },
+  about: {
+    brand: "HALQA",
+    place: "المغرب · 25 مدينة",
+    back: "العودة إلى الخريطة",
+    openingKicker: "أطلس حيّ للمغرب",
+    openingTitle: "سلام يا مسافر.",
+    noteNumber: "01 / الدعوة",
+    noteText:
+      "حلقة دائرة من المرشدين المحليين الخياليين — صوت واحد لكل واحدة من خمس وعشرين وجهة مغربية.",
+    statement: ["خريطة واحدة.", "صوت واحد", "لكل مكان."],
+    brandNote: "02 / المرشدون",
+    targetKicker: "03 / الوجهة",
+    targetTitle: "اختر مدينة. اسأل عن أي شيء.",
+    ctaLabel: "افتح الخريطة",
+    ctaRing: "افتح الخريطة · افتح الخريطة · ",
+    houseKicker: "04 / البيت",
+    houseTitleBefore: "دائرة ",
+    houseTitleItalic: "صغيرة.",
+    houseText:
+      "حلقة ليست قمع حجز ولا قائمة أفضل عشرة. إنها مكان هادئ للقاء بمكان: اختر مدينة على الخريطة، قابل مرشدها الخيالي، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريباً.",
+    sceneNote:
+      "مشهد الافتتاح زقاق عرض مرخّص بموجب CC0، وليس صورة لمدينة محددة. تتبع التجربة الغامرة المبدأ نفسه: صادقة وموثّقة بوضوح ومفتوحة للاستكشاف.",
+    facts: [
+      { title: "الوجهات", value: "25 مدينة" },
+      { title: "اللغات", value: "EN · FR · AR · الدارجة" },
+      { title: "الأصوات", value: "مرشدون محليون خياليون" },
+    ],
+    roomsKicker: "05 / تعرّف على المرشدين",
+    roomsTitleBefore: "ثلاثة أصوات ",
+    roomsTitleItalic: "للبدء.",
+    roomsCta: "افتح الخريطة",
+    rooms: [
+      {
+        art: "الرباط",
+        title: "عمر",
+        text: "هادئ وفصيح، بين المدينة القديمة والعاصمة الحديثة. يقترح جولات ومقاهي وإطلالات على النهر.",
+        alt: "رسم توضيحي لعمر، المرشد الخيالي للرباط",
+      },
+      {
+        art: "فاس",
+        title: "حمزة",
+        text: "متفكّر ودقيق، فضولي تجاه الحرف — من صحن نحاسي إلى بلغة جلدية. لا يستعجل حواراً أبداً.",
+        alt: "رسم توضيحي لحمزة، المرشد الخيالي لفاس",
+      },
+      {
+        art: "مراكش",
+        title: "يوسف",
+        text: "دافئ ومباشر وشاعري قليلاً. يرشّح الأحياء والتوقيت بدلاً من قائمة عشرة عامة.",
+        alt: "رسم توضيحي ليوسف، المرشد الخيالي لمراكش",
+      },
+    ],
+    disclaimer:
+      "مرشدو حلقة أصوات ذكاء اصطناعي خيالية، وليسوا مرشدين سياحيين مرخّصين. الإجابات مولّدة بالذكاء الاصطناعي؛ تحقّق من التفاصيل العملية محلياً.",
+  },
 };
 
 const darija: Dictionary = {
@@ -1037,6 +1202,7 @@ const darija: Dictionary = {
     home: "HALQA l loul",
     how: "Kifash kaykhdem",
     cities: "Lmdon",
+    about: "3la HALQA",
     find: "Qelleb 3la mdina",
     start: "Bda m7adta",
     menu: "Menu",
@@ -1331,6 +1497,60 @@ const darija: Dictionary = {
     generic: "Kayn mochkil. 3awd.",
     retry: "3awd",
     preview: "Mode aperçu khdam. Live b mfta7 OpenRouter.",
+  },
+  about: {
+    brand: "HALQA",
+    place: "Lmghrib · 25 mdina",
+    back: "Rje3 l lkharita",
+    openingKicker: "Atlas 7ay dyal Lmghrib",
+    openingTitle: "Salam a msafer.",
+    noteNumber: "01 / L3arda",
+    noteText:
+      "HALQA da2ira dyal dlala lm7aliyin khayaliyin — sout wa7ed l kul wa7ed mn khamsa w 3achrin wjha mghribiya.",
+    statement: ["Kharita wa7da.", "Sout wa7ed", "l kul blasa."],
+    brandNote: "02 / Dlala",
+    targetKicker: "03 / Lwjha",
+    targetTitle: "Khtar mdina. Suwwel 3la ay haja.",
+    ctaLabel: "Ftah lkharita",
+    ctaRing: "FTAH LKHARITA · FTAH LKHARITA · ",
+    houseKicker: "04 / Dar",
+    houseTitleBefore: "Da2ira ",
+    houseTitleItalic: "sghira.",
+    houseText:
+      "HALQA machi funnel dyal l7jz wla lista dyal l3achra lwla. Hiya blasa hadya bach tl9a blasa: khtar mdina 3la lkharita, l9a dlilha lkhayali, w suwwel 3la tarikh, makla, snay3 w tfasil sghira li khalin Lmghrib 9rib.",
+    sceneNote:
+      "Mechhed lftita7 zzenqa demo mrekhsa CC0, machi tsawra dyal mdina m3ayna. Tajriba lghamra mabniya 3la nafs lmabda: sadi9a, m3allma, w meftu7a l lktichaf.",
+    facts: [
+      { title: "Wjhat", value: "25 mdina" },
+      { title: "Lughat", value: "EN · FR · AR · Darija" },
+      { title: "Swtat", value: "Dlala lm7aliyin khayaliyin" },
+    ],
+    roomsKicker: "05 / T3ref 3la dlala",
+    roomsTitleBefore: "Tlata swtat ",
+    roomsTitleItalic: "bach tbda.",
+    roomsCta: "Ftah lkharita",
+    rooms: [
+      {
+        art: "Rbat",
+        title: "Omar",
+        text: "Hadi w fsi7, bin lmdina l9dima w l3asima l3asriya. Kay9tar7 tjawwal, qhawi w manadir 3la wad.",
+        alt: "Rasm dyal Omar, dlik lkhayali dyal Rbat",
+      },
+      {
+        art: "Fas",
+        title: "Hamza",
+        text: "Mtfekker w dqi9, fduli f snay3 — mn tebsi n7as l babouche jlid. 3omro ma yste3jel f hdira.",
+        alt: "Rasm dyal Hamza, dlik lkhayali dyal Fas",
+      },
+      {
+        art: "Marrakch",
+        title: "Youssef",
+        text: "Dafi, mubachir w chwiya cha3ri. Kay9tar7 l7yyan w lwa9t 3iwed lista 3adiya dyal l3achra.",
+        alt: "Rasm dyal Youssef, dlik lkhayali dyal Marrakch",
+      },
+    ],
+    disclaimer:
+      "Dlala dyal HALQA swtat AI khayaliyin, machi dlala siya7iyin mrekhsin. Lajwba mtulida b AI; t2akked mn tfasil l3amaliyin f blasa.",
   },
 };
 

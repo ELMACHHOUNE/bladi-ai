@@ -9,9 +9,10 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 interface FooterProps {
   onOpenMorocco: () => void;
   onSearch: () => void;
+  onOpenAbout: () => void;
 }
 
-export function Footer({ onOpenMorocco, onSearch }: FooterProps) {
+export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
   const { t } = useLanguage();
 
   return (
@@ -55,6 +56,13 @@ export function Footer({ onOpenMorocco, onSearch }: FooterProps) {
               <a href="#cities" className="text-sm text-cream/65 transition hover:text-cream">
                 {t.footer.cities}
               </a>
+              <button
+                type="button"
+                onClick={onOpenAbout}
+                className="text-sm text-cream/65 transition hover:text-cream"
+              >
+                {t.nav.about}
+              </button>
               <button
                 type="button"
                 onClick={onOpenMorocco}
