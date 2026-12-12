@@ -458,6 +458,179 @@
   }
 }
 
+.city-wall {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--saffron) 9%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--card) 42%, transparent);
+}
+
+.destination-tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: clamp(0.65rem, 1vw, 0.9rem);
+  background:
+    radial-gradient(
+      circle at 82% 16%,
+      color-mix(in srgb, var(--tile-accent) 32%, transparent),
+      transparent 56%
+    ),
+    linear-gradient(
+      158deg,
+      color-mix(in srgb, var(--tile-accent) 14%, var(--card)),
+      var(--card)
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile-accent) 18%, var(--border));
+  text-align: start;
+}
+
+.destination-tile__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.destination-tile__region {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.destination-tile__star {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--tile-accent);
+}
+
+.destination-tile__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  max-width: 72%;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.destination-tile.has-portrait .destination-tile__body {
+  max-width: 62%;
+}
+
+.destination-tile__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  color: var(--foreground);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.destination-tile__persona {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.destination-tile__portrait {
+  position: absolute;
+  inset-inline-end: -2%;
+  bottom: -5%;
+  z-index: 1;
+  height: 98%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 10px 16px color-mix(in srgb, var(--ink-solid) 24%, transparent));
+  pointer-events: none;
+}
+
+.destination-tile__dot {
+  position: absolute;
+  inset-inline-end: 9%;
+  bottom: 12%;
+  z-index: 0;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      color-mix(in srgb, var(--tile-accent) 72%, white),
+      var(--tile-accent) 62%,
+      transparent 74%
+    );
+  opacity: 0.34;
+}
+
+.featured-carousel {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 2rem;
+  background:
+    radial-gradient(
+      ellipse at 50% 16%,
+      color-mix(in srgb, var(--saffron) 13%, transparent),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--cream-deep) 34%, transparent);
+}
+
+.featured-carousel .flex-carousel__caption {
+  top: auto;
+  bottom: 1.1rem;
+  z-index: 2;
+  gap: 3px;
+}
+
+.featured-carousel .flex-carousel__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.featured-carousel .flex-carousel__subtitle {
+  color: var(--terracotta);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 1;
+  text-transform: uppercase;
+}
+
+.featured-carousel .flex-carousel__count {
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

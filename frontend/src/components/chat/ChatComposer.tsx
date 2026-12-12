@@ -47,8 +47,8 @@ export function ChatComposer({
   const remaining = MAX_LENGTH - value.length;
 
   return (
-    <div className="shrink-0 border-t border-border bg-card px-3 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
-      <div className="relative rounded-[1.4rem] border border-border bg-background p-1.5 transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/15">
+    <div className="shrink-0 border-t border-border bg-card px-3 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_40px_-38px_rgba(27,27,47,0.55)] sm:px-4">
+      <div className="relative rounded-[1.6rem] border border-border bg-background p-1.5 shadow-[inset_0_1px_2px_rgba(27,27,47,0.04)] transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/15">
         <Textarea
           ref={textareaRef}
           value={value}

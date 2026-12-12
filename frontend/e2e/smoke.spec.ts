@@ -8,8 +8,20 @@ test.describe("landing", () => {
     await expect(page.getByRole("group", { name: /Morocco map/i })).toBeVisible();
     await expect(page.getByText("25 destinations", { exact: true })).toBeVisible();
 
-    await expect(page.locator("#featured article")).toHaveCount(5);
-    await expect(page.locator("#cities button[aria-label^='Open ']")).toHaveCount(25);
+    await expect(
+      page.locator("#featured [aria-roledescription='carousel'], #featured article").first(),
+    ).toBeVisible();
+    await expect(page.locator("#cities [data-item-id]").first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        page
+          .locator("#cities [data-item-id]")
+          .evaluateAll(
+            (els) =>
+              new Set(els.map((el) => el.getAttribute("data-item-id"))).size,
+          ),
+      )
+      .toBe(25);
   });
 
   test("switches language and keeps it after reload", async ({ page }) => {

@@ -31,16 +31,21 @@ export const characterManifest: Record<PortraitId, CharacterAsset> = {
  * 400x560 (or similar) `halqa-guide.svg` / `.png` into `public/characters/` and
  * set `hasArtwork: true`. Until then the UI uses a deliberate zellij emblem.
  */
+/**
+ * Halqa's main artwork. The supplied illustration is a full-body portrait on a
+ * dark backdrop, so consumers crop it into an arch rather than keys it out.
+ */
+export const heroGuideArtwork = "/characters/moroccan-ai-guid.png";
+export const heroGuideHeadArtwork = "/characters/head.png";
+export const heroGuideHeadArtworkSvg = "/characters/head.svg";
+
 export const mainGuide: CharacterAsset = {
   id: "halqa-guide",
   label: "Halqa",
-  svg: "/characters/halqa-guide.svg",
-  png: "/characters/halqa-guide.png",
-  hasArtwork: false,
+  svg: "",
+  png: heroGuideArtwork,
+  hasArtwork: true,
 };
-
-/** Full-body Halqa artwork used by the hero greeting card. */
-export const heroGuideArtwork = "/characters/moroccan-ai-guid.png";
 
 export function getPortraitAsset(cityId: string): CharacterAsset | null {
   if (cityId in characterManifest) {

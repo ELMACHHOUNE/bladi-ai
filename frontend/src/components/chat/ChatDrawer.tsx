@@ -166,7 +166,7 @@ export function ChatDrawer({
           className={cn(
             "fixed inset-x-0 bottom-0 top-auto z-50 flex h-[92svh] h-[92dvh] max-h-[920px] w-full flex-col overflow-hidden rounded-t-[2rem] border border-border border-b-0 bg-card p-0 text-card-foreground shadow-[0_-30px_100px_-40px_rgba(27,27,47,0.65)] outline-none",
             "data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
-            "sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-[100dvh] sm:max-h-none sm:w-[min(580px,94vw)] sm:translate-x-0 sm:translate-y-0 sm:rounded-none sm:border-y-0 sm:border-r-0 sm:data-[state=closed]:animate-drawer-out sm:data-[state=open]:animate-drawer-in",
+            "sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-[100dvh] sm:max-h-none sm:w-[min(580px,94vw)] sm:translate-x-0 sm:translate-y-0 sm:rounded-l-[2rem] sm:rounded-r-none sm:border-y-0 sm:border-r-0 sm:shadow-[-40px_0_120px_-60px_rgba(27,27,47,0.75)] sm:data-[state=closed]:animate-drawer-out sm:data-[state=open]:animate-drawer-in",
           )}
         >
           <DialogTitle className="sr-only">{format(t.chat.cityContext, { city })}</DialogTitle>
@@ -174,7 +174,7 @@ export function ChatDrawer({
 
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
 
-          <header className="relative z-30 shrink-0 border-b border-border">
+          <header className="relative z-30 shrink-0 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--cream-deep)_72%,var(--card)),var(--card))]">
             <div className="relative overflow-hidden">
               <ZellijPattern className="text-zellij" opacity={0.06} tile={56} />
               <div className="relative flex items-center gap-2.5 px-3 py-2.5 sm:px-4 sm:py-3">
@@ -323,87 +323,89 @@ export function ChatDrawer({
             onReact={handleReact}
           />
 
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <div
-              ref={scrollRef}
-              onScroll={handleScroll}
-              className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4"
-            >
-              <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-                {health?.mode === "mock" ? (
-                  <div className="flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2 text-[0.66rem] leading-relaxed text-amber-800 dark:text-amber-200">
-                    <Sparkles className="mt-0.5 size-3.5 shrink-0" />
-                    <span>{t.chat.mockNote}</span>
-                  </div>
-                ) : null}
-                {health?.mode === "unconfigured" ? (
-                  <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] px-3 py-2 text-[0.66rem] leading-relaxed text-destructive">
-                    {t.chat.unconfiguredNote}
-                  </div>
-                ) : null}
-
-                {chat.restored && chat.messages.length > 0 ? (
-                  <p className="flex items-center justify-center gap-1 font-sans text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    <Check className="size-3" />
-                    {t.chat.restored}
-                  </p>
-                ) : null}
-
-                {chat.messages.length === 0 ? (
-                  <div className="rounded-2xl border border-border bg-background/60 p-3">
-                    <p className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.16em] text-terracotta">
-                      {t.chat.suggestions}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {suggestions.map((question) => (
-                        <button
-                          key={question}
-                          type="button"
-                          onClick={() => sendSuggestion(question)}
-                          disabled={chat.streaming}
-                          className="rounded-full border border-border bg-card px-2.5 py-1.5 text-start font-sans text-[0.68rem] leading-snug text-foreground transition hover:border-terracotta/35 hover:bg-terracotta/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                        >
-                          {question}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {chat.messages.map((message, index) => (
-                  <ChatMessageBubble
-                    key={message.id}
-                    message={message}
-                    entry={entry}
-                    canRetry={
-                      index === lastAssistantIndex &&
-                      message.status !== "streaming" &&
-                      (message.status === "error" || message.status === "interrupted")
-                    }
-                    onRetry={chat.retry}
-                  />
-                ))}
-
-                <p className="sr-only" role="status" aria-live="polite">
-                  {chat.characterState === "thinking"
-                    ? t.chat.thinking
-                    : chat.characterState === "talking"
-                      ? t.chat.typing
-                      : ""}
-                </p>
-              </div>
-            </div>
-
-            {showJump ? (
-              <button
-                type="button"
-                onClick={scrollToBottom}
-                className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 font-sans text-[0.62rem] font-semibold text-foreground shadow-md transition hover:border-foreground/25"
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
+              <div
+                ref={scrollRef}
+                onScroll={handleScroll}
+                className="chat-scroll h-full overflow-y-auto overscroll-contain bg-[linear-gradient(180deg,color-mix(in_srgb,var(--cream-deep)_28%,var(--card)),var(--card)_38%)] px-3 py-3 sm:px-4"
               >
-                <ArrowDown className="size-3" />
-                {t.chat.scrollLatest}
-              </button>
-            ) : null}
+                <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+                  {health?.mode === "mock" ? (
+                    <div className="flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2 text-[0.66rem] leading-relaxed text-amber-800 dark:text-amber-200">
+                      <Sparkles className="mt-0.5 size-3.5 shrink-0" />
+                      <span>{t.chat.mockNote}</span>
+                    </div>
+                  ) : null}
+                  {health?.mode === "unconfigured" ? (
+                    <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] px-3 py-2 text-[0.66rem] leading-relaxed text-destructive">
+                      {t.chat.unconfiguredNote}
+                    </div>
+                  ) : null}
+
+                  {chat.restored && chat.messages.length > 0 ? (
+                    <p className="flex items-center justify-center gap-1 font-sans text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      <Check className="size-3" />
+                      {t.chat.restored}
+                    </p>
+                  ) : null}
+
+                  {chat.messages.length === 0 ? (
+                    <div className="rounded-2xl border border-border bg-background/60 p-3">
+                      <p className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.16em] text-terracotta">
+                        {t.chat.suggestions}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {suggestions.map((question) => (
+                          <button
+                            key={question}
+                            type="button"
+                            onClick={() => sendSuggestion(question)}
+                            disabled={chat.streaming}
+                            className="rounded-full border border-border bg-card px-2.5 py-1.5 text-start font-sans text-[0.68rem] leading-snug text-foreground transition hover:border-terracotta/35 hover:bg-terracotta/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                          >
+                            {question}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {chat.messages.map((message, index) => (
+                    <ChatMessageBubble
+                      key={message.id}
+                      message={message}
+                      entry={entry}
+                      canRetry={
+                        index === lastAssistantIndex &&
+                        message.status !== "streaming" &&
+                        (message.status === "error" || message.status === "interrupted")
+                      }
+                      onRetry={chat.retry}
+                    />
+                  ))}
+
+                  <p className="sr-only" role="status" aria-live="polite">
+                    {chat.characterState === "thinking"
+                      ? t.chat.thinking
+                      : chat.characterState === "talking"
+                        ? t.chat.typing
+                        : ""}
+                  </p>
+                </div>
+              </div>
+
+              {showJump ? (
+                <button
+                  type="button"
+                  onClick={scrollToBottom}
+                  className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 font-sans text-[0.62rem] font-semibold text-foreground shadow-[0_10px_30px_-14px_rgba(27,27,47,0.6)] transition hover:border-foreground/25"
+                >
+                  <ArrowDown className="size-3" />
+                  {t.chat.scrollLatest}
+                </button>
+              ) : null}
+            </div>
 
             <ChatComposer
               value={input}

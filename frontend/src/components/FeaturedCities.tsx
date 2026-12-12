@@ -1,9 +1,20 @@
+import { useState } from "react";
 import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
+import FlexCarousel from "@/components/FlexCarousel";
 import { getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { format } from "@/lib/utils";
 import type { CityEntry } from "@/types";
+
+function detectWebgl2() {
+  if (typeof document === "undefined") return false;
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
 
 interface FeaturedCitiesProps {
   cities: CityEntry[];
@@ -104,8 +115,37 @@ export function FeaturedCities({
   experienceCityId,
   onOpenExperience,
 }: FeaturedCitiesProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const [supportsCarousel] = useState(detectWebgl2);
+  const [activeIndex, setActiveIndex] = useState(0);
   const featured = cities.filter((city) => city.featured).slice(0, 5);
+  const carouselCities = featured.filter((city) => getPortraitAsset(city.id)?.hasArtwork);
+  const carouselItems = carouselCities.flatMap((city) => {
+    const asset = getPortraitAsset(city.id);
+    if (!asset) return [];
+    return [
+      {
+        id: city.id,
+        src: asset.png,
+        alt: format(t.featured.imageAlt, {
+          name: city.persona.name[language],
+          city: city.names[language],
+        }),
+        title: city.names[language],
+        subtitle: city.persona.name[language],
+      },
+    ];
+  });
+  const activeCity = carouselCities[activeIndex] ?? carouselCities[0] ?? featured[0];
+  const activePersona = activeCity ? activeCity.persona.name[language] : "";
+  const immersive = activeCity ? activeCity.id === experienceCityId : false;
+  const activeLabel = activeCity
+    ? knowledgeLabel(activeCity, {
+        verified: t.featured.knowledgeVerified,
+        curated: t.featured.knowledgeCurated,
+        unverified: t.featured.knowledgeUnverified,
+      })
+    : "";
 
   return (
     <section id="featured" className="section-pad scroll-mt-24 border-t border-border/60">
@@ -129,15 +169,69 @@ export function FeaturedCities({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
-          {loading
-            ? Array.from({ length: 5 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="h-[22rem] animate-pulse rounded-[1.5rem] border border-border bg-muted/60"
+        <div className="mt-8">
+          {loading ? (
+            <div className="h-[clamp(420px,60vh,600px)] animate-pulse rounded-[2rem] border border-border bg-muted/50" />
+          ) : featured.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
+          ) : supportsCarousel && carouselItems.length > 0 ? (
+            <>
+              <div className="featured-carousel h-[clamp(420px,60vh,600px)]">
+                <FlexCarousel
+                  items={carouselItems}
+                  preset="arch"
+                  intro="rise"
+                  fit="natural"
+                  cardHeight={0.6}
+                  gap={20}
+                  radius={22}
+                  squeeze={0.12}
+                  captions
+                  captureWheel={false}
+                  ariaLabel={t.featured.carouselAria}
+                  className="h-full"
+                  onChange={(index) => setActiveIndex(index)}
+                  onSelect={(_index, item) => {
+                    if (item?.id) onSelect(item.id);
+                  }}
                 />
-              ))
-            : featured.map((city) => (
+              </div>
+              {activeCity ? (
+                <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <p className="inline-flex items-center gap-2 font-sans text-[0.62rem] leading-5 text-muted-foreground">
+                    <Sparkles className="size-3 shrink-0 text-terracotta" />
+                    {t.featured.carouselHint}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-border/80 bg-card px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      {activeLabel}
+                    </span>
+                    {immersive ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenExperience(activeCity.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground transition hover:border-terracotta/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`${t.experience.badge} — ${activeCity.names[language]}`}
+                      >
+                        <Headset className="size-3 text-terracotta" />
+                        {t.experience.badge}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => onSelect(activeCity.id)}
+                      className="inline-flex items-center gap-2 rounded-full bg-ink-solid px-4 py-2 font-sans text-[0.62rem] font-semibold text-cream shadow-[0_14px_30px_-20px_rgba(27,27,47,0.9)] transition hover:bg-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {format(t.featured.cta, { name: activePersona })}
+                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
+              {featured.map((city) => (
                 <CityCard
                   key={city.id}
                   city={city}
@@ -146,11 +240,9 @@ export function FeaturedCities({
                   onOpenExperience={onOpenExperience}
                 />
               ))}
+            </div>
+          )}
         </div>
-
-        {!loading && featured.length === 0 ? (
-          <p className="mt-8 text-sm text-muted-foreground">{t.errors.catalog}</p>
-        ) : null}
 
         <div className="mt-6 flex items-center gap-2 font-sans text-[0.6rem] text-muted-foreground">
           <Sparkles className="size-3 text-terracotta" />

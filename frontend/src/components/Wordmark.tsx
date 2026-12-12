@@ -1,7 +1,6 @@
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageProvider";
-
-import { ZellijStar } from "./ZellijPattern";
 
 interface WordmarkProps {
   href?: string;
@@ -28,9 +27,8 @@ export function Wordmark({
         className,
       )}
     >
-      <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-primary/25 bg-primary text-primary-foreground shadow-[0_6px_18px_-12px_rgba(193,39,45,0.8)] transition-transform duration-300 group-hover:rotate-12">
-        <ZellijStar className="size-5" />
-        <span className="absolute inset-[3px] rounded-full border border-primary-foreground/20" />
+      <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-primary/15 bg-cream-deep shadow-[0_6px_18px_-12px_rgba(27,27,47,0.55)] transition-transform duration-300 group-hover:scale-[1.05]">
+        <Logo variant="icon" className="size-full scale-[1.12]" />
       </span>
       <span className={cn("flex flex-col leading-none", compact && "gap-0.5")}>
         <span className="font-display text-[1.22rem] font-semibold tracking-[0.24em]">

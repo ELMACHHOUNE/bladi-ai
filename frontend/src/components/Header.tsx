@@ -28,12 +28,6 @@ export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <a
-            href="#how-it-works"
-            className="rounded-full px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
-          >
-            {t.nav.how}
-          </a>
-          <a
             href="#cities"
             className="rounded-full px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
           >

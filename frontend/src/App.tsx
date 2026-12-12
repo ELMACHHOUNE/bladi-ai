@@ -4,6 +4,7 @@ import { AllDestinations } from "@/components/AllDestinations";
 import { CitySearch } from "@/components/CitySearch";
 import { FeaturedCities } from "@/components/FeaturedCities";
 import { Footer } from "@/components/Footer";
+import { GuideLauncher } from "@/components/GuideLauncher";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
@@ -149,6 +150,8 @@ export default function App() {
         onSearch={() => setSearchOpen(true)}
         onOpenAbout={openAboutRoute}
       />
+
+      <GuideLauncher onOpenMorocco={() => openContext("morocco")} />
 
       <CitySearch
         open={searchOpen}

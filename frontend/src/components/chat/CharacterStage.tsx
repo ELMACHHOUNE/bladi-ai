@@ -100,12 +100,22 @@ export function CharacterStage({
         className="pointer-events-none absolute inset-x-[8%] bottom-3 top-2 rounded-t-full border border-border/70"
         aria-hidden="true"
       />
-      <div className="relative flex h-[clamp(128px,20vh,188px)] items-end gap-3">
+      <div
+        className={cn(
+          "relative flex items-end gap-3 transition-[height]",
+          isMorocco
+            ? "h-[clamp(150px,22vh,200px)] sm:h-[clamp(168px,26vh,244px)]"
+            : "h-[clamp(128px,20vh,188px)]",
+        )}
+      >
         <button
           type="button"
           onClick={onReact}
           aria-label={t.character.reactAria}
-          className="group relative z-10 flex h-full w-[34%] min-w-[104px] max-w-[172px] shrink-0 items-end justify-center rounded-t-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cream-deep"
+          className={cn(
+            "group relative z-10 flex h-full w-[34%] min-w-[104px] max-w-[172px] shrink-0 items-end justify-center rounded-t-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cream-deep",
+            showMainArtwork && "w-[42%] min-w-[132px] max-w-[214px]",
+          )}
         >
           <span className="pointer-events-none absolute bottom-0 left-1/2 size-[72%] -translate-x-1/2 rounded-full bg-terracotta/10 blur-2xl" />
           <motion.div
@@ -116,9 +126,7 @@ export function CharacterStage({
                 ? {
                     duration: durations[characterState],
                     repeat:
-                      characterState === "greeting" || characterState === "error"
-                        ? 0
-                        : Infinity,
+                      characterState === "greeting" || characterState === "error" ? 0 : Infinity,
                     ease: "easeInOut",
                   }
                 : undefined
@@ -137,15 +145,22 @@ export function CharacterStage({
                 />
               </picture>
             ) : showMainArtwork ? (
-              <picture>
-                <source srcSet={mainGuide.svg} type="image/svg+xml" />
+              <span className="relative h-full w-full overflow-hidden rounded-t-full rounded-b-[1.5rem] border border-terracotta/25 bg-ink shadow-[0_22px_34px_-18px_rgba(27,27,47,0.6)] ring-1 ring-cream/30">
                 <img
                   src={mainGuide.png}
                   alt={t.character.mainLabel}
                   draggable={false}
-                  className="h-full w-auto max-w-none select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
+                  loading="eager"
+                  decoding="async"
+                  className="size-full select-none object-cover object-[50%_10%]"
                 />
-              </picture>
+                <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.62),transparent_46%)]" />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
+                  <span className="rounded-full border border-cream/25 bg-ink/72 px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur-sm">
+                    {persona}
+                  </span>
+                </span>
+              </span>
             ) : (
               <GuideAvatar
                 name={persona}

@@ -1,8 +1,8 @@
 import { ArrowUp, ArrowUpRight, Compass, Search } from "lucide-react";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Wordmark } from "@/components/Wordmark";
 import { ZellijStar } from "@/components/ZellijPattern";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
@@ -20,7 +20,13 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
       <div className="container-page py-12 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.6fr)_minmax(0,0.9fr)]">
           <div>
-            <Wordmark inverse />
+            <a
+              href="#top"
+              aria-label={t.nav.home}
+              className="inline-flex w-fit rounded-[1.4rem] bg-cream px-4 py-3 shadow-[0_24px_50px_-34px_rgba(0,0,0,0.9)] transition hover:bg-white"
+            >
+              <Logo className="h-16 w-auto sm:h-[4.5rem]" />
+            </a>
             <p className="mt-4 max-w-md text-sm leading-7 text-cream/60">{t.footer.blurb}</p>
             <div className="mt-5 flex items-center gap-2">
               <button
@@ -47,12 +53,6 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
               {t.footer.explore}
             </h2>
             <nav className="mt-4 flex flex-col items-start gap-2.5" aria-label={t.footer.explore}>
-              <a
-                href="#how-it-works"
-                className="text-sm text-cream/65 transition hover:text-cream"
-              >
-                {t.footer.how}
-              </a>
               <a href="#cities" className="text-sm text-cream/65 transition hover:text-cream">
                 {t.footer.cities}
               </a>

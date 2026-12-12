@@ -1,8 +1,11 @@
-﻿import { ArrowUpRight, Search, X } from "lucide-react";
+﻿import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 
-import { getPortraitAsset } from "@/data/characters";
+import DriftWall, { type DriftWallItem } from "@/components/DriftWall";
 import { ZellijStar } from "@/components/ZellijPattern";
+import { getPortraitAsset } from "@/data/characters";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cityMatches } from "@/lib/search";
 import { format } from "@/lib/utils";
@@ -16,58 +19,41 @@ interface AllDestinationsProps {
   onSelect: (cityId: string) => void;
 }
 
-function DestinationCard({
-  city,
-  onSelect,
-}: {
-  city: CityEntry;
-  onSelect: (cityId: string) => void;
-}) {
-  const { language, t } = useLanguage();
-  const asset = getPortraitAsset(city.id);
-  const name = city.names[language];
-  const persona = city.persona.name[language];
+interface CityTile extends DriftWallItem {
+  id: string;
+  name: string;
+  persona: string;
+  region: string;
+  accent: string;
+  portrait: string | null;
+}
 
+function DestinationTile({ item }: { item: CityTile }) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(city.id)}
-      className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-2.5 text-start transition duration-200 hover:-translate-y-0.5 hover:border-terracotta/30 hover:shadow-[0_18px_40px_-34px_rgba(27,27,47,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={format(t.destinations.open, { city: name })}
+    <span
+      className={`destination-tile${item.portrait ? " has-portrait" : ""}`}
+      style={{ "--tile-accent": item.accent } as CSSProperties}
     >
-      <span className="grid h-12 w-9 shrink-0 place-items-end overflow-hidden rounded-t-full rounded-b-lg border border-border/70 bg-cream-deep">
-        {asset ? (
-          <img
-            src={asset.svg}
-            alt=""
-            className="h-[97%] w-auto max-w-none object-contain object-bottom transition duration-300 group-hover:-translate-y-0.5"
-            loading="lazy"
-            draggable={false}
-          />
-        ) : (
-          <span className="mb-1 grid size-full place-items-center">
-            <span
-              className="size-2.5 rounded-full"
-              style={{ backgroundColor: city.accent }}
-            />
-          </span>
-        )}
+      <span className="destination-tile__top">
+        <span className="destination-tile__region">{item.region}</span>
+        <ZellijStar className="destination-tile__star" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate font-display text-lg font-semibold leading-tight">
-            {name}
-          </span>
-          {asset ? (
-            <ZellijStar className="size-2.5 shrink-0 text-terracotta" />
-          ) : null}
-        </span>
-        <span className="mt-0.5 block truncate font-sans text-[0.6rem] text-muted-foreground">
-          {persona} · {city.region}
-        </span>
+      <span className="destination-tile__body">
+        <span className="destination-tile__name">{item.name}</span>
+        <span className="destination-tile__persona">{item.persona}</span>
       </span>
-      <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-terracotta rtl:-scale-x-100" />
-    </button>
+      {item.portrait ? (
+        <img
+          className="destination-tile__portrait"
+          src={item.portrait}
+          alt=""
+          loading="lazy"
+          draggable={false}
+        />
+      ) : (
+        <span className="destination-tile__dot" aria-hidden="true" />
+      )}
+    </span>
   );
 }
 
@@ -78,12 +64,32 @@ export function AllDestinations({
   onRetry,
   onSelect,
 }: AllDestinationsProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isDesktop = useIsDesktop();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(
     () => cities.filter((city) => cityMatches(city, query)),
     [cities, query],
+  );
+
+  const tiles = useMemo<CityTile[]>(
+    () =>
+      filtered.map((city) => {
+        const asset = getPortraitAsset(city.id);
+        const name = city.names[language];
+        return {
+          id: city.id,
+          image: asset?.png ?? "",
+          title: format(t.destinations.open, { city: name }),
+          name,
+          persona: city.persona.name[language],
+          region: city.region,
+          accent: city.accent,
+          portrait: asset?.png ?? null,
+        };
+      }),
+    [filtered, language, t.destinations.open],
   );
 
   return (
@@ -106,7 +112,7 @@ export function AllDestinations({
           </div>
         </div>
 
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative block w-full max-w-md">
             <span className="sr-only">{t.destinations.filter}</span>
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -128,17 +134,9 @@ export function AllDestinations({
               </button>
             ) : null}
           </label>
-          <div className="flex flex-wrap items-center gap-3 font-sans text-[0.6rem] font-medium text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <ZellijStar className="size-3 text-terracotta" />
-              {t.destinations.portrait}
-            </span>
-            <span className="h-3 w-px bg-border" />
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-zellij" />
-              {t.destinations.dot}
-            </span>
-          </div>
+          <p className="max-w-sm font-sans text-[0.62rem] leading-5 text-muted-foreground">
+            {isDesktop ? t.destinations.wallHint : t.destinations.wallHintTouch}
+          </p>
         </div>
 
         {error ? (
@@ -155,19 +153,35 @@ export function AllDestinations({
         ) : null}
 
         {loading ? (
-          <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-[4.4rem] animate-pulse rounded-2xl border border-border bg-muted/60"
-              />
-            ))}
-          </div>
+          <div className="mt-8 h-[clamp(480px,64vh,640px)] animate-pulse rounded-[2rem] border border-border bg-muted/50" />
         ) : filtered.length > 0 ? (
-          <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {filtered.map((city) => (
-              <DestinationCard key={city.id} city={city} onSelect={onSelect} />
-            ))}
+          <div className="city-wall relative mt-8 overflow-hidden rounded-[2rem] border border-border/70 bg-card/40">
+            <div className="h-[clamp(480px,64vh,640px)]">
+              <DriftWall
+                items={tiles}
+                columns={isDesktop ? 5 : 3}
+                tileWidth={isDesktop ? 224 : 168}
+                tileHeight={isDesktop ? 150 : 196}
+                gap={isDesktop ? 18 : 14}
+                radius={18}
+                tilt={9}
+                turn={-9}
+                perspective={1250}
+                depth={150}
+                speed={24}
+                direction="up"
+                variance={0.38}
+                parallax={0.45}
+                lift={52}
+                fade={0.2}
+                dim={0.9}
+                overlayColor="transparent"
+                renderItem={(item) => <DestinationTile item={item} />}
+                onSelect={(item) => onSelect(item.id)}
+                ariaLabel={t.destinations.title}
+                className="h-full"
+              />
+            </div>
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-border p-8 text-center">

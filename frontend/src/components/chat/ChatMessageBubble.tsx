@@ -8,8 +8,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { CatalogEntry, ChatMessage } from "@/types";
 
-const safeUrlTransform: UrlTransform = (url) =>
-  /^(https?:\/\/|mailto:)/i.test(url) ? url : "";
+const safeUrlTransform: UrlTransform = (url) => (/^(https?:\/\/|mailto:)/i.test(url) ? url : "");
 
 const markdownComponents: Components = {
   a({ href, children }) {
@@ -48,29 +47,19 @@ interface ChatMessageBubbleProps {
   onRetry: () => void;
 }
 
-export function ChatMessageBubble({
-  message,
-  entry,
-  canRetry,
-  onRetry,
-}: ChatMessageBubbleProps) {
+export function ChatMessageBubble({ message, entry, canRetry, onRetry }: ChatMessageBubbleProps) {
   const { language, t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
   const isUser = message.role === "user";
   const persona = entry.persona.name[language];
   const city = entry.names[language];
-  const isTyping =
-    !isUser && message.status === "streaming" && message.content.length === 0;
+  const isTyping = !isUser && message.status === "streaming" && message.content.length === 0;
   const isStreaming = !isUser && message.status === "streaming";
   const isError = !isUser && message.status === "error";
   const isInterrupted = !isUser && message.status === "interrupted";
   const errors = t.errors as unknown as Record<string, string>;
-  const errorText = getErrorText(
-    message.errorCode,
-    isError ? t.errors.generic : undefined,
-    errors,
-  );
+  const errorText = getErrorText(message.errorCode, isError ? t.errors.generic : undefined, errors);
 
   useEffect(() => {
     return () => {
@@ -90,9 +79,7 @@ export function ChatMessageBubble({
   }
 
   return (
-    <div
-      className={cn("flex w-full gap-2", isUser ? "justify-end" : "justify-start")}
-    >
+    <div className={cn("flex w-full gap-2", isUser ? "justify-end" : "justify-start")}>
       {!isUser ? (
         <GuideAvatar
           name={persona}
@@ -101,7 +88,7 @@ export function ChatMessageBubble({
           variant={entry.id === "morocco" ? "main" : "city"}
           size="sm"
           decorative
-          className="mt-1 shrink-0 border-border/80"
+          className="mt-1 shrink-0 border-border/80 shadow-[0_8px_18px_-14px_rgba(27,27,47,0.6)]"
         />
       ) : null}
 
@@ -114,8 +101,8 @@ export function ChatMessageBubble({
           className={cn(
             "relative rounded-2xl px-3.5 py-2.5 text-sm leading-6",
             isUser
-              ? "rounded-ee-md bg-ink text-background"
-              : "rounded-es-md border border-border bg-background/85 text-foreground",
+              ? "rounded-ee-md bg-ink text-background shadow-[0_10px_24px_-20px_rgba(27,27,47,0.8)]"
+              : "rounded-es-md border border-border bg-card text-foreground shadow-[0_14px_34px_-30px_rgba(27,27,47,0.7)]",
           )}
         >
           {isTyping ? (
@@ -166,12 +153,8 @@ export function ChatMessageBubble({
               role="status"
             >
               <span className="flex items-start gap-1.5">
-                {isError ? (
-                  <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
-                ) : null}
-                <span>
-                  {isError ? errorText : t.chat.interrupted}
-                </span>
+                {isError ? <AlertCircle className="mt-0.5 size-3.5 shrink-0" /> : null}
+                <span>{isError ? errorText : t.chat.interrupted}</span>
               </span>
               {canRetry ? (
                 <button
