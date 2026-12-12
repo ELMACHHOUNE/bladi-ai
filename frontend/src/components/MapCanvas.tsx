@@ -1,4 +1,4 @@
-import { Compass, Headset, MapPin } from "lucide-react";
+import { Compass, Headset } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import mapSvgUrl from "@/assets/map-maroc.svg";
@@ -311,20 +311,6 @@ export function MapCanvas({
             );
           })}
         </TooltipProvider>
-
-        <div className="absolute bottom-1 left-1 z-20 flex items-center gap-2 rounded-full border border-border bg-background/90 px-2.5 py-1.5 shadow-sm backdrop-blur-sm sm:bottom-3 sm:left-3">
-          <span className="flex items-center gap-1.5 font-sans text-[0.58rem] font-semibold text-muted-foreground">
-            <span className="grid size-4 place-items-center rounded-full bg-terracotta/12 text-terracotta">
-              <MapPin className="size-2.5" />
-            </span>
-            {t.map.portraitLegend}
-          </span>
-          <span className="h-3 w-px bg-border" />
-          <span className="flex items-center gap-1.5 font-sans text-[0.58rem] font-semibold text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-zellij" />
-            {t.map.dotLegend}
-          </span>
-        </div>
 
         <div
           className="absolute right-1 top-1 z-20 grid size-8 place-items-center rounded-full border border-border bg-background/80 text-terracotta/70 sm:right-3 sm:top-3"

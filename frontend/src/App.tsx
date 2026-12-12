@@ -120,7 +120,6 @@ export default function App() {
           error={error}
           onRetry={reload}
           onSelectCity={openContext}
-          onSearch={() => setSearchOpen(true)}
           onOpenMorocco={() => openContext("morocco")}
           experienceCityId={experienceDemoCity?.id ?? null}
           onOpenExperience={openExperience}

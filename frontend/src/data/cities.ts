@@ -15,11 +15,11 @@ export const MAP_PROJECTION = {
 } as const;
 
 export const PORTRAIT_VISUAL_FEET: Record<string, MapPoint> = {
-  marrakech: { x: 51.5, y: 30.48 },
-  fes: { x: 77.6, y: 30.0 },
-  rabat: { x: 64.2, y: 30.0 },
-  tanger: { x: 58.0, y: 17.0 },
-  tetouan: { x: 86.5, y: 16.2 },
+  marrakech: { x: 14, y: 54 },
+  fes: { x: 82, y: 56 },
+  rabat: { x: 11, y: 36 },
+  tanger: { x: 16, y: 18 },
+  tetouan: { x: 86, y: 38 },
 };
 
 export const PORTRAIT_MOBILE_FEET: Record<string, MapPoint> = {

@@ -115,7 +115,7 @@ describe("catalog and map calibration", () => {
   it("uses the calibrated portrait feet only for illustrated guides", () => {
     const marrakech = buildCityPresentation(asCityEntry(backendCity("marrakech")));
     expect(marrakech.visual).toEqual(PORTRAIT_VISUAL_FEET.marrakech);
-    expect(visualPoint(marrakech)).toEqual({ x: 51.5, y: 30.48 });
+    expect(visualPoint(marrakech)).toEqual({ x: 14, y: 54 });
 
     const casablanca = buildCityPresentation(asCityEntry(backendCity("casablanca")));
     expect(casablanca.visual).toBeUndefined();
