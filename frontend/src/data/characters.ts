@@ -39,6 +39,9 @@ export const mainGuide: CharacterAsset = {
   hasArtwork: false,
 };
 
+/** Full-body Halqa artwork used by the hero greeting card. */
+export const heroGuideArtwork = "/characters/moroccan-ai-guid.png";
+
 export function getPortraitAsset(cityId: string): CharacterAsset | null {
   if (cityId in characterManifest) {
     return characterManifest[cityId as PortraitId];

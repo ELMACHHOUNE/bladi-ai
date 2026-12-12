@@ -1,10 +1,11 @@
-import { ArrowDown, Compass, Headset } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Compass, Headset, Sparkles } from "lucide-react";
 
 import { FadeIn } from "@/components/effects/TextReveal";
 import { Magnetic } from "@/components/effects/Magnetic";
 import { MapCanvas } from "@/components/MapCanvas";
 import { ZellijPattern } from "@/components/ZellijPattern";
 import { Button } from "@/components/ui/button";
+import { heroGuideArtwork } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { CityEntry } from "@/types";
@@ -69,6 +70,45 @@ export function Hero({
               className="pt-3"
             />
           </div>
+        </FadeIn>
+
+        <FadeIn
+          delay={0.24}
+          className="absolute inset-y-0 right-0 z-20 hidden w-[15.5rem] items-center xl:flex"
+        >
+          <button
+            type="button"
+            onClick={onOpenMorocco}
+            aria-label={t.hero.guideCta}
+            className="group block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          >
+            <span className="relative z-10 ms-4 block max-w-[13.5rem] rounded-[1.3rem] rounded-es-md border border-border bg-card p-4 shadow-[0_18px_40px_-30px_rgba(27,27,47,0.55)] transition group-hover:border-terracotta/35">
+              <span className="flex items-center gap-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-terracotta">
+                <Sparkles className="size-3" />
+                {t.hero.guideEyebrow}
+              </span>
+              <span className="mt-1 block font-display text-xl font-semibold leading-tight">
+                {t.hero.guideTitle}
+              </span>
+              <span className="mt-1.5 block text-xs leading-5 text-muted-foreground">
+                {t.hero.guideBody}
+              </span>
+            </span>
+
+            <span className="relative block aspect-[3/4] overflow-hidden rounded-t-[9rem] rounded-b-[1.6rem] border border-border bg-ink shadow-[0_30px_60px_-38px_rgba(27,27,47,0.75)] transition-transform duration-500 group-hover:-translate-y-1">
+              <img
+                src={heroGuideArtwork}
+                alt=""
+                draggable={false}
+                className="size-full select-none object-cover object-[50%_8%] transition-transform duration-700 group-hover:scale-[1.04]"
+              />
+              <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.6),transparent_42%)]" />
+              <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-full bg-cream px-3 py-2 font-sans text-[0.58rem] font-bold uppercase tracking-[0.1em] text-ink shadow-sm">
+                {t.hero.guideCta}
+                <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+              </span>
+            </span>
+          </button>
         </FadeIn>
 
         <FadeIn delay={0.16} className="relative z-10 w-full">
