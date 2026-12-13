@@ -5,20 +5,18 @@ import {
   MapPin,
   Maximize,
   MessageCircle,
-  Mic,
-  MicOff,
   Minimize,
   Pause,
   Play,
   RotateCcw,
-  Send,
   Sparkles,
-  Square,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import PromptBar from "@/components/PromptBar";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import "./ExperienceHUD.css";
 
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { markdownToPlainText } from "@/lib/plainText";
@@ -105,8 +103,7 @@ export function ExperienceHUD({
   onExit,
 }: ExperienceHUDProps) {
   const { language, rtl, t } = useLanguage();
-  const [draft, setDraft] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const compact = useMediaQuery("(max-height: 640px)");
 
   const persona = entry.persona.name[language];
   const city = entry.names[language];
@@ -153,29 +150,21 @@ export function ExperienceHUD({
 
   const speechErrorMessage = speechError ? t.experience.micErrors[speechError] : null;
 
-  function submit() {
-    const text = draft.trim();
-    if (!text || busy) return;
-    onSend(text);
-    setDraft("");
-  }
-
-  function handleMic() {
-    if (!speechSupported) {
-      inputRef.current?.focus();
-      return;
-    }
-    onMicToggle();
-  }
+  const questions = suggestions.map((prompt) => ({
+    key: prompt,
+    name: prompt,
+    prompt,
+    icon: <Sparkles size={15} />,
+  }));
 
   return (
     <div
       dir={rtl ? "rtl" : "ltr"}
-      className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 p-3 text-cream sm:p-5"
+      className="experience-hud pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 p-3 text-cream sm:p-5"
     >
       <header className="flex items-start justify-between gap-2">
         <div className="flex max-w-[85%] flex-wrap items-start gap-2">
-          <button type="button" onClick={onReturnToChat} className={PILL}>
+          <button type="button" onClick={onReturnToChat} aria-label={t.experience.returnToChat} className={PILL}>
             <MessageCircle className="size-3.5" />
             <span className="hidden sm:inline">{t.experience.returnToChat}</span>
           </button>
@@ -295,8 +284,8 @@ export function ExperienceHUD({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-2.5">
-        <div className="pointer-events-auto w-full rounded-2xl border border-white/12 bg-black/45 px-4 py-3 backdrop-blur-md">
+      <div className="experience-dock mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
+        <div className="experience-caption chat-scroll pointer-events-auto w-full overflow-y-auto rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-md">
           {lastUser ? (
             <p className="mb-1.5 truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
               {t.experience.you} · {lastUser.content}
@@ -350,9 +339,9 @@ export function ExperienceHUD({
           </p>
         ) : null}
 
-        {!busy && messages.length === 0 ? (
-          <div className="pointer-events-auto flex max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-            {suggestions.slice(0, 4).map((question) => (
+        {!busy && messages.length === 0 && !compact ? (
+          <div className="experience-quick pointer-events-auto hidden max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] sm:flex">
+            {suggestions.slice(0, 2).map((question) => (
               <button
                 key={question}
                 type="button"
@@ -365,77 +354,40 @@ export function ExperienceHUD({
           </div>
         ) : null}
 
-        <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2">
-          <button
-            type="button"
-            onClick={handleMic}
-            aria-pressed={listening}
-            aria-label={
-              listening ? t.experience.micStop : format(t.experience.micStart, { name: persona })
-            }
-            title={speechSupported ? t.experience.tapMic : t.experience.micUnavailable}
-            className={cn(
-              "relative grid size-14 shrink-0 place-items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60",
-              listening
-                ? "border-terracotta/70 bg-terracotta/85 text-cream shadow-[0_0_36px_rgba(194,65,12,0.55)]"
-                : "border-saffron/40 bg-black/45 text-saffron backdrop-blur-md hover:bg-black/65",
-              !speechSupported && "text-cream/45",
-            )}
-          >
-            {listening ? (
-              <>
-                <span className="absolute inset-0 animate-ping rounded-full bg-terracotta/30" />
-                <Mic className="relative size-5" />
-              </>
-            ) : (
-              <MicOff className="size-5" />
-            )}
-          </button>
+        <PromptBar
+          className="experience-prompt pointer-events-auto"
+          placeholder={format(t.experience.askPlaceholder, { name: persona, city })}
+          labels={{
+            input: format(t.experience.askAria, { name: persona }),
+            menu: t.experience.suggestions,
+            send: t.experience.send,
+            stop: t.experience.stopResponse,
+          }}
+          sources={questions}
+          commands={questions}
+          models={[]}
+          efforts={[]}
+          voice={speechSupported ? {
+            label: listening ? t.experience.micStop : format(t.experience.micStart, { name: persona }),
+            status: t.experience.statusListening,
+            listening,
+            toggle: onMicToggle,
+          } : undefined}
+          busy={busy}
+          onSend={onSend}
+          onStop={onStop}
+          width={672}
+          maxRows={compact ? 2 : 4}
+          background="rgba(19, 21, 32, .88)"
+          menuBackground="#1d202e"
+          color="#fff4e2"
+        />
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 py-1.5 pe-1.5 ps-4 backdrop-blur-md focus-within:border-white/35"
-          >
-            <input
-              ref={inputRef}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={format(t.experience.askPlaceholder, { name: persona, city })}
-              aria-label={format(t.experience.askAria, { name: persona })}
-              className="min-w-0 flex-1 bg-transparent font-sans text-sm text-cream placeholder:text-cream/40 focus:outline-none"
-            />
-            {busy ? (
-              <button
-                type="button"
-                onClick={onStop}
-                aria-label={t.experience.stopResponse}
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-cream/15 text-cream transition hover:bg-cream/25"
-              >
-                <Square className="size-3.5" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                aria-label={t.experience.send}
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-saffron/90 text-ink transition hover:bg-saffron disabled:opacity-40"
-              >
-                <Send className="size-4 rtl:-scale-x-100" />
-              </button>
-            )}
-          </form>
-        </div>
-
-        <p className="max-w-xl text-center font-sans text-[0.58rem] leading-relaxed text-cream/45">
-          <Sparkles className="me-1 inline size-3 text-saffron/70" />
-          {speechSupported ? t.experience.transcriptHint : t.experience.micUnavailable}
-        </p>
-        <p className="max-w-xl text-center font-sans text-[0.55rem] leading-relaxed text-cream/35">
-          {t.experience.aiNote}
-        </p>
+        {!speechSupported && (
+          <p className="experience-hint max-w-xl text-center text-xs text-cream/85">
+            {t.experience.micUnavailable}
+          </p>
+        )}
       </div>
     </div>
   );

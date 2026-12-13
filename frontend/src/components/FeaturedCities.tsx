@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
+import { ZellijRosette } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { format } from "@/lib/utils";
@@ -137,25 +138,17 @@ export function FeaturedCities({
     : "";
 
   return (
-    <section id="featured" className="section-pad scroll-mt-24 border-t border-border/60">
-      <div className="container-page">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <section id="featured" className="relative scroll-mt-20 py-12 md:py-16 lg:py-20">
+      <ZellijRosette className="landing-zellige text-terracotta" tile={116} opacity={0.11} />
+      <div className="container-page relative max-w-[1200px]">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="editorial-kicker">{t.featured.eyebrow}</p>
-            <h2 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[0.98] tracking-[-0.035em] rtl:tracking-normal">
+            <h2 className="mt-3 font-display text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] rtl:tracking-normal">
               {t.featured.title}
             </h2>
           </div>
-          <div className="max-w-md sm:text-end">
-            <p className="text-sm leading-7 text-muted-foreground">{t.featured.description}</p>
-            <a
-              href="#cities"
-              className="mt-3 inline-flex items-center gap-1.5 font-sans text-[0.64rem] font-bold uppercase tracking-[0.12em] text-terracotta transition hover:text-foreground"
-            >
-              {t.featured.seeAll}
-              <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-            </a>
-          </div>
+          <p className="max-w-sm text-sm leading-6 text-muted-foreground md:text-end">{t.featured.description}</p>
         </div>
 
         <div className="mt-8">
@@ -164,8 +157,8 @@ export function FeaturedCities({
           ) : featured.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
           ) : supportsWebgl && portraits.length > 0 && activeCity && activePortrait ? (
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
-              <article className="featured-lanyard relative mx-auto w-full max-w-[420px]">
+            <div className="grid overflow-hidden rounded-[1.75rem] border border-border bg-card md:grid-cols-[44%_56%]">
+              <article className="featured-lanyard relative min-w-0">
                 <div className="featured-lanyard__stage">
                   <Suspense
                     fallback={
@@ -196,19 +189,19 @@ export function FeaturedCities({
                 </div>
               </article>
 
-              <div aria-live="polite">
-                <p className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.18em] text-terracotta">
+              <div className="min-w-0 self-center p-5 sm:p-8 lg:px-14 lg:py-10" aria-live="polite">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-terracotta rtl:tracking-normal">
                   {activePersona}
                 </p>
                 <h3 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-none tracking-[-0.03em]">
                   {activeName}
                 </h3>
-                <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
+                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground lg:text-base">
                   {activeTagline}
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-border/80 bg-card px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                     {activeLabel}
                   </span>
                   {immersive ? (
@@ -224,12 +217,12 @@ export function FeaturedCities({
                   ) : null}
                 </div>
 
-                <div className="mt-6">
-                  <p className="font-sans text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="text-xs leading-5 text-muted-foreground">
                     {t.featured.carouselHint}
                   </p>
                   <div
-                    className="mt-3 flex flex-wrap gap-2"
+                    className="mt-3 grid max-w-[360px] grid-cols-5 gap-2 sm:gap-3"
                     role="group"
                     aria-label={t.featured.carouselAria}
                   >
@@ -246,9 +239,9 @@ export function FeaturedCities({
                           aria-pressed={isActive}
                           aria-label={format(t.featured.open, { city: name })}
                           title={name}
-                          className={`group relative h-16 w-12 overflow-hidden rounded-lg border bg-cream-deep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                          className={`group relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl border bg-cream-deep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             isActive
-                              ? "border-terracotta ring-1 ring-terracotta/30"
+                              ? "border-terracotta ring-2 ring-terracotta ring-offset-2 ring-offset-card"
                               : "border-border/80 hover:border-terracotta/40"
                           }`}
                         >
@@ -258,7 +251,7 @@ export function FeaturedCities({
                               name: city.persona.name[language],
                               city: name,
                             })}
-                            className="absolute inset-x-0 bottom-0 mx-auto h-[105%] w-auto max-w-none object-contain object-bottom transition duration-300 group-hover:-translate-y-0.5"
+                            className="absolute inset-x-0 top-1 h-[140%] w-full object-cover object-top transition duration-300 group-hover:-translate-y-0.5"
                             loading="lazy"
                             draggable={false}
                           />
@@ -271,7 +264,7 @@ export function FeaturedCities({
                 <button
                   type="button"
                   onClick={() => onSelect(activeCity.id)}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink-solid px-5 py-2.5 font-sans text-[0.66rem] font-semibold text-cream shadow-[0_14px_30px_-20px_rgba(27,27,47,0.9)] transition hover:bg-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition hover:bg-primary hover:text-primary-foreground md:w-auto"
                 >
                   {format(t.featured.cta, { name: activePersona })}
                   <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
@@ -293,10 +286,6 @@ export function FeaturedCities({
           )}
         </div>
 
-        <div className="mt-6 flex items-center gap-2 font-sans text-[0.6rem] text-muted-foreground">
-          <Sparkles className="size-3 text-terracotta" />
-          {t.footer.sourceNote}
-        </div>
       </div>
     </section>
   );

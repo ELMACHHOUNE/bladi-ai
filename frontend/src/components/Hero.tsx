@@ -3,9 +3,11 @@ import { ArrowDown, Compass, Headset } from "lucide-react";
 import { FadeIn } from "@/components/effects/TextReveal";
 import { Magnetic } from "@/components/effects/Magnetic";
 import { MapCanvas } from "@/components/MapCanvas";
-import { ZellijPattern } from "@/components/ZellijPattern";
+import WebThreads from "@/components/WebThreads";
+import { ZellijMedallion, ZellijRosette } from "@/components/ZellijPattern";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useTheme } from "@/i18n/ThemeProvider";
 import { cn } from "@/lib/utils";
 import type { CityEntry } from "@/types";
 
@@ -33,6 +35,8 @@ export function Hero({
   className,
 }: HeroProps) {
   const { t } = useLanguage();
+  const { theme } = useTheme();
+  const light = theme === "light";
 
   return (
     <section
@@ -42,7 +46,7 @@ export function Hero({
         className,
       )}
     >
-      <ZellijPattern className="text-zellij" opacity={0.035} tile={88} />
+      <ZellijRosette className="landing-zellige text-zellij" tile={144} />
       <div className="pointer-events-none absolute -left-40 top-1/3 size-[34rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--saffron)_12%,transparent),transparent_68%)]" />
       <div className="pointer-events-none absolute -right-52 bottom-0 size-[38rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--terracotta)_9%,transparent),transparent_70%)]" />
       <div
@@ -54,9 +58,29 @@ export function Hero({
         className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[28%] bg-[radial-gradient(ellipse_at_right,color-mix(in_srgb,var(--foreground)_12%,transparent),transparent_72%)] blur-3xl sm:block"
       />
 
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[14%] bottom-[24%] sm:top-[10%] sm:bottom-[18%]">
+        <WebThreads
+          colors={light
+            ? ["#c1272d", "#c1272d", "#b92b32", "#006233", "#006233", "#007049"]
+            : ["#ff3845", "#ff5559", "#ee3845", "#15bf77", "#32d886", "#00ad68"]}
+          coreColor="#fbf3e4"
+          lightMode={light}
+          speed={0.16}
+          frequency={6}
+          spread={0.17}
+          taper={0.82}
+          thickness={1.35}
+          opacity={light ? 0.5 : 0.52}
+          brightness={0.62}
+          depth={0.35}
+          fade={0.12}
+          mouseStrength={0.28}
+          dpr={1.25}
+        />
+      </div>
       <div className="container-page relative flex flex-1 flex-col items-center justify-center gap-6 sm:gap-8">
         <FadeIn className="relative z-0 mx-auto w-full max-w-[min(100%,calc(100svh_-_12rem),48rem)]">
-          <div className="pointer-events-none absolute inset-x-[10%] bottom-[6%] top-[2%] rounded-t-full border border-border/50" />
+          <ZellijMedallion />
           <div className="relative">
             <MapCanvas
               cities={cities}

@@ -1,57 +1,85 @@
-import { Sparkles } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 import { TextReveal } from "@/components/effects/TextReveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { cn } from "@/lib/utils";
+import FolderFloat from "@/components/FolderFloat";
+import { ZellijRosette } from "@/components/ZellijPattern";
+import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import type { CityEntry } from "@/types";
+import "./HowItWorks.css";
 
 interface HowItWorksProps {
-  className?: string;
+  cities: CityEntry[];
+  onSelect: (id: string) => void;
 }
 
-export function HowItWorks({ className }: HowItWorksProps) {
-  const { t } = useLanguage();
+export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
+  const { t, language } = useLanguage();
+  const compact = useMediaQuery("(max-width: 480px)");
+  const hover = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const reduce = usePrefersReducedMotion();
+  const items = cities.filter((city) => city.featured).slice(0, 5)
+    .map((city) => ({ label: city.names[language], value: city.id }));
 
   return (
     <section
       id="how-it-works"
-      className={cn("section-pad scroll-mt-24 border-t border-border/60", className)}
+      className="atlas relative scroll-mt-24"
     >
-      <div className="container-page">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-12">
+      <ZellijRosette className="landing-zellige text-cream" tile={124} opacity={0.11} />
+      <div className="container-page atlas-layout relative">
           <div>
             <p className="editorial-kicker">{t.hero.eyebrow}</p>
-            <h1 className="mt-4 max-w-2xl font-display text-[clamp(2.5rem,5.4vw,4.4rem)] font-semibold leading-[0.94] tracking-[-0.04em] rtl:tracking-normal">
+            <h1 className="mt-5 font-display text-[clamp(2.7rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.04em] rtl:tracking-normal rtl:leading-tight">
               <TextReveal as="span" text={t.hero.titleLead} className="block" />
               <TextReveal as="span" text={t.hero.titleMiddle} className="block" delay={0.08} />
               <TextReveal
                 as="span"
                 text={t.hero.titleAccent}
-                className="block italic text-emerald-ma"
+                className="block italic text-[#ffca78]"
                 delay={0.16}
               />
             </h1>
-          </div>
-
-          <div className="flex flex-col items-start gap-5 lg:items-end">
-            <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base lg:text-end">
+            <p className="mt-6 max-w-xl text-sm leading-7 text-cream/85 sm:text-base">
               {t.hero.description}
             </p>
-            <div className="grid w-full max-w-md grid-cols-3 divide-x divide-border border-y border-border/70 py-3 rtl:divide-x-reverse">
+            <div className="mt-6 flex max-w-xl items-center justify-between gap-2 divide-x divide-cream/25 border-y border-cream/20 py-4 rtl:divide-x-reverse">
               {[t.hero.statsDestinations, t.hero.statsLanguages, t.hero.statsVoices].map((label) => (
                 <span
                   key={label}
-                  className="px-2 text-center font-sans text-[0.56rem] font-semibold uppercase leading-4 tracking-[0.09em] text-muted-foreground first:ps-0 last:pe-0 sm:text-[0.6rem]"
+                  className="flex-1 text-center text-[0.64rem] font-semibold leading-4 sm:text-xs"
                 >
                   {label}
                 </span>
               ))}
             </div>
-            <p className="flex max-w-md items-start gap-1.5 font-sans text-[0.6rem] leading-relaxed text-muted-foreground">
-              <Sparkles className="mt-0.5 size-3 shrink-0 text-terracotta" />
-              {t.hero.disclosure}
-            </p>
           </div>
-        </div>
+          <div className="atlas-stage">
+            {items.length > 0 && (
+              <FolderFloat
+                key={`${language}-${compact}`}
+                items={items}
+                label={t.hero.folder}
+                sublabel={t.hero.folderHint}
+                trigger={hover ? "hover" : "click"}
+                onSelect={onSelect}
+                physics={!reduce}
+                width={compact ? 208 : 260}
+                height={compact ? 146 : 182}
+                spread={compact ? 137 : 178}
+                lift={58}
+                folderColor="#b76828"
+                frontColor="#efad53"
+                paperColor="#fff4dc"
+                labelColor="#302314"
+                itemColor="#fff4dc"
+                itemTextColor="#103934"
+              />
+            )}
+            <a href="#cities" className="relative mt-9 inline-flex items-center gap-2 border-b border-cream/40 pb-1 text-sm hover:text-[#ffca78]">
+              {t.featured.seeAll} <ArrowDown size={15} />
+            </a>
+          </div>
       </div>
     </section>
   );

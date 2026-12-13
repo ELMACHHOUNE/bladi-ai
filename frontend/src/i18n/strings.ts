@@ -15,6 +15,8 @@ const en = {
     copy: "Copy",
     copied: "Copied",
     loading: "Loading",
+    notFound: "Page not found",
+    missingPage: "This link leads off the map. Head back to explore Morocco with a local guide.",
     clear: "Clear",
     featured: "Featured",
   },
@@ -34,6 +36,8 @@ const en = {
     titleLead: "Every city",
     titleMiddle: "has a story.",
     titleAccent: "Ask it.",
+    folder: "City guides",
+    folderHint: "Open to choose a city",
     description:
       "HALQA is a circle of fictional local guides. Choose a place on the map, meet its voice, and ask about the history, food, crafts and small details that make Morocco feel close.",
     start: "Start with Halqa",
@@ -64,9 +68,9 @@ const en = {
   },
   featured: {
     eyebrow: "Featured voices",
-    title: "Start with five.",
+    title: "Meet your guides.",
     description:
-      "The cities with illustrated guides. Each one opens a different conversation — and keeps its own history.",
+      "Choose a guide to explore their city. Each conversation is saved separately on this device.",
     cta: "Talk to {name}",
     imageAlt: "{name}, fictional guide to {city}",
     open: "Open guide for {city}",
@@ -327,6 +331,8 @@ const fr: Dictionary = {
     copy: "Copier",
     copied: "Copié",
     loading: "Chargement",
+    notFound: "Page introuvable",
+    missingPage: "Ce lien sort de la carte. Revenez explorer le Maroc avec un guide local.",
     clear: "Effacer",
     featured: "À la une",
   },
@@ -346,6 +352,8 @@ const fr: Dictionary = {
     titleLead: "Chaque ville",
     titleMiddle: "a une histoire.",
     titleAccent: "Demandez-la.",
+    folder: "Guides locaux",
+    folderHint: "Ouvrez pour choisir une ville",
     description:
       "HALQA est un cercle de guides locaux fictifs. Choisissez un lieu sur la carte, rencontrez sa voix et interrogez son histoire, sa cuisine, ses artisanats et les détails qui rendent le Maroc proche.",
     start: "Commencer avec Halqa",
@@ -377,9 +385,9 @@ const fr: Dictionary = {
   },
   featured: {
     eyebrow: "Voix à la une",
-    title: "Commencez par cinq.",
+    title: "Vos guides locaux.",
     description:
-      "Les villes avec des guides illustrés. Chacune ouvre une conversation différente — et garde son propre historique.",
+      "Choisissez un guide pour découvrir sa ville. Chaque conversation est enregistrée séparément sur cet appareil.",
     cta: "Parler à {name}",
     imageAlt: "{name}, guide fictif de {city}",
     open: "Ouvrir le guide de {city}",
@@ -645,6 +653,8 @@ const ar: Dictionary = {
     copy: "نسخ",
     copied: "تم النسخ",
     loading: "جارٍ التحميل",
+    notFound: "الصفحة غير موجودة",
+    missingPage: "هذا الرابط خارج الخريطة. عُد لاستكشاف المغرب مع مرشد محلي.",
     clear: "مسح",
     featured: "مختارة",
   },
@@ -664,6 +674,8 @@ const ar: Dictionary = {
     titleLead: "لكل مدينة",
     titleMiddle: "حكاية.",
     titleAccent: "اسألها.",
+    folder: "مرشدو المدن",
+    folderHint: "افتح المجلد لاختيار مدينة",
     description:
       "حلقة دائرة من المرشدين المحليين الخياليين. اختر مكانًا على الخريطة، قابل صوته، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريبًا.",
     start: "ابدأ مع حلقة",
@@ -695,7 +707,7 @@ const ar: Dictionary = {
   },
   featured: {
     eyebrow: "أصوات مختارة",
-    title: "ابدأ بخمسة.",
+    title: "تعرّف على مرشديك.",
     description: "المدن ذات المرشدين المصورين. كل واحدة تفتح محادثة مختلفة — وتحفظ تاريخها الخاص.",
     cta: "تحدّث إلى {name}",
     imageAlt: "{name}، مرشد خيالي إلى {city}",
@@ -948,6 +960,8 @@ const darija: Dictionary = {
     copy: "Copy",
     copied: "Tcopya",
     loading: "Kaysali...",
+    notFound: "Ma l9inach had saf7a",
+    missingPage: "Had lien khrej 3la lkharita. Rje3 tktechef lmghrib m3a dlil m7elli.",
     clear: "M7i",
     featured: "Mokhtara",
   },
@@ -967,6 +981,8 @@ const darija: Dictionary = {
     titleLead: "Kol mdina",
     titleMiddle: "3andha 7kaya.",
     titleAccent: "Suwwelha.",
+    folder: "Dlil lmdon",
+    folderHint: "7ell bach tkhtar mdina",
     description:
       "HALQA hwa da2ira dyal dliks khayaliyin men lmdon lmaghribiya. Khtar blasa f lkharita, t3aref 3la sout'ha, w suwwel 3la tarix, makla, snay3 w tfasil li katkhelli lmaghrib qrib.",
     start: "Bda m3a Halqa",
@@ -998,7 +1014,7 @@ const darija: Dictionary = {
   },
   featured: {
     eyebrow: "Swat mokhtara",
-    title: "Bda b khamsa.",
+    title: "T3rref 3la dlala dyalk.",
     description:
       "Lmdon li 3andhom dliks mssawrin. Kol wa7da katftah m7adta mokhtalfa — w kat7fed tarikh'ha.",
     cta: "Hder m3a {name}",

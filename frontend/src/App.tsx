@@ -8,6 +8,7 @@ import { GuideLauncher } from "@/components/GuideLauncher";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
+import { LoadingScreen, NotFound } from "@/components/BrandScreens";
 import { firstExperienceCity, hasExperience } from "@/data/experiences";
 import { useAboutRoute } from "@/hooks/useAboutRoute";
 import { useCatalog } from "@/hooks/useCatalog";
@@ -89,15 +90,13 @@ export default function App() {
     [openExperienceRoute],
   );
 
+  if (!aboutOpen && !experienceCityId && !["/", "/index.html"].includes(window.location.pathname)) {
+    return <NotFound />;
+  }
+
   if (aboutOpen) {
     return (
-      <Suspense
-        fallback={
-          <div className="fixed inset-0 z-[70] grid place-items-center bg-[#141312] font-sans text-sm text-cream/70">
-            {t.common.loading}
-          </div>
-        }
-      >
+      <Suspense fallback={<LoadingScreen />}>
         <AboutPage onClose={closeAboutRoute} />
       </Suspense>
     );
@@ -105,6 +104,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background">
+      {loading && !catalog && !experienceCityId && <LoadingScreen />}
       <a
         href="#top"
         className="fixed start-4 top-4 z-[60] -translate-y-24 rounded-full bg-ink px-4 py-2 font-sans text-xs font-bold text-cream transition focus:translate-y-0"
@@ -126,7 +126,7 @@ export default function App() {
           onOpenExperience={openExperience}
         />
 
-        <HowItWorks />
+        <HowItWorks cities={catalog?.cities ?? []} onSelect={openContext} />
 
         <FeaturedCities
           cities={catalog?.cities ?? []}
@@ -174,13 +174,7 @@ export default function App() {
       ) : null}
 
       {experienceCityId ? (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-[70] grid place-items-center bg-[#0d0b09] font-sans text-sm text-cream/70">
-              {t.experience.loading}
-            </div>
-          }
-        >
+        <Suspense fallback={<LoadingScreen label={t.experience.loading} />}>
           <Experience
             cityId={experienceCityId}
             entry={experienceEntry}

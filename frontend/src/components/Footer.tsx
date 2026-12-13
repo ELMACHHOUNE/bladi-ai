@@ -3,7 +3,7 @@ import { ArrowUp, Compass, Search } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ZellijPattern, ZellijStar } from "@/components/ZellijPattern";
+import { ZellijRosette, ZellijStar } from "@/components/ZellijPattern";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface FooterProps {
@@ -17,7 +17,7 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
 
   return (
     <footer className="footer-canvas relative overflow-hidden border-t border-border text-foreground">
-      <ZellijPattern className="text-foreground" opacity={0.035} tile={72} />
+      <ZellijRosette className="landing-zellige text-zellij" tile={108} opacity={0.13} />
 
       <div className="container-page relative">
         <div className="flex flex-col items-center pt-14 text-center sm:pt-16">
@@ -99,10 +99,6 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
                 ·
               </span>
               {t.footer.disclosure}
-              <span aria-hidden="true" className="mx-2 text-terracotta/50">
-                ·
-              </span>
-              <span className="text-foreground/45">{t.footer.sourceNote}</span>
             </p>
           </div>
 

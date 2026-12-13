@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from "react";
 
 import mapSvgUrl from "@/assets/map-maroc.svg";
 import mapSvgRaw from "@/assets/map-maroc.svg?raw";
+import { RosetteTile } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -191,20 +192,14 @@ export function MapCanvas({
           aria-hidden="true"
         >
           <defs>
-            <pattern id={patternId} width="28" height="28" patternUnits="userSpaceOnUse">
-              <g fill="none" stroke="var(--map-line)" strokeWidth="0.55">
-                <rect x="5" y="5" width="18" height="18" />
-                <rect x="5" y="5" width="18" height="18" transform="rotate(45 14 14)" />
-                <circle cx="14" cy="14" r="3.2" />
-              </g>
-            </pattern>
+            <RosetteTile id={patternId} tile={54} ink="var(--cream)" />
           </defs>
           {showFallback ? (
             <image href={mapSvgUrl} x="0" y="0" width="600" height="600" />
           ) : (
             <g style={{ filter: "drop-shadow(0 16px 22px rgba(27,27,47,0.13))" }}>
               <path d={LAND_PATH} className="map-land-shape" />
-              <path d={LAND_PATH} fill={`url(#${patternId})`} opacity="0.42" />
+              <path d={LAND_PATH} fill={`url(#${patternId})`} opacity="0.19" />
               <path
                 d={STAR_PATH}
                 className="map-star-shape"

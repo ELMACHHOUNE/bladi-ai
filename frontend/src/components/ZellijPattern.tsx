@@ -15,10 +15,83 @@ export function ZellijStar({ className }: { className?: string }) {
   );
 }
 
+export function ZellijMedallion() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-101 -101 202 202"
+      className="pointer-events-none absolute left-1/2 top-1/2 w-[108%] -translate-x-1/2 -translate-y-1/2 text-zellij opacity-30 dark:opacity-25"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.42"
+      strokeLinejoin="round"
+    >
+      {/* Each sector meets its neighbors along rays at ±11.25 degrees. */}
+      {Array.from({ length: 16 }, (_, i) => (
+        <g key={i} transform={`rotate(${i * 22.5})`}>
+          <path
+            d="M0 -100 16 -80.44 10 -50.27 0 -60 -10 -50.27 -16 -80.44Z"
+            fill={i % 2 ? "var(--saffron)" : "currentColor"}
+            fillOpacity="0.18"
+          />
+          <path d="M0 -95 12.6 -79.6 7.9 -56.5 0 -64 -7.9 -56.5 -12.6 -79.6Z" />
+          <path d="M0 -89 8 -79 0 -69 -8 -79Z" fill="var(--saffron)" fillOpacity="0.45" />
+          <path d="M0 -60 10 -50.27 6 -30.16 0 -24 -6 -30.16 -10 -50.27Z" />
+          <path d="M0 -52 5.8 -46 0 -31 -5.8 -46Z" fill="currentColor" fillOpacity="0.25" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 interface ZellijPatternProps {
   className?: string;
   opacity?: number;
   tile?: number;
+}
+
+// Eightfold zellige: the diagonal tips meet the smaller stars at the tile corners.
+export function ZellijRosette({ className, tile = 128, opacity = 0.16 }: ZellijPatternProps) {
+  const id = `rosette-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-0 size-full", className)}
+      style={{ opacity }}
+    >
+      <defs>
+        <RosetteTile id={id} tile={tile} />
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+export function RosetteTile({ id, tile, ink = "currentColor" }: { id: string; tile: number; ink?: string }) {
+  return (
+    <pattern id={id} patternUnits="userSpaceOnUse" width={tile} height={tile} viewBox="-50 -50 100 100">
+          <g color={ink} stroke="currentColor" strokeWidth="0.85" fill="none" strokeLinejoin="round">
+            {Array.from({ length: 8 }, (_, i) => (
+              <g key={i} transform={`rotate(${45 * i})`}>
+                <path
+                  d="M0 -20.71 6.07 -14.64 14.64 -35.36 0 -50 -14.64 -35.36 -6.07 -14.64Z"
+                  fill={i % 2 ? "var(--saffron)" : "currentColor"}
+                  fillOpacity="0.15"
+                />
+                <path d="M0 -44 9.76 -34.24 4.5 -21.5 0 -26 -4.5 -21.5 -9.76 -34.24Z" opacity="0.65" />
+              </g>
+            ))}
+            {[0, 90, 180, 270].map((angle) => (
+              <path key={angle} transform={`rotate(${angle})`}
+                d="M50 29.29 43.93 35.36H35.36V43.93L29.29 50H50Z"
+                fill="var(--saffron)" fillOpacity="0.36" stroke="none" />
+            ))}
+            {[0, 90, 180, 270].map((angle) => (
+              <path key={angle} transform={`rotate(${angle})`} d="M50 29.29 43.93 35.36H35.36V43.93L29.29 50M50 0 35.36 35.36 0 50" />
+            ))}
+          </g>
+    </pattern>
+  );
 }
 
 export function ZellijPattern({ className, opacity = 0.05, tile = 64 }: ZellijPatternProps) {

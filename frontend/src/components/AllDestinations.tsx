@@ -1,10 +1,10 @@
-import { Search, X } from "lucide-react";
+import { ArrowUpRight, RotateCw, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 
 import FlipCard from "@/components/FlipCard";
 import Masonry, { type MasonryItem } from "@/components/Masonry";
-import { ZellijStar } from "@/components/ZellijPattern";
+import { ZellijRosette, ZellijStar } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -23,8 +23,6 @@ interface AllDestinationsProps {
 interface CityTile extends MasonryItem {
   id: string;
   name: string;
-  persona: string;
-  region: string;
   accent: string;
   portrait: string | null;
 }
@@ -38,17 +36,16 @@ function DestinationFace({ item, photo = false }: { item: CityTile; photo?: bool
       {src ? (
         <img className="destination-card__image" src={src} alt="" loading="lazy"
           draggable={false} onError={() => setAttempt(attempt + 1)} />
-      ) : (
+      ) : !photo ? (
         <span className="destination-card__emblem">
           <span className="destination-card__initial">{item.name.charAt(0)}</span>
           <ZellijStar className="destination-card__star" />
         </span>
-      )}
+      ) : null}
       <span className="destination-card__scrim" />
+      <span className="destination-card__turn"><RotateCw size={15} /></span>
       <span className="destination-card__meta">
-        <span className="destination-card__region">{item.region}</span>
         <span className="destination-card__name">{item.name}</span>
-        <span className="destination-card__persona">{item.persona}</span>
       </span>
     </>
   );
@@ -57,18 +54,25 @@ function DestinationFace({ item, photo = false }: { item: CityTile; photo?: bool
 function DestinationTile({ item, onSelect }: { item: CityTile; onSelect: AllDestinationsProps["onSelect"] }) {
   const { t } = useLanguage();
   const [flipped, setFlipped] = useState(false);
+  const [visited, setVisited] = useState(false);
   return (
     <div className="destination-card" style={{ "--tile-accent": item.accent } as CSSProperties}>
       <FlipCard
         ariaLabel={format(t.destinations.flip, { city: item.name })}
         front={<DestinationFace item={item} />}
-        back={flipped && <DestinationFace item={item} photo />}
-        onFlipChange={setFlipped}
+        back={visited && <DestinationFace item={item} photo />}
+        onFlipChange={(next) => {
+          setVisited(true);
+          setFlipped(next);
+        }}
+        shadow={false}
+        hoverScale={1}
+        tiltMax={5}
         radius={18}
       />
       {flipped && (
         <button type="button" className="destination-card__open" onClick={() => onSelect(item.id)}>
-          {item.title}
+          {item.title} <ArrowUpRight size={15} className="shrink-0 rtl:-scale-x-100" />
         </button>
       )}
     </div>
@@ -93,56 +97,49 @@ export function AllDestinations({
 
   const tiles = useMemo<CityTile[]>(
     () =>
-      filtered.map((city, index) => {
+      filtered.map((city) => {
         const asset = getPortraitAsset(city.id);
         const name = city.names[language];
         const width = 400;
-        const ratio = asset ? 1.18 : [0.78, 0.92, 0.84, 1.04][index % 4];
         return {
           id: city.id,
           title: format(t.destinations.open, { city: name }),
           width,
-          height: Math.round(width * ratio),
+          height: isDesktop ? 500 : 560,
           name,
-          persona: city.persona.name[language],
-          region: city.region,
           accent: city.accent,
           portrait: asset?.png ?? null,
         };
       }),
-    [filtered, language, t.destinations.open],
+    [filtered, language, t.destinations.open, isDesktop],
   );
 
   return (
-    <section id="cities" className="section-pad scroll-mt-24 border-t border-border/60 bg-card/35">
-      <div className="container-page">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <section id="cities" className="relative border-y border-border/60 bg-muted/60 py-12 md:py-16 lg:py-20">
+      <ZellijRosette className="landing-zellige text-zellij" tile={112} opacity={0.1} />
+      <div className="container-page relative max-w-[1200px]">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="editorial-kicker">{t.destinations.eyebrow}</p>
-            <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[0.98] tracking-[-0.035em] rtl:tracking-normal">
+            <h2 className="mt-3 max-w-2xl font-display text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] rtl:tracking-normal">
               {t.destinations.title}
             </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              {t.destinations.description}
-            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="font-sans text-xs font-semibold text-muted-foreground" aria-live="polite">
-              {format(t.destinations.count, { count: filtered.length })}
-            </span>
-          </div>
+          <p className="max-w-sm text-sm leading-6 text-muted-foreground md:text-end">
+            {t.destinations.description}
+          </p>
         </div>
 
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <label className="relative block w-full max-w-md">
-            <span className="sr-only">{t.destinations.filter}</span>
+        <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="relative min-w-0 flex-1 basis-48 sm:max-w-sm">
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
+              aria-label={t.destinations.filter}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t.search.placeholder}
-              className="h-11 w-full rounded-full border border-border bg-card ps-9 pe-9 font-sans text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder={isDesktop ? t.search.placeholder : t.destinations.filter}
+              className="h-12 w-full rounded-full border border-border bg-card ps-10 pe-10 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button
@@ -154,8 +151,12 @@ export function AllDestinations({
                 <X className="size-3.5" />
               </button>
             ) : null}
-          </label>
-          <p className="max-w-sm font-sans text-[0.62rem] leading-5 text-muted-foreground">
+          </div>
+          <span className="text-xs font-semibold text-muted-foreground" aria-live="polite">
+            {format(t.destinations.count, { count: filtered.length })}
+          </span>
+          <p className="flex basis-full items-center gap-2 text-xs leading-5 text-muted-foreground lg:ms-auto lg:basis-auto">
+            <RotateCw size={15} className="shrink-0 text-terracotta" />
             {isDesktop ? t.destinations.wallHint : t.destinations.wallHintTouch}
           </p>
         </div>
@@ -187,7 +188,7 @@ export function AllDestinations({
           <Masonry
             items={tiles}
             columns="auto"
-            columnWidth={isDesktop ? 220 : 156}
+            columnWidth={isDesktop ? 200 : 138}
             gap={isDesktop ? 16 : 12}
             radius={18}
             animateFrom="bottom"
