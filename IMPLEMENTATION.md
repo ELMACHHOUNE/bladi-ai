@@ -12,7 +12,7 @@ This file tracks the build against `prompt.md`. It is intentionally short: the R
 - [x] Home experience: floating header, editorial hero, calibrated SVG map, five portrait markers, twenty dot markers, accessible search.
 - [x] Chat experience: drawer/sheet, character state machine, streaming, stop/retry/copy, per-city history, local reactions.
 - [x] Editorial sections: intro headline, featured guides, all destinations, footer, disclosures.
-- [x] Landing refresh: HALQA lockup/icon, fixed AI-head `GuideLauncher` panel, React Bits `FlexCarousel` for featured guides, React Bits `DriftWall` for all 25 destinations, and removal of the old how-it-works circle.
+- [x] Landing refresh: HALQA lockup/icon, fixed AI-head `GuideLauncher` panel, React Bits `Lanyard` for featured guides, React Bits `Masonry` for all 25 destinations, and removal of the old how-it-works circle.
 - [x] Calibration mode: `?calibrate=1` in development, drag/keyboard adjustment, copy/export, no production writes.
 - [x] Polish and verification: responsive QA, reduced motion, keyboard-only pass, Vitest, Playwright smoke tests, lint, typecheck, production build.
 - [x] Immersive experience: shareable `/experience/:cityId` route, lazy WebXR scene, placeholder rigged guide with procedural fallback, spoken welcome and localized topic prompts, browser voice I/O, in-scene VR panel, entry points, tests and credits.
@@ -47,8 +47,8 @@ On narrow screens the three southern portrait labels are spread into a readable 
 
 - Brand: `frontend/public/logo/halqa-logo.png`/`.svg` and `logo-icon.png` are the shared lockup and icon; the favicon and Header/Footer use them through `Logo`/`Wordmark`.
 - `GuideLauncher` owns the fixed lower-right head button and the slide-up panel. It uses `frontend/public/characters/head.png`/`.svg` and keeps city conversations in the existing `ChatDrawer`.
-- `FeaturedCities` wraps the React Bits `FlexCarousel` with localized captions, a WebGL2 check, and a card-grid fallback. The local shader multiplies the card image by its alpha channel; `ogl` is the new dependency.
-- `AllDestinations` wraps the React Bits `DriftWall` with a custom `DestinationTile` render prop. Search, active count, loading/error/empty states, and `data-item-id` coverage for all 25 cities are preserved. Duplicate wall copies are `aria-hidden` and removed from tab order.
+- `FeaturedCities` wraps the React Bits `Lanyard` with localized captions, five portrait selectors, a WebGL fallback, and a card-grid fallback. The lanyard is lazy-loaded and uses `three`.
+- `AllDestinations` wraps the React Bits `Masonry` with a custom `DestinationTile` render prop. Search, active count, loading/error/empty states, and `data-item-id` coverage for all 25 cities are preserved.
 - React Bits registry installs are recorded by `frontend/components.json`; component files carry sibling `.d.ts` declarations where TypeScript imports them.
 
 ## Immersive experience — implementation notes
@@ -64,7 +64,7 @@ On narrow screens the three southern portrait labels are spread into a readable 
 
 - 21st.dev: animated tooltip treatment for map markers and utility labels.
 - Aceternity UI: word-level text reveal for the hero headline.
-- React Bits: `FlexCarousel` for featured guides and `DriftWall` for the destination wall, installed from the registry and adapted locally; the magnetic hover treatment remains a local implementation.
+- React Bits: `Lanyard` for featured guides and `Masonry` for the destination wall, installed from the registry and adapted locally; the magnetic hover treatment remains a local implementation.
 
 The text reveal, magnetic hover, and tooltip treatments are local `motion`/CSS implementations. React Bits registry components are present with their local modifications documented above; review the upstream license/source notes before replacing them.
 

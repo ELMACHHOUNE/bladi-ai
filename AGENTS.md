@@ -40,7 +40,7 @@ Run frontend commands from `frontend/`, backend commands from `backend/`.
 - Reuse `useChat`, `src/lib/api.ts`, and the SSE parser for all AI answers.
 - Keep all four locales in sync in `frontend/src/i18n/strings.ts`; `src/i18n/strings.test.ts` checks key parity and non-blank values.
 - Experience routes are lightweight (`useExperienceRoute`) and shareable; no router dependency.
-- Landing composition: `GuideLauncher` owns the fixed AI-head launcher and slide-up panel; `FeaturedCities` uses the React Bits `FlexCarousel`; `AllDestinations` uses the React Bits `DriftWall`. Keep their WebGL fallbacks, catalog/search contracts, and `data-item-id` coverage when editing them.
+- Landing composition: `GuideLauncher` owns the fixed AI-head launcher and slide-up panel; `FeaturedCities` uses the React Bits `Lanyard` with five portrait selectors and a `CityCard` fallback; `AllDestinations` uses the React Bits `Masonry` with custom `DestinationTile` render items. Keep their WebGL/static fallbacks, catalog/search contracts, and `data-item-id` coverage when editing them.
 - Only advertise an experience in `frontend/src/data/experiences.ts` when its panorama and model are licensed and committed.
 
 ## Immersive experience

@@ -3,7 +3,7 @@ import { ArrowUp, Compass, Search } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ZellijStar } from "@/components/ZellijPattern";
+import { ZellijPattern, ZellijStar } from "@/components/ZellijPattern";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface FooterProps {
@@ -16,106 +16,128 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-border bg-muted text-foreground">
-      <div className="container-page py-12 sm:py-14">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.6fr)_minmax(0,0.9fr)]">
-          <div>
+    <footer className="footer-canvas relative overflow-hidden border-t border-border text-foreground">
+      <ZellijPattern className="text-foreground" opacity={0.035} tile={72} />
+
+      <div className="container-page relative">
+        <div className="flex flex-col items-center pt-14 text-center sm:pt-16">
+          <p className="max-w-xl text-sm leading-7 text-muted-foreground">{t.footer.blurb}</p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenMorocco}
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 font-sans text-[0.72rem] font-bold text-background shadow-[0_18px_40px_-24px_rgba(0,0,0,0.55)] transition hover:-translate-y-0.5 hover:bg-saffron hover:text-foreground"
+            >
+              <Compass className="size-4" />
+              {t.footer.start}
+            </button>
+            <button
+              type="button"
+              onClick={onSearch}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-6 py-3 font-sans text-[0.72rem] font-bold text-foreground backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-foreground/40"
+            >
+              <Search className="size-4" />
+              {t.nav.find}
+            </button>
             <a
               href="#top"
-              aria-label={t.nav.home}
-              className="inline-flex w-fit rounded-[1.4rem] bg-background px-4 py-3 shadow-[0_24px_50px_-34px_rgba(0,0,0,0.3)] transition hover:bg-card"
+              aria-label={t.footer.backToTop}
+              title={t.footer.backToTop}
+              className="grid size-11 place-items-center rounded-full border border-border bg-background/70 text-foreground/70 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-foreground/40 hover:text-foreground"
             >
-              <Logo className="h-16 w-auto sm:h-[4.5rem]" />
+              <ArrowUp className="size-4" />
             </a>
-            <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">{t.footer.blurb}</p>
-            <div className="mt-5 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onOpenMorocco}
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 font-sans text-[0.68rem] font-bold text-background transition hover:bg-saffron hover:text-foreground"
-              >
-                <Compass className="size-3.5" />
-                {t.footer.start}
-              </button>
-              <button
-                type="button"
-                onClick={onSearch}
-                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-sans text-[0.68rem] font-bold text-foreground transition hover:border-foreground/50"
-              >
-                <Search className="size-3.5" />
-                {t.nav.find}
-              </button>
-            </div>
           </div>
 
-          <div>
-            <h2 className="font-sans text-[0.58rem] font-bold uppercase tracking-[0.2em] text-saffron">
-              {t.footer.explore}
-            </h2>
-            <nav className="mt-4 flex flex-col items-start gap-2.5" aria-label={t.footer.explore}>
-              <a href="#cities" className="text-sm text-muted-foreground transition hover:text-foreground">
-                {t.footer.cities}
-              </a>
-              <button
-                type="button"
-                onClick={onOpenAbout}
-                className="text-sm text-muted-foreground transition hover:text-foreground"
-              >
-                {t.nav.about}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenMorocco}
-                className="text-sm text-muted-foreground transition hover:text-foreground"
-              >
-                {t.footer.start}
-              </button>
-              <a
-                href="#top"
-                className="mt-1 inline-flex items-center gap-1.5 font-sans text-[0.6rem] font-bold uppercase tracking-[0.12em] text-foreground/40 transition hover:text-foreground"
-              >
-                <ArrowUp className="size-3" />
-                {t.footer.backToTop}
-              </a>
-            </nav>
-          </div>
+          <nav
+            aria-label={t.footer.explore}
+            className="mt-9 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-sans text-[0.8rem] font-semibold"
+          >
+            <a href="#cities" className="footer-link">
+              {t.footer.cities}
+            </a>
+            <span aria-hidden="true" className="size-1 rounded-full bg-terracotta/50" />
+            <button type="button" onClick={onOpenAbout} className="footer-link">
+              {t.nav.about}
+            </button>
+            <span aria-hidden="true" className="size-1 rounded-full bg-terracotta/50" />
+            <button type="button" onClick={onOpenMorocco} className="footer-link">
+              {t.footer.start}
+            </button>
+          </nav>
 
-          <div>
-            <h2 className="flex items-center gap-1.5 font-sans text-[0.58rem] font-bold uppercase tracking-[0.2em] text-saffron">
-              <ZellijStar className="size-2.5" />
-              {t.footer.trust}
-            </h2>
-            <p className="mt-4 font-display text-lg font-semibold leading-snug text-foreground">
-              {t.footer.disclosureTitle}
-            </p>
-            <p className="mt-2 text-xs leading-6 text-muted-foreground">{t.footer.disclosure}</p>
-            <p className="mt-2 text-xs leading-6 text-foreground/45">{t.footer.sourceNote}</p>
-          </div>
-        </div>
-
-        <div className="mt-10 flex flex-col gap-5 border-t border-border pt-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+            <div className="flex items-center gap-2.5">
               <span className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.18em] text-foreground/35">
                 {t.footer.language}
               </span>
               <LanguageSwitcher
-                className="footer-lang border-border bg-background text-foreground hover:bg-card"
-                selectClassName="border-border bg-muted text-foreground [&>option]:text-foreground"
+                className="footer-lang border-border bg-background/70 text-foreground backdrop-blur-sm"
+                selectClassName="border-border bg-background text-foreground [&>option]:text-foreground"
               />
-              <span className="h-4 w-px bg-border" />
+            </div>
+            <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
+            <div className="flex items-center gap-2.5">
               <span className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.18em] text-foreground/35">
                 {t.footer.theme}
               </span>
-              <ThemeToggle className="border-border bg-background text-foreground hover:bg-card" />
+              <ThemeToggle className="border-border bg-background/70 text-foreground backdrop-blur-sm hover:bg-card" />
             </div>
-            <p className="font-sans text-[0.58rem] text-muted-foreground">{t.footer.built}</p>
           </div>
-          <div className="flex flex-col justify-between gap-2 font-sans text-[0.56rem] text-foreground/30 sm:flex-row">
+
+          <div className="mx-auto mt-9 flex max-w-4xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center font-sans text-[0.68rem] leading-relaxed text-muted-foreground">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-saffron/30 bg-saffron/10 px-2.5 py-1 text-[0.55rem] font-bold uppercase tracking-[0.18em] text-saffron">
+              <ZellijStar className="size-2.5" />
+              {t.footer.trust}
+            </span>
+            <p className="max-w-3xl">
+              <span className="font-display text-sm font-semibold text-foreground">
+                {t.footer.disclosureTitle}
+              </span>
+              <span aria-hidden="true" className="mx-2 text-terracotta/50">
+                ·
+              </span>
+              {t.footer.disclosure}
+              <span aria-hidden="true" className="mx-2 text-terracotta/50">
+                ·
+              </span>
+              <span className="text-foreground/45">{t.footer.sourceNote}</span>
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-1.5 font-sans text-[0.56rem] uppercase tracking-[0.14em] text-foreground/35 sm:flex-row sm:gap-3">
             <p>{t.footer.copyright}</p>
-            <p>{t.footer.mapCredit}</p>
+            <span
+              aria-hidden="true"
+              className="hidden size-1 rounded-full bg-foreground/20 sm:block"
+            />
             <p>{t.footer.version}</p>
           </div>
+
+          <div aria-hidden="true" className="mt-10 flex w-full items-center gap-3 text-saffron/80">
+            <span className="footer-rule h-px flex-1" />
+            <ZellijStar className="size-3 shrink-0" />
+            <span className="footer-rule h-px flex-1" />
+          </div>
+        </div>
+
+        <div className="relative flex justify-center pb-24 pt-6 sm:pb-12">
+          <div
+            aria-hidden="true"
+            className="footer-glow pointer-events-none absolute bottom-0 left-1/2 h-48 w-[min(96vw,52rem)] -translate-x-1/2 translate-y-1/4 rounded-[100%] blur-2xl sm:h-64 sm:w-[min(90vw,68rem)]"
+          />
+          <a
+            href="#top"
+            aria-label={t.nav.home}
+            className="group relative inline-flex items-end justify-center transition-transform duration-500 hover:-translate-y-1"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-4 bottom-2 top-6 rounded-full border border-saffron/25 opacity-0 transition duration-500 group-hover:opacity-100"
+            />
+            <Logo className="h-auto w-[min(94vw,24rem)] drop-shadow-[0_22px_40px_rgba(0,0,0,0.14)] sm:w-[min(86vw,36rem)] lg:w-[min(64vw,56rem)]" />
+          </a>
         </div>
       </div>
     </footer>

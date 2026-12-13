@@ -96,9 +96,6 @@ export function ChatComposer({
           {remaining < 180 ? `${remaining}` : ""}
         </span>
       </div>
-      <p className="mt-1 px-1 text-center font-sans text-[0.55rem] leading-relaxed text-muted-foreground">
-        {t.chat.powered}
-      </p>
     </div>
   );
 }

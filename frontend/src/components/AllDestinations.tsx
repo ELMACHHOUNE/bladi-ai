@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 
-import DriftWall, { type DriftWallItem } from "@/components/DriftWall";
+import Masonry, { type MasonryItem } from "@/components/Masonry";
 import { ZellijStar } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
@@ -19,7 +19,7 @@ interface AllDestinationsProps {
   onSelect: (cityId: string) => void;
 }
 
-interface CityTile extends DriftWallItem {
+interface CityTile extends MasonryItem {
   id: string;
   name: string;
   persona: string;
@@ -75,13 +75,16 @@ export function AllDestinations({
 
   const tiles = useMemo<CityTile[]>(
     () =>
-      filtered.map((city) => {
+      filtered.map((city, index) => {
         const asset = getPortraitAsset(city.id);
         const name = city.names[language];
+        const width = 400;
+        const ratio = asset ? 1.18 : [0.78, 0.92, 0.84, 1.04][index % 4];
         return {
           id: city.id,
-          image: asset?.png ?? "",
           title: format(t.destinations.open, { city: name }),
+          width,
+          height: Math.round(width * ratio),
           name,
           persona: city.persona.name[language],
           region: city.region,
@@ -153,36 +156,39 @@ export function AllDestinations({
         ) : null}
 
         {loading ? (
-          <div className="mt-8 h-[clamp(480px,64vh,640px)] animate-pulse rounded-[2rem] border border-border bg-muted/50" />
-        ) : filtered.length > 0 ? (
-          <div className="city-wall relative mt-8 overflow-hidden rounded-[2rem] border border-border/70 bg-card/40">
-            <div className="h-[clamp(480px,64vh,640px)]">
-              <DriftWall
-                items={tiles}
-                columns={isDesktop ? 5 : 3}
-                tileWidth={isDesktop ? 224 : 168}
-                tileHeight={isDesktop ? 150 : 196}
-                gap={isDesktop ? 18 : 14}
-                radius={18}
-                tilt={9}
-                turn={-9}
-                perspective={1250}
-                depth={150}
-                speed={24}
-                direction="up"
-                variance={0.38}
-                parallax={0.45}
-                lift={52}
-                fade={0.2}
-                dim={0.9}
-                overlayColor="transparent"
-                renderItem={(item) => <DestinationTile item={item} />}
-                onSelect={(item) => onSelect(item.id)}
-                ariaLabel={t.destinations.title}
-                className="h-full"
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, index) => (
+              <div
+                key={index}
+                className="animate-pulse rounded-[1.15rem] border border-border bg-muted/50"
+                style={{ height: index % 4 === 0 ? 220 : index % 3 === 0 ? 150 : 180 }}
               />
-            </div>
+            ))}
           </div>
+        ) : filtered.length > 0 ? (
+          <Masonry
+            items={tiles}
+            columns="auto"
+            columnWidth={isDesktop ? 220 : 156}
+            gap={isDesktop ? 16 : 12}
+            radius={18}
+            animateFrom="bottom"
+            stagger={0.04}
+            duration={0.55}
+            bounce={0.18}
+            blurToFocus
+            revealOnScroll={false}
+            hoverEffect="lift"
+            focusOnHover={false}
+            captions="none"
+            parallax={0}
+            lightbox={false}
+            draggable={false}
+            renderItem={(item) => <DestinationTile item={item} />}
+            onItemClick={(item) => onSelect(item.id)}
+            ariaLabel={t.destinations.title}
+            className="mt-8"
+          />
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-border p-8 text-center">
             <p className="text-sm text-muted-foreground">{t.destinations.noResults}</p>

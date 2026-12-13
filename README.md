@@ -231,8 +231,8 @@ Rate limiting is in-memory and development-grade (`12/minute` by default). `X-Fo
 
 - The header and footer use the HALQA lockup (`frontend/public/logo/halqa-logo.png`, with an SVG source) and the square app icon (`frontend/public/logo/logo-icon.png`). The favicon points at the icon.
 - `GuideLauncher` is the fixed AI-head button in the lower-right. It opens a slide-up guide panel using the transparent head artwork (`frontend/public/characters/head.png`) with localized prompts and a conversation entry point. City conversations still open in the existing `ChatDrawer`.
-- Featured guides use the React Bits `FlexCarousel` (WebGL via `ogl`). It shows five transparent portraits, respects the PNG alpha channel, and falls back to a card grid when WebGL2 is unavailable. The active city links to chat or the immersive experience.
-- The full destination list is a React Bits `DriftWall` with custom city tiles. Search and the active count still run over the same catalog, and every tile carries `data-item-id` for the 25-city browser smoke test.
+- Featured guides use the React Bits `Lanyard` (lazy-loaded, `three`-powered) with five transparent portraits selectable from a thumbnail strip. It falls back to a card grid when WebGL is unavailable. The active city links to chat or the immersive experience.
+- The full destination list is a React Bits `Masonry` with custom city tiles. Search and the active count still run over the same catalog, and every tile carries `data-item-id` for the 25-city browser smoke test.
 - The old "How it works" circle is gone; `HowItWorks.tsx` now carries only the intro headline block.
 
 ## Immersive 360° experience
@@ -292,7 +292,7 @@ The browser never receives the OpenRouter key. The backend builds the system pro
 - `src/hooks/useExperienceRoute.ts`: lightweight shareable route with back/forward support
 - `src/hooks/useSpeechRecognition.ts`, `useSpeechSynthesis.ts`: browser voice I/O and chunked speech
 - `src/components/Hero.tsx`, `HowItWorks.tsx`, `GuideLauncher.tsx`, `FeaturedCities.tsx`, `AllDestinations.tsx`, `Logo.tsx`, `Wordmark.tsx`, `Footer.tsx`, `Header.tsx`: landing and guide-panel experience
-- `src/components/FlexCarousel.jsx`, `DriftWall.jsx`: React Bits registry components with local TypeScript declarations and CSS; `components.json` configures the shadcn registry
+- `src/components/Masonry.jsx`, `Lanyard.jsx`: React Bits registry components with local TypeScript declarations and CSS; `components.json` configures the shadcn registry
 - `src/components/MapCanvas.tsx`: supplied SVG map, projected markers, portrait guides, mobile layout, dev calibration
 - `src/components/CitySearch.tsx`: accessible command dialog with localized aliases
 - `src/components/chat/`: drawer/sheet, character stage, message bubbles, composer, suggestions
@@ -343,7 +343,7 @@ The calibration panel reports projected coordinates. Update the projection const
 - Main guide artwork `halqa-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
 - Fonts: Fraunces, Plus Jakarta Sans, and Amiri via Fontsource packages.
 - UI primitives: shadcn-style components implemented locally with Radix UI + Tailwind (Dialog, Tooltip, Command via `cmdk`, Button). `lucide-react` supplies interface icons.
-- Motion effects: the Aceternity-style text reveal, React Bits-style magnetic button, and 21st.dev-style tooltip remain local implementations. `FlexCarousel` and `DriftWall` are React Bits registry components installed through shadcn and adapted locally (alpha-aware carousel, accessible duplicate copies, custom city tiles); `ogl` supports the carousel. `motion` remains the animation dependency for Radix-style transitions.
+- Motion effects: the Aceternity-style text reveal, React Bits-style magnetic button, and 21st.dev-style tooltip remain local implementations. `Masonry` and `Lanyard` are React Bits registry components installed through shadcn and adapted locally (custom city tiles, five-portrait lanyard selector); `three` supports the lanyard. `motion` remains the animation dependency for Radix-style transitions.
 
 ## Verification status
 

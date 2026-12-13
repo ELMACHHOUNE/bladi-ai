@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
-import FlexCarousel from "@/components/FlexCarousel";
 import { getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { format } from "@/lib/utils";
 import type { CityEntry } from "@/types";
+
+const Lanyard = lazy(() => import("@/components/Lanyard"));
 
 function detectWebgl2() {
   if (typeof document === "undefined") return false;
@@ -84,7 +85,7 @@ function CityCard({
           <button
             type="button"
             onClick={() => onOpenExperience(city.id)}
-              className="absolute end-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink-solid/90 px-2.5 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.12em] text-cream shadow-sm backdrop-blur transition hover:bg-ink-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="absolute end-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-ink-solid/90 px-2.5 py-1 font-sans text-[0.52rem] font-bold uppercase tracking-[0.12em] text-cream shadow-sm backdrop-blur transition hover:bg-ink-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={`${t.experience.badge} — ${name}`}
           >
             <Headset className="size-3 text-saffron" />
@@ -116,28 +117,16 @@ export function FeaturedCities({
   onOpenExperience,
 }: FeaturedCitiesProps) {
   const { language, t } = useLanguage();
-  const [supportsCarousel] = useState(detectWebgl2);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [supportsWebgl] = useState(detectWebgl2);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const featured = cities.filter((city) => city.featured).slice(0, 5);
-  const carouselCities = featured.filter((city) => getPortraitAsset(city.id)?.hasArtwork);
-  const carouselItems = carouselCities.flatMap((city) => {
-    const asset = getPortraitAsset(city.id);
-    if (!asset) return [];
-    return [
-      {
-        id: city.id,
-        src: asset.png,
-        alt: format(t.featured.imageAlt, {
-          name: city.persona.name[language],
-          city: city.names[language],
-        }),
-        title: city.names[language],
-        subtitle: city.persona.name[language],
-      },
-    ];
-  });
-  const activeCity = carouselCities[activeIndex] ?? carouselCities[0] ?? featured[0];
+  const portraits = featured.filter((city) => getPortraitAsset(city.id)?.hasArtwork);
+  const activeCity =
+    portraits.find((city) => city.id === activeId) ?? portraits[0] ?? featured[0];
+  const activePortrait = activeCity ? getPortraitAsset(activeCity.id) : null;
+  const activeName = activeCity ? activeCity.names[language] : "";
   const activePersona = activeCity ? activeCity.persona.name[language] : "";
+  const activeTagline = activeCity ? activeCity.tagline[language] : "";
   const immersive = activeCity ? activeCity.id === experienceCityId : false;
   const activeLabel = activeCity
     ? knowledgeLabel(activeCity, {
@@ -174,61 +163,121 @@ export function FeaturedCities({
             <div className="h-[clamp(420px,60vh,600px)] animate-pulse rounded-[2rem] border border-border bg-muted/50" />
           ) : featured.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
-          ) : supportsCarousel && carouselItems.length > 0 ? (
-            <>
-              <div className="featured-carousel h-[clamp(420px,60vh,600px)]">
-                <FlexCarousel
-                  items={carouselItems}
-                  preset="arch"
-                  intro="rise"
-                  fit="natural"
-                  cardHeight={0.6}
-                  gap={20}
-                  radius={22}
-                  squeeze={0.12}
-                  captions
-                  captureWheel={false}
-                  ariaLabel={t.featured.carouselAria}
-                  className="h-full"
-                  onChange={(index) => setActiveIndex(index)}
-                  onSelect={(_index, item) => {
-                    if (item?.id) onSelect(item.id);
-                  }}
-                />
-              </div>
-              {activeCity ? (
-                <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <p className="inline-flex items-center gap-2 font-sans text-[0.62rem] leading-5 text-muted-foreground">
-                    <Sparkles className="size-3 shrink-0 text-terracotta" />
-                    {t.featured.carouselHint}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-border/80 bg-card px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                      {activeLabel}
-                    </span>
-                    {immersive ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenExperience(activeCity.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground transition hover:border-terracotta/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label={`${t.experience.badge} — ${activeCity.names[language]}`}
-                      >
-                        <Headset className="size-3 text-terracotta" />
-                        {t.experience.badge}
-                      </button>
-                    ) : null}
+          ) : supportsWebgl && portraits.length > 0 && activeCity && activePortrait ? (
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
+              <article className="featured-lanyard relative mx-auto w-full max-w-[420px]">
+                <div className="featured-lanyard__stage">
+                  <Suspense
+                    fallback={
+                      <div className="h-full w-full animate-pulse rounded-[2rem] bg-muted/30" />
+                    }
+                  >
+                    <Lanyard
+                      frontImage={activePortrait.png}
+                      imageFit="contain"
+                      cardColor="#f4ecdd"
+                      orientation="portrait"
+                      finish="glossy"
+                      cornerRadius={0.32}
+                      size={0.58}
+                      anchor="center"
+                      strapLength={0.48}
+                      strapColor="#1b1b2f"
+                      strapWidth={0.62}
+                      metal="gold"
+                      gravity={1}
+                      damping={0.62}
+                      elasticity={0.5}
+                      breeze={0.32}
+                      interactive
+                      intro
+                    />
+                  </Suspense>
+                </div>
+              </article>
+
+              <div aria-live="polite">
+                <p className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.18em] text-terracotta">
+                  {activePersona}
+                </p>
+                <h3 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-none tracking-[-0.03em]">
+                  {activeName}
+                </h3>
+                <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
+                  {activeTagline}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-border/80 bg-card px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    {activeLabel}
+                  </span>
+                  {immersive ? (
                     <button
                       type="button"
-                      onClick={() => onSelect(activeCity.id)}
-                      className="inline-flex items-center gap-2 rounded-full bg-ink-solid px-4 py-2 font-sans text-[0.62rem] font-semibold text-cream shadow-[0_14px_30px_-20px_rgba(27,27,47,0.9)] transition hover:bg-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      onClick={() => onOpenExperience(activeCity.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground transition hover:border-terracotta/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={`${t.experience.badge} — ${activeName}`}
                     >
-                      {format(t.featured.cta, { name: activePersona })}
-                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                      <Headset className="size-3 text-terracotta" />
+                      {t.experience.badge}
                     </button>
+                  ) : null}
+                </div>
+
+                <div className="mt-6">
+                  <p className="font-sans text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {t.featured.carouselHint}
+                  </p>
+                  <div
+                    className="mt-3 flex flex-wrap gap-2"
+                    role="group"
+                    aria-label={t.featured.carouselAria}
+                  >
+                    {portraits.map((city) => {
+                      const asset = getPortraitAsset(city.id);
+                      if (!asset) return null;
+                      const isActive = city.id === activeCity.id;
+                      const name = city.names[language];
+                      return (
+                        <button
+                          key={city.id}
+                          type="button"
+                          onClick={() => setActiveId(city.id)}
+                          aria-pressed={isActive}
+                          aria-label={format(t.featured.open, { city: name })}
+                          title={name}
+                          className={`group relative h-16 w-12 overflow-hidden rounded-lg border bg-cream-deep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            isActive
+                              ? "border-terracotta ring-1 ring-terracotta/30"
+                              : "border-border/80 hover:border-terracotta/40"
+                          }`}
+                        >
+                          <img
+                            src={asset.png}
+                            alt={format(t.featured.imageAlt, {
+                              name: city.persona.name[language],
+                              city: name,
+                            })}
+                            className="absolute inset-x-0 bottom-0 mx-auto h-[105%] w-auto max-w-none object-contain object-bottom transition duration-300 group-hover:-translate-y-0.5"
+                            loading="lazy"
+                            draggable={false}
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-              ) : null}
-            </>
+
+                <button
+                  type="button"
+                  onClick={() => onSelect(activeCity.id)}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink-solid px-5 py-2.5 font-sans text-[0.66rem] font-semibold text-cream shadow-[0_14px_30px_-20px_rgba(27,27,47,0.9)] transition hover:bg-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  {format(t.featured.cta, { name: activePersona })}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
               {featured.map((city) => (
