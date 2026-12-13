@@ -349,6 +349,7 @@ const STILE = `
   align-items: center;
   gap: 18px;
   padding: 28px 6vw;
+  padding-inline: max(6vw, 124px);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.34em;
@@ -773,6 +774,7 @@ const STILE = `
   .arrival-palace-scroll .aps-nav {
     grid-template-columns: 1fr auto;
     padding: 22px 7vw;
+    padding-inline: 84px;
     letter-spacing: 0.26em;
   }
   .arrival-palace-scroll .aps-nav-place { display: none; }

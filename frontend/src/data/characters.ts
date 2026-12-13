@@ -6,7 +6,16 @@ export interface CharacterAsset {
   hasArtwork: boolean;
 }
 
-export const PORTRAIT_IDS = ["marrakech", "fes", "rabat", "tanger", "tetouan"] as const;
+export const PORTRAIT_IDS = [
+  "marrakech",
+  "fes",
+  "rabat",
+  "tanger",
+  "tetouan",
+  "meknes",
+  "ouarzazate",
+  "casablanca"
+] as const;
 
 export type PortraitId = (typeof PORTRAIT_IDS)[number];
 
@@ -24,6 +33,9 @@ export const characterManifest: Record<PortraitId, CharacterAsset> = {
   rabat: portrait("rabat", "Omar"),
   tanger: portrait("tanger", "Anas"),
   tetouan: portrait("tetouan", "Nabil"),
+  meknes: portrait("meknes", "Karim"),
+  ouarzazate: portrait("ouarzazate", "Ouakrim"),
+  casablanca: portrait("casablanca","El bir")
 };
 
 /**

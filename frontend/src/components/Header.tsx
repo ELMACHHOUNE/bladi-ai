@@ -19,12 +19,12 @@ export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
   return (
     <header
       className={cn(
-        "fixed inset-x-3 top-3 z-40 mx-auto max-w-[1440px] rounded-full border border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(27,27,47,0.65)] backdrop-blur-md sm:inset-x-5 lg:inset-x-8",
+        "fixed inset-x-[72px] top-3 z-40 mx-auto max-w-[1248px] rounded-full border border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(27,27,47,0.65)] backdrop-blur-md sm:inset-x-24 lg:inset-x-32",
         className,
       )}
     >
-      <div className="flex h-14 items-center justify-between gap-3 px-3 sm:h-[3.75rem] sm:px-4 lg:px-5">
-        <Wordmark className="shrink-0" />
+      <div className="flex h-14 items-center justify-between gap-1 px-2 sm:h-[3.75rem] sm:px-4 lg:px-5">
+        <Wordmark className="shrink-0 max-[460px]:[&>span:last-child]:hidden" />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <a
@@ -56,7 +56,7 @@ export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
               {t.search.shortcut}
             </kbd>
           </Button>
-          <LanguageSwitcher />
+          <LanguageSwitcher selectClassName="max-[360px]:max-w-[5rem]" />
           <ThemeToggle />
         </div>
       </div>

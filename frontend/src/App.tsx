@@ -94,10 +94,35 @@ export default function App() {
     return <NotFound />;
   }
 
+  const guide = (
+    <>
+      {!experienceCityId && !searchOpen && (
+        <GuideLauncher
+          onOpenMorocco={() => openContext("morocco")}
+          experienceCityId={experienceDemoCity?.id}
+          onOpenExperience={aboutOpen ? undefined : openExperience}
+        />
+      )}
+      {chatContextId && (
+        <Suspense fallback={null}>
+          <ChatDrawer
+            key={chatContextId}
+            contextId={chatContextId}
+            entry={entry}
+            health={health}
+            onClose={() => setChatContextId(null)}
+            onOpenExperience={openExperience}
+          />
+        </Suspense>
+      )}
+    </>
+  );
+
   if (aboutOpen) {
     return (
       <Suspense fallback={<LoadingScreen />}>
         <AboutPage onClose={closeAboutRoute} />
+        {guide}
       </Suspense>
     );
   }
@@ -151,7 +176,7 @@ export default function App() {
         onOpenAbout={openAboutRoute}
       />
 
-      <GuideLauncher onOpenMorocco={() => openContext("morocco")} />
+      {guide}
 
       <CitySearch
         open={searchOpen}
@@ -159,19 +184,6 @@ export default function App() {
         catalog={catalog}
         onSelect={openContext}
       />
-
-      {chatContextId ? (
-        <Suspense fallback={null}>
-          <ChatDrawer
-            key={chatContextId}
-            contextId={chatContextId}
-            entry={entry}
-            health={health}
-            onClose={() => setChatContextId(null)}
-            onOpenExperience={openExperience}
-          />
-        </Suspense>
-      ) : null}
 
       {experienceCityId ? (
         <Suspense fallback={<LoadingScreen label={t.experience.loading} />}>
