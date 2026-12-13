@@ -87,8 +87,9 @@ const en = {
     noResults: "No destination matches that search.",
     open: "Open {city}",
     all: "All destinations",
-    wallHint: "Click any tile to open its local guide.",
-    wallHintTouch: "Tap any tile to open its local guide.",
+    flip: "Flip card for {city}",
+    wallHint: "Click a card to flip it, then open the local guide.",
+    wallHintTouch: "Tap a card to flip it, then open the local guide.",
   },
   footer: {
     blurb:
@@ -399,8 +400,9 @@ const fr: Dictionary = {
     noResults: "Aucune destination ne correspond à cette recherche.",
     open: "Ouvrir {city}",
     all: "Toutes les destinations",
-    wallHint: "Cliquez sur une tuile pour ouvrir son guide local.",
-    wallHintTouch: "Touchez une tuile pour ouvrir son guide local.",
+    flip: "Retourner la carte de {city}",
+    wallHint: "Cliquez sur une carte pour la retourner, puis ouvrez le guide local.",
+    wallHintTouch: "Touchez une carte pour la retourner, puis ouvrez le guide local.",
   },
   footer: {
     blurb:
@@ -715,8 +717,9 @@ const ar: Dictionary = {
     noResults: "لا وجهة تطابق هذا البحث.",
     open: "افتح {city}",
     all: "كل الوجهات",
-    wallHint: "انقر على أي قطعة لفتح مرشد المدينة.",
-    wallHintTouch: "انقر على أي قطعة لفتح مرشد المدينة.",
+    flip: "اقلب بطاقة {city}",
+    wallHint: "انقر على البطاقة لقلبها، ثم افتح مرشد المدينة.",
+    wallHintTouch: "المس البطاقة لقلبها، ثم افتح مرشد المدينة.",
   },
   footer: {
     blurb: "نموذج تحريري للقاء المغرب محادثة بعد محادثة. المرشدون خياليون؛ الفضول حقيقي.",
@@ -1018,8 +1021,9 @@ const darija: Dictionary = {
     noResults: "Ma kayn ta wjha li katmatchi m3a l9elleb.",
     open: "Ftah {city}",
     all: "Kol lwjhat",
-    wallHint: "Klik 3la ay tiela bach tftah dlik dyal lmdina.",
-    wallHintTouch: "Klik 3la ay tiela bach tftah dlik dyal lmdina.",
+    flip: "9leb karta dyal {city}",
+    wallHint: "Klik 3la lkarta bach t9lebha, men be3d ftah dlik dyal lmdina.",
+    wallHintTouch: "Dghat 3la lkarta bach t9lebha, men be3d ftah dlik dyal lmdina.",
   },
   footer: {
     blurb:

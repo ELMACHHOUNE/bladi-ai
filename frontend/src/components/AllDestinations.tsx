@@ -1,7 +1,8 @@
-﻿import { Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 
+import FlipCard from "@/components/FlipCard";
 import Masonry, { type MasonryItem } from "@/components/Masonry";
 import { ZellijStar } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
@@ -28,32 +29,49 @@ interface CityTile extends MasonryItem {
   portrait: string | null;
 }
 
-function DestinationTile({ item }: { item: CityTile }) {
+function DestinationFace({ item, photo = false }: { item: CityTile; photo?: boolean }) {
+  const [attempt, setAttempt] = useState(0);
+  const extension = ["avif", "jpg", "png", "webp"][attempt];
+  const src = photo ? extension && `/cities/${item.id}.${extension}` : attempt === 0 && item.portrait;
   return (
-    <span
-      className={`destination-tile${item.portrait ? " has-portrait" : ""}`}
-      style={{ "--tile-accent": item.accent } as CSSProperties}
-    >
-      <span className="destination-tile__top">
-        <span className="destination-tile__region">{item.region}</span>
-        <ZellijStar className="destination-tile__star" />
-      </span>
-      <span className="destination-tile__body">
-        <span className="destination-tile__name">{item.name}</span>
-        <span className="destination-tile__persona">{item.persona}</span>
-      </span>
-      {item.portrait ? (
-        <img
-          className="destination-tile__portrait"
-          src={item.portrait}
-          alt=""
-          loading="lazy"
-          draggable={false}
-        />
+    <>
+      {src ? (
+        <img className="destination-card__image" src={src} alt="" loading="lazy"
+          draggable={false} onError={() => setAttempt(attempt + 1)} />
       ) : (
-        <span className="destination-tile__dot" aria-hidden="true" />
+        <span className="destination-card__emblem">
+          <span className="destination-card__initial">{item.name.charAt(0)}</span>
+          <ZellijStar className="destination-card__star" />
+        </span>
       )}
-    </span>
+      <span className="destination-card__scrim" />
+      <span className="destination-card__meta">
+        <span className="destination-card__region">{item.region}</span>
+        <span className="destination-card__name">{item.name}</span>
+        <span className="destination-card__persona">{item.persona}</span>
+      </span>
+    </>
+  );
+}
+
+function DestinationTile({ item, onSelect }: { item: CityTile; onSelect: AllDestinationsProps["onSelect"] }) {
+  const { t } = useLanguage();
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <div className="destination-card" style={{ "--tile-accent": item.accent } as CSSProperties}>
+      <FlipCard
+        ariaLabel={format(t.destinations.flip, { city: item.name })}
+        front={<DestinationFace item={item} />}
+        back={flipped && <DestinationFace item={item} photo />}
+        onFlipChange={setFlipped}
+        radius={18}
+      />
+      {flipped && (
+        <button type="button" className="destination-card__open" onClick={() => onSelect(item.id)}>
+          {item.title}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -184,8 +202,7 @@ export function AllDestinations({
             parallax={0}
             lightbox={false}
             draggable={false}
-            renderItem={(item) => <DestinationTile item={item} />}
-            onItemClick={(item) => onSelect(item.id)}
+            renderItem={(item) => <DestinationTile key={item.id} item={item} onSelect={onSelect} />}
             ariaLabel={t.destinations.title}
             className="mt-8"
           />
@@ -205,3 +222,4 @@ export function AllDestinations({
     </section>
   );
 }
+
