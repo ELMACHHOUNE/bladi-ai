@@ -1,6 +1,6 @@
 import { Compass } from "lucide-react";
 
-import { mainGuide } from "@/data/characters";
+import { getPortraitAsset, mainGuideHead } from "@/data/characters";
 import { cn } from "@/lib/utils";
 
 import { ZellijPattern, ZellijStar } from "./ZellijPattern";
@@ -8,6 +8,7 @@ import { ZellijPattern, ZellijStar } from "./ZellijPattern";
 interface GuideAvatarProps {
   name: string;
   city?: string;
+  cityId?: string;
   accent?: string;
   variant?: "main" | "city";
   size?: "sm" | "md" | "lg" | "xl";
@@ -25,6 +26,7 @@ const sizes = {
 export function GuideAvatar({
   name,
   city,
+  cityId,
   accent = "var(--color-primary)",
   variant = "city",
   size = "md",
@@ -32,7 +34,15 @@ export function GuideAvatar({
   decorative = false,
 }: GuideAvatarProps) {
   const initial = variant === "main" ? "ح" : name.trim().charAt(0).toUpperCase();
-  const showArtwork = variant === "main" && mainGuide.hasArtwork;
+  const cityAsset = variant === "main" || !cityId ? null : getPortraitAsset(cityId);
+  const artwork =
+    variant === "main"
+      ? mainGuideHead.hasArtwork
+        ? mainGuideHead
+        : null
+      : cityAsset?.hasArtwork
+        ? cityAsset
+        : null;
   const label =
     variant === "main"
       ? "Halqa, your host"
@@ -51,16 +61,20 @@ export function GuideAvatar({
       aria-hidden={decorative ? "true" : undefined}
     >
       <ZellijPattern className="text-foreground" opacity={0.16} tile={42} />
-      {showArtwork ? (
-        <>
+      {artwork ? (
+        <picture className="absolute inset-0 block size-full">
+          {artwork.svg ? <source srcSet={artwork.svg} type="image/svg+xml" /> : null}
           <img
-            src={mainGuide.png}
+            src={artwork.png}
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="absolute inset-0 size-full select-none object-cover object-[50%_16%]"
+            className={cn(
+              "size-full select-none object-cover",
+              variant === "main" ? "object-center" : "origin-top scale-[1.75] object-top",
+            )}
           />
-        </>
+        </picture>
       ) : (
         <>
           <span

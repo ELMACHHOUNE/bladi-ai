@@ -134,13 +134,13 @@ export function CharacterStage({
             className="relative flex h-full w-full origin-bottom items-end justify-center"
           >
             {portrait?.hasArtwork ? (
-              <picture>
+              <picture className="flex h-full w-full items-end justify-center">
                 {portrait.svg ? <source srcSet={portrait.svg} type="image/svg+xml" /> : null}
                 <img
                   src={portrait.png}
                   alt={format(t.featured.imageAlt, { name: persona, city })}
                   draggable={false}
-                  className="h-full w-auto max-w-none select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
+                  className="h-full max-h-full w-auto max-w-full select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
                 />
               </picture>
             ) : showMainArtwork ? (
@@ -164,6 +164,7 @@ export function CharacterStage({
               <GuideAvatar
                 name={persona}
                 city={city}
+                cityId={entry.id}
                 accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
                 variant={isMorocco ? "main" : "city"}
                 size="xl"

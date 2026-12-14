@@ -84,6 +84,7 @@ export function ChatMessageBubble({ message, entry, canRetry, onRetry }: ChatMes
         <GuideAvatar
           name={persona}
           city={city}
+          cityId={entry.id}
           accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
           variant={entry.id === "morocco" ? "main" : "city"}
           size="sm"

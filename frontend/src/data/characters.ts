@@ -85,6 +85,14 @@ export const mainGuide: CharacterAsset = {
   hasArtwork: true,
 };
 
+export const mainGuideHead: CharacterAsset = {
+  id: "halqa-guide-head",
+  label: "Halqa",
+  svg: heroGuideHeadArtworkSvg,
+  png: heroGuideHeadArtwork,
+  hasArtwork: true,
+};
+
 export function getPortraitAsset(cityId: string): CharacterAsset | null {
   return characterManifest[cityId] ?? null;
 }

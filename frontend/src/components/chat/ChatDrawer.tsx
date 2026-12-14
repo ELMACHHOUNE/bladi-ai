@@ -180,6 +180,7 @@ export function ChatDrawer({
                 <GuideAvatar
                   name={persona}
                   city={city}
+                  cityId={entry.id}
                   accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
                   variant={entry.id === "morocco" ? "main" : "city"}
                   size="md"
