@@ -1,10 +1,10 @@
-import { ArrowDown, Compass, Headset } from "lucide-react";
+import { ArrowDown, Headset } from "lucide-react";
 
 import { FadeIn } from "@/components/effects/TextReveal";
 import { Magnetic } from "@/components/effects/Magnetic";
 import { MapCanvas } from "@/components/MapCanvas";
 import WebThreads from "@/components/WebThreads";
-import { ZellijMedallion, ZellijRosette } from "@/components/ZellijPattern";
+import { MoroccanStar, ZellijMedallion, ZellijRosette } from "@/components/ZellijPattern";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useTheme } from "@/i18n/ThemeProvider";
@@ -99,7 +99,7 @@ export function Hero({
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-3">
             <Magnetic strength={7}>
               <Button onClick={onOpenMorocco} size="lg" className="group gap-2">
-                <Compass className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+                <MoroccanStar className="size-4 shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={1.9} />
                 {t.hero.start}
               </Button>
             </Magnetic>

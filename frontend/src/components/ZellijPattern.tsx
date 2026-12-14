@@ -15,6 +15,28 @@ export function ZellijStar({ className }: { className?: string }) {
   );
 }
 
+export function MoroccanStar({
+  className,
+  strokeWidth = 1.6,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={cn("size-6", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinejoin="round"
+    >
+      <path d="M12 2 17.88 20.09 2.49 8.91H21.51L6.12 20.09Z" />
+    </svg>
+  );
+}
+
 export function ZellijMedallion() {
   return (
     <svg

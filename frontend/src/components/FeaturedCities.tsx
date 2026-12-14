@@ -6,6 +6,7 @@ import { getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { format } from "@/lib/utils";
 import type { CityEntry } from "@/types";
+import "./FeaturedCities.css";
 
 const Lanyard = lazy(() => import("@/components/Lanyard"));
 
@@ -157,7 +158,12 @@ export function FeaturedCities({
           ) : featured.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
           ) : supportsWebgl && portraits.length > 0 && activeCity && activePortrait ? (
-            <div className="grid overflow-hidden rounded-[1.75rem] border border-border bg-card md:grid-cols-[44%_56%]">
+            <div className="featured-frame">
+              <span className="featured-frame__stars featured-frame__stars--top" aria-hidden="true" />
+              <span className="featured-frame__stars featured-frame__stars--bottom" aria-hidden="true" />
+              <span className="featured-frame__stars featured-frame__stars--start" aria-hidden="true" />
+              <span className="featured-frame__stars featured-frame__stars--end" aria-hidden="true" />
+              <div className="featured-frame__inner grid bg-card md:grid-cols-[44%_56%]">
               <article className="featured-lanyard relative min-w-0">
                 <div className="featured-lanyard__stage">
                   <Suspense
@@ -269,6 +275,7 @@ export function FeaturedCities({
                   {format(t.featured.cta, { name: activePersona })}
                   <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
                 </button>
+              </div>
               </div>
             </div>
           ) : (
