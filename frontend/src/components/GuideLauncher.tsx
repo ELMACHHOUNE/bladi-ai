@@ -1,4 +1,4 @@
-import { ArrowUpRight, MessageCircle, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
@@ -6,7 +6,7 @@ import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent }
 import { heroGuideArtwork, heroGuideHeadArtwork, heroGuideHeadArtworkSvg } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
-import { ZellijRosette } from "./ZellijPattern";
+import { MoroccanStar, ZellijRosette } from "./ZellijPattern";
 import "./GuideLauncher.css";
 
 interface GuideLauncherProps {
@@ -217,7 +217,7 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
               >
                   <span className="relative z-10 block rounded-[1.3rem] rounded-es-md border border-border bg-card p-4 pr-12 shadow-lg transition group-hover:border-terracotta/35">
                   <span className="flex items-center gap-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-terracotta">
-                    <Sparkles className="size-3" />
+                    <MoroccanStar className="size-3" strokeWidth={2.2} />
                     {t.hero.guideEyebrow}
                   </span>
                   <span className="mt-1 block font-display text-xl font-semibold leading-tight">

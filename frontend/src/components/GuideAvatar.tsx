@@ -60,7 +60,6 @@ export function GuideAvatar({
             draggable={false}
             className="absolute inset-0 size-full select-none object-cover object-[50%_16%]"
           />
-          <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.38),transparent_46%)]" />
         </>
       ) : (
         <>

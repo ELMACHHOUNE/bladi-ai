@@ -56,7 +56,7 @@ export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
               {t.search.shortcut}
             </kbd>
           </Button>
-          <LanguageSwitcher selectClassName="max-[360px]:max-w-[5rem]" />
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </div>

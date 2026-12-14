@@ -1,9 +1,8 @@
 import { motion, useReducedMotion, useSpring } from "motion/react";
-import { Sparkles } from "lucide-react";
 import { useRef } from "react";
 
 import { GuideAvatar } from "@/components/GuideAvatar";
-import { ZellijPattern } from "@/components/ZellijPattern";
+import { MoroccanStar, ZellijPattern } from "@/components/ZellijPattern";
 import { getPortraitAsset, mainGuide } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn, format } from "@/lib/utils";
@@ -185,7 +184,7 @@ export function CharacterStage({
           />
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-sans text-[0.58rem] font-bold uppercase tracking-[0.16em] text-terracotta">
-              <Sparkles className="size-3" />
+              <MoroccanStar className="size-3" strokeWidth={2.2} />
               {t.chat.greetingLabel}
             </span>
             <span className="rounded-full border border-border bg-card px-2 py-0.5 font-sans text-[0.55rem] font-semibold text-muted-foreground">

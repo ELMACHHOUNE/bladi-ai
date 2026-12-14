@@ -1,8 +1,9 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowDown, Check, Globe2, Headset, Plus, Sparkles, X } from "lucide-react";
+import { ArrowDown, Check, Headset, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { GuideAvatar } from "@/components/GuideAvatar";
+import { LanguageMenu } from "@/components/LanguageMenu";
 import { ZellijPattern } from "@/components/ZellijPattern";
 import { Button } from "@/components/ui/button";
 import { hasExperience } from "@/data/experiences";
@@ -10,7 +11,7 @@ import { DialogDescription, DialogOverlay, DialogTitle } from "@/components/ui/d
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useChat } from "@/hooks/useChat";
 import { cn, format } from "@/lib/utils";
-import type { CatalogEntry, HealthResponse, Language } from "@/types";
+import type { CatalogEntry, HealthResponse } from "@/types";
 
 import { CharacterStage } from "./CharacterStage";
 import { ChatComposer } from "./ChatComposer";
@@ -24,8 +25,6 @@ interface ChatDrawerProps {
   onOpenExperience: (cityId: string) => void;
 }
 
-const languageOptions: Language[] = ["en", "fr", "ar", "darija"];
-
 export function ChatDrawer({
   contextId,
   entry,
@@ -33,7 +32,7 @@ export function ChatDrawer({
   onClose,
   onOpenExperience,
 }: ChatDrawerProps) {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const chat = useChat({
     contextId: entry ? contextId : null,
     entry,
@@ -175,7 +174,7 @@ export function ChatDrawer({
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
 
           <header className="relative z-30 shrink-0 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--cream-deep)_72%,var(--card)),var(--card))]">
-            <div className="relative overflow-hidden">
+            <div className="relative">
               <ZellijPattern className="text-zellij" opacity={0.06} tile={56} />
               <div className="relative flex items-center gap-2.5 px-3 py-2.5 sm:px-4 sm:py-3">
                 <GuideAvatar
@@ -221,27 +220,11 @@ export function ChatDrawer({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-0.5">
-                  <label
-                    className="relative flex h-8 items-center gap-1 rounded-full border border-border bg-card px-2 text-muted-foreground focus-within:ring-2 focus-within:ring-ring"
-                    title={t.language.label}
-                  >
-                    <Globe2 className="size-3.5" />
-                    <select
-                      value={language}
-                      onChange={(event) => {
-                        setReaction(null);
-                        setLanguage(event.target.value as Language);
-                      }}
-                      aria-label={t.language.label}
-                      className="h-7 cursor-pointer appearance-none bg-transparent pe-1 font-sans text-[0.62rem] font-bold text-foreground outline-none"
-                    >
-                      {languageOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {t.language.short[option]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <LanguageMenu
+                    triggerClassName="h-8 px-2"
+                    showShort={false}
+                    onSelect={() => setReaction(null)}
+                  />
                   {hasExperience(entry.id) ? (
                     <Button
                       type="button"
