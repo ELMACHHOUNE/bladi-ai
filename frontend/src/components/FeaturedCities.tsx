@@ -71,7 +71,7 @@ function CityCard({
         <div className="absolute inset-x-0 bottom-0 top-0 bg-[radial-gradient(ellipse_at_50%_88%,color-mix(in_srgb,var(--saffron)_18%,transparent),transparent_62%)]" />
         {asset ? (
           <img
-            src={asset.svg}
+            src={asset.svg ?? asset.png}
             alt={format(t.featured.imageAlt, { name: persona, city: name })}
             className="absolute inset-x-0 bottom-0 mx-auto h-[104%] w-auto max-w-none object-contain object-bottom transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]"
             loading="lazy"

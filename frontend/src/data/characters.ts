@@ -1,41 +1,67 @@
 export interface CharacterAsset {
   id: string;
   label: string;
-  svg: string;
+  svg: string | null;
   png: string;
   hasArtwork: boolean;
 }
 
+/**
+ * Destinations rendered as calibrated portrait markers on the map.
+ * Must stay in sync with backend cities flagged `portrait: true`.
+ */
 export const PORTRAIT_IDS = [
   "marrakech",
   "fes",
   "rabat",
   "tanger",
   "tetouan",
-  "meknes",
-  "ouarzazate",
-  "casablanca"
 ] as const;
 
 export type PortraitId = (typeof PORTRAIT_IDS)[number];
 
-const portrait = (id: PortraitId, label: string): CharacterAsset => ({
+const character = (
+  id: string,
+  label: string,
+  { file = id, svg = true }: { file?: string; svg?: boolean } = {},
+): CharacterAsset => ({
   id,
   label,
-  svg: `/characters/${id}.svg`,
-  png: `/characters/${id}.png`,
+  svg: svg ? `/characters/${file}.svg` : null,
+  png: `/characters/${file}.png`,
   hasArtwork: true,
 });
 
-export const characterManifest: Record<PortraitId, CharacterAsset> = {
-  marrakech: portrait("marrakech", "Youssef"),
-  fes: portrait("fes", "Hamza"),
-  rabat: portrait("rabat", "Omar"),
-  tanger: portrait("tanger", "Anas"),
-  tetouan: portrait("tetouan", "Nabil"),
-  meknes: portrait("meknes", "Karim"),
-  ouarzazate: portrait("ouarzazate", "Ouakrim"),
-  casablanca: portrait("casablanca","El bir")
+/**
+ * One artwork per destination in `public/characters/`, keyed by catalog id.
+ * Some files use hyphens instead of underscores and a few have no SVG copy.
+ */
+export const characterManifest: Record<string, CharacterAsset> = {
+  marrakech: character("marrakech", "Youssef"),
+  fes: character("fes", "Hamza"),
+  rabat: character("rabat", "Omar"),
+  tanger: character("tanger", "Anas"),
+  tetouan: character("tetouan", "Nabil"),
+  casablanca: character("casablanca", "Mehdi", { svg: false }),
+  agadir: character("agadir", "Rachid", { svg: false }),
+  meknes: character("meknes", "Khalid", { svg: false }),
+  chefchaouen: character("chefchaouen", "Yassine", { svg: false }),
+  essaouira: character("essaouira", "Brahim"),
+  ouarzazate: character("ouarzazate", "Hicham", { svg: false }),
+  oujda: character("oujda", "Said"),
+  laayoune: character("laayoune", "Moulay"),
+  dakhla: character("dakhla", "Ismail"),
+  errachidia: character("errachidia", "Driss"),
+  merzouga: character("merzouga", "Aziz"),
+  al_hoceima: character("al_hoceima", "Karim", { file: "al-hoceima", svg: false }),
+  nador: character("nador", "Ilyas"),
+  kenitra: character("kenitra", "Adil"),
+  el_jadida: character("el_jadida", "Hamid", { file: "el-jadida" }),
+  safi: character("safi", "Tarik"),
+  beni_mellal: character("beni_mellal", "Noureddine", { file: "beni-mellal" }),
+  ifrane: character("ifrane", "Ayoub"),
+  taza: character("taza", "Younes"),
+  tiznit: character("tiznit", "Hassan"),
 };
 
 /**
@@ -54,16 +80,13 @@ export const heroGuideHeadArtworkSvg = "/characters/head.svg";
 export const mainGuide: CharacterAsset = {
   id: "halqa-guide",
   label: "Halqa",
-  svg: "",
+  svg: null,
   png: heroGuideArtwork,
   hasArtwork: true,
 };
 
 export function getPortraitAsset(cityId: string): CharacterAsset | null {
-  if (cityId in characterManifest) {
-    return characterManifest[cityId as PortraitId];
-  }
-  return null;
+  return characterManifest[cityId] ?? null;
 }
 
 export function hasPortraitArtwork(cityId: string) {

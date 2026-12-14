@@ -135,7 +135,7 @@ export function CharacterStage({
           >
             {portrait?.hasArtwork ? (
               <picture>
-                <source srcSet={portrait.svg} type="image/svg+xml" />
+                {portrait.svg ? <source srcSet={portrait.svg} type="image/svg+xml" /> : null}
                 <img
                   src={portrait.png}
                   alt={format(t.featured.imageAlt, { name: persona, city })}

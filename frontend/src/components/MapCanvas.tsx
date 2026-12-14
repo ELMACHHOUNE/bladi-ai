@@ -52,7 +52,7 @@ function PortraitMarker({
           <span className="block origin-bottom motion-safe:animate-float">
             <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[1.4deg] group-hover:scale-[1.025]">
               <picture>
-                <source srcSet={asset.svg} type="image/svg+xml" />
+                {asset.svg ? <source srcSet={asset.svg} type="image/svg+xml" /> : null}
                 <img
                   src={asset.png}
                   alt={format(t.featured.imageAlt, { name: persona, city: name })}
