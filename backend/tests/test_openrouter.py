@@ -19,6 +19,26 @@ def _settings() -> Settings:
     )
 
 
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_search_switch_and_nested_usage(enabled: bool) -> None:
+    settings = _settings()
+    settings.web_search_enabled = enabled
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert ("tools" in body) == enabled
+        if enabled:
+            assert body["tools"][0]["type"] == "openrouter:web_search"
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": "Salam"}}],
+            "usage": {"total_tokens": 12, "prompt_tokens_details": {"cached_tokens": 3}},
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        reply = await OpenRouterService(client, settings).complete([])
+    assert reply.metadata["usage"] == {"total_tokens": 12}
+
+
 def _sse_body() -> bytes:
     chunks = [
         {"model": "test/model", "choices": [{"delta": {"content": "Salam "}}]},

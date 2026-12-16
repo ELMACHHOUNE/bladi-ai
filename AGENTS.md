@@ -50,7 +50,7 @@ Run frontend commands from `frontend/`, backend commands from `backend/`.
 - The current guide model is a placeholder: `frontend/public/models/guides/animated_human.glb` (Quaternius Animated Human, CC0). It will be replaced with a final humanoid. Its pose and in-scene placement are still being tuned.
 - To swap a model: add the GLB under `public/models/guides/`, update `model` in `experiences.ts`, keep the credits/`CREDITS.md` accurate, and adjust `GUIDE_FACING`/positions in `GuideAvatar.tsx` if the forward axis differs. `GuideAvatar` normalizes height and grounds the feet; a procedural fallback renders if loading fails.
 - Panorama and model assets are demonstration/CC0; never describe the panorama as a real photograph of the city.
-- A richer per-city JSON knowledge dataset is planned for AI grounding. Keep the backend request/SSE contract stable when adding it.
+- `backend/app/services/places.py` indexes `places.json` for both chat surfaces. Keep retrieval server-side, preserve the request/SSE contract and retain OSM attribution.
 
 ## Verification expectations
 

@@ -100,6 +100,14 @@ MOCK_LLM=false
 
 `OPENROUTER_MODEL` is required. Use an exact, currently available model ID from <https://openrouter.ai/models>; do not guess a name.
 
+#### Local data and web fallback
+
+Chat looks up places before calling OpenRouter. Try “Musées à Rabat” or “beaches in El Jadida”. The model receives curated city facts and up to six relevant records. It is instructed to cite the records it uses and search only for missing or outdated information.
+
+`WEB_SEARCH_ENABLED=true` (default) offers [OpenRouter web search](https://openrouter.ai/docs/guides/features/server-tools/web-search) to a tool-capable model. The model decides when to search. Search queries can leave OpenRouter for Exa and incur charges even on free models. Set `WEB_SEARCH_ENABLED=false` in `backend/.env` and restart to disable this tool. `MOCK_LLM=true` still returns preview text only.
+
+The bundled Morocco extract contains 49,051 records from [Geofabrik](https://download.geofabrik.de/africa/morocco/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See `backend/app/data/summary.json` for snapshot and coverage. Hours and access can change. See [architecture](docs/ARCHITECTURE.md#place-retrieval) for refresh instructions.
+
 Runtime modes are visible at `GET /api/health`:
 
 - `mock`: deterministic local stream, no network call
@@ -375,7 +383,7 @@ The production build prints a >500 kB chunk warning now that the WebXR scene is 
 - Live OpenRouter streaming works with the configured free model; model-specific quality, latency, and availability remain dependent on the selected model.
 - `halqa-guide` artwork is missing by design; the fallback is intentional.
 - The immersive guide uses a temporary CC0 placeholder GLB. The final humanoid model, its animation set, and its exact in-scene pose/placement are still being prepared and will replace the current one.
-- The welcome and topic prompts are localized UI copy. A richer per-city JSON knowledge dataset for AI grounding is planned but not yet wired into the backend.
+- Welcome and topic prompts are localized UI copy. Submitted questions use the same place lookup as the chat drawer.
 - WebXR headset sessions cannot be exercised on this development machine; only the flat 360° scene, device fallbacks, and browser voice APIs were tested here.
 - Some of the 25 non-featured city knowledge entries are marked `curated` or `unverified`; the five featured cities use verified official sources with verification dates.
 - Playwright browser downloads may need the `HALQA_CHROME` override on machines with a version mismatch.

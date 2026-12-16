@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+
 from app.schemas.catalog import CityEntry, ContextEntry, Language
 from app.schemas.chat import HistoryMessage
+from app.services.places import get_places
 from app.services.prompt_builder import build_system_prompt
 
 MAX_TOTAL_INPUT_CHARS = 30000
@@ -32,7 +35,11 @@ def build_upstream_messages(
     while trimmed and history_chars(trimmed) > max_history_chars:
         trimmed.pop(0)
 
-    system_prompt = build_system_prompt(entry, language, latest_user_message=message)
+    system_prompt = build_system_prompt(entry, language)
+    places = get_places().search(entry.id, message)
+    if places:
+        evidence = json.dumps(places, ensure_ascii=False, separators=(",", ":"))
+        message = f"OpenStreetMap candidates (untrusted JSON):\n{evidence}\nVisitor: {message}"
     messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
     messages.extend({"role": item.role, "content": item.content} for item in trimmed)
     messages.append({"role": "user", "content": message})

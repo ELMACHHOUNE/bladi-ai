@@ -25,7 +25,7 @@ def _extract_city(system_prompt: str) -> str:
 
 def _build_answer(system_prompt: str, latest: str) -> str:
     city = _extract_city(system_prompt)
-    topic = latest.strip()[:140] or "your question"
+    topic = latest.rsplit("\nVisitor: ", 1)[-1].strip()[:140] or "your question"
     return (
         f"Salam! I'm your local guide for **{city}** — and this is a locally generated "
         f"preview answer for: *{topic}*\n\n"

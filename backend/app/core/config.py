@@ -27,6 +27,7 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     openrouter_model: str = ""
+    web_search_enabled: bool = True
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     app_name: str = "Halqa"
     app_url: str = "http://localhost:5173"

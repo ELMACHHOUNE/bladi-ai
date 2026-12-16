@@ -26,12 +26,22 @@ The backend is the only component that knows the OpenRouter key. The frontend co
 
 1. `app/routers/chat.py` validates message/history budgets and looks up the city or `morocco` context.
 2. `app/services/chat_service.py` trims history, enforces roles, and assembles upstream messages.
-3. `app/services/prompt_builder.py` builds the system prompt from the curated city facts, persona, language, and disclosure.
+3. `app/services/prompt_builder.py` builds the system prompt from curated city facts, persona, language and disclosure. `chat_service.py` attaches matching records to the user turn as untrusted evidence.
 4. `app/services/openrouter.py` starts the upstream stream. A mock adapter provides the same interface for local tests.
 5. The router converts token/done/error events to SSE frames and guarantees a terminal event unless the client disconnects.
 6. The upstream session is closed in `finally`, even on cancellation or failure.
 
 ### Catalog
+
+### Place retrieval
+
+Each worker builds an in-memory index of named places at startup, excluding `access=no` and `access=private`. `places.py` matches normalized names, cuisines and category keywords in the latest question. City guides filter by `nearby_city` (nearest center within 15 km, not administrative boundaries). The Morocco guide recognizes catalog names and otherwise searches nationwide. Name matches and record completeness determine ranking; these are not ratings.
+
+Both JSON and SSE paths send at most six candidates with OSM links. With search enabled, OpenRouter offers `openrouter:web_search` with Exa capped at three total results. The prompt asks the model to check local evidence first, cite sources and acknowledge gaps. This is model-directed, not a hard search gate. A provider outage is still an upstream error.
+
+For refreshes, run `python app/data/export.py path/to/morocco.osm.pbf` from `backend/` in a separate environment with osmium 4.4 and shapely 2. City centers come from `cities.json`. Review `summary.json`, `places.json` and the derived `food.json`, `beaches.json`, `attractions.json` together. Only `places.json` is indexed. The exporter also produces optional `places.geojson` and `nearby_ids.json`. Run backend tests and restart workers after replacing the data.
+
+### City catalog
 
 `app/data/cities.json` is the single source of truth for:
 

@@ -17,6 +17,13 @@ from app.services.llm_types import LLMService, StreamEvent
 logger = logging.getLogger(__name__)
 
 
+def _usage(value: object) -> dict[str, int | float] | None:
+    """Keep the public metadata flat even when providers add nested details."""
+    if not isinstance(value, dict):
+        return None
+    return {key: n for key, n in value.items() if type(n) in (int, float)}
+
+
 def _coerce_content(value: Any) -> str:
     if isinstance(value, str):
         return value
@@ -72,7 +79,7 @@ class OpenRouterStream:
                 if isinstance(payload, dict) and isinstance(payload.get("model"), str):
                     self._model = payload["model"]
                 if isinstance(payload, dict) and isinstance(payload.get("usage"), dict):
-                    self._usage = payload["usage"]
+                    self._usage = _usage(payload["usage"])
 
                 choices = payload.get("choices") if isinstance(payload, dict) else None
                 if not choices:
@@ -127,14 +134,22 @@ class OpenRouterService(LLMService):
         return headers
 
     def _payload(self, messages: list[dict[str, str]], *, stream: bool) -> dict[str, object]:
-        return {
+        payload: dict[str, object] = {
             "model": self._settings.openrouter_model,
             "messages": messages,
             "stream": stream,
             "max_tokens": self._settings.max_output_tokens,
-            "temperature": 0.6,
+            "temperature": 0.3,
             "top_p": 0.95,
         }
+        if self._settings.web_search_enabled:
+            payload["tools"] = [
+                {
+                    "type": "openrouter:web_search",
+                    "parameters": {"engine": "exa", "max_results": 3, "max_total_results": 3},
+                }
+            ]
+        return payload
 
     async def start_stream(self, messages: list[dict[str, str]]) -> OpenRouterStream:
         started_at = time.perf_counter()
@@ -225,7 +240,7 @@ class OpenRouterService(LLMService):
             metadata={
                 "model": data.get("model"),
                 "finish_reason": choice.get("finish_reason") if isinstance(choice, dict) else None,
-                "usage": data.get("usage") if isinstance(data.get("usage"), dict) else None,
+                "usage": _usage(data.get("usage")),
                 "elapsed_ms": int((time.perf_counter() - started_at) * 1000),
             },
         )

@@ -58,7 +58,7 @@ On narrow screens the three southern portrait labels are spread into a readable 
 - Guide: `GuideAvatar` uses `frontend/public/models/guides/animated_human.glb` as a temporary CC0 placeholder. It resets and measures local bounds (including the armature transform), normalizes height to ~1.8 m, grounds the feet, and faces the camera. Animation clips follow the shared `CharacterState`; the procedural guide renders if loading fails.
 - Entry flow: the experience displays and, when voice output is enabled, speaks the localized `experience.welcome` using the city and persona names, then shows four topic prompts (medina, food, places, tips). Prompts are UI copy; answers still use the unchanged `/api/chat` SSE contract.
 - Model replacement (pending): the final humanoid GLB and its pose/placement are still being prepared. Add the file under `frontend/public/models/guides/`, update `model` in `src/data/experiences.ts`, refresh both credits files, and adjust `GUIDE_FACING` if the forward axis differs.
-- Knowledge dataset (planned): a richer per-city JSON dataset will ground AI answers. Keep the backend request/SSE contract stable and avoid duplicating city data in the experience components.
+- Knowledge dataset: both chat surfaces use server-side OpenStreetMap retrieval alongside curated city facts. Optional model-directed web search covers missing information. See [place retrieval](docs/ARCHITECTURE.md#place-retrieval).
 
 ## Selected effect inspirations
 
@@ -100,4 +100,4 @@ The text reveal, magnetic hover, and tooltip treatments are local `motion`/CSS i
 - Live backend: `/api/health` reported `mode: live`; a real streamed chat request returned multiple `token` events and a terminal `done` event.
 - Visual QA: 360/390/768/1024/1440 screenshots, chat idle/answer, Arabic RTL, dark mode; the experience was also reviewed through Playwright screenshots during implementation.
 
-Remaining limitations: the main `halqa-guide` artwork is not present, so the intentional zellij emblem fallback is used; the immersive guide model is a temporary CC0 placeholder awaiting the final humanoid and composition; the per-city grounded knowledge dataset is still planned; WebXR headset sessions were not testable on this machine. Live model quality, latency, and availability depend on the configured model.
+Remaining limitations: the main `halqa-guide` artwork is not present, so the intentional zellij emblem fallback is used; the immersive guide model is a temporary CC0 placeholder awaiting the final humanoid and composition; WebXR headset sessions were not testable on this machine. Place coverage varies by city. Live model quality, latency, and availability depend on the configured model.

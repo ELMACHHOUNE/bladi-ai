@@ -19,6 +19,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.ratelimit import limiter
 from app.routers import chat, cities, health
+from app.services.places import get_places
 
 logging.basicConfig(
     level=logging.INFO,
@@ -35,6 +36,7 @@ def _error_response(status_code: int, code: str, message: str, **extra: object) 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
+    get_places()
     limits = httpx.Limits(max_connections=40, max_keepalive_connections=15)
     timeout = httpx.Timeout(settings.request_timeout_seconds, connect=10.0)
     async with httpx.AsyncClient(limits=limits, timeout=timeout, follow_redirects=False) as client:

@@ -7,7 +7,7 @@ import json
 import logging
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 
 from app.core.config import get_settings
@@ -62,6 +62,7 @@ def _validate_budget(payload: ChatRequest) -> None:
 @limiter.limit(lambda: get_settings().chat_rate_limit)
 async def chat(
     request: Request,
+    response: Response,
     payload: ChatRequest,
     stream: bool = Query(default=True),
     service: LLMService = Depends(get_llm_service),

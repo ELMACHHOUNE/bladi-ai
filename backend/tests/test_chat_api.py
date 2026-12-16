@@ -107,6 +107,20 @@ def test_history_length_limit(app, client, fake_service) -> None:
     assert response.json()["error"]["code"] == "history_too_long"
 
 
+def test_place_evidence_stays_outside_system_prompt(app, client, fake_service) -> None:
+    app.dependency_overrides[get_llm_service] = lambda: fake_service
+    question = "Find a museum near Rabat"
+    response = client.post(
+        "/api/chat?stream=true",
+        json={"city_id": "rabat", "language": "en", "message": question},
+    )
+    assert response.status_code == 200
+    system, user = fake_service.last_messages
+    assert question not in system["content"]
+    assert "https://www.openstreetmap.org/" in user["content"]
+    assert user["content"].endswith(question)
+
+
 def test_streaming_chat(app, client, fake_service) -> None:
     app.dependency_overrides[get_llm_service] = lambda: fake_service
     response = client.post(
