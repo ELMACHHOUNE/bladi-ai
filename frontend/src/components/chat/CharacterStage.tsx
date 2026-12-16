@@ -135,22 +135,28 @@ export function CharacterStage({
           >
             {portrait?.hasArtwork ? (
               <picture className="flex h-full w-full items-end justify-center">
-                {portrait.svg ? <source srcSet={portrait.svg} type="image/svg+xml" /> : null}
+                {portrait.webp ? <source srcSet={portrait.webp} type="image/webp" /> : null}
                 <img
                   src={portrait.png}
                   alt={format(t.featured.imageAlt, { name: persona, city })}
                   draggable={false}
+                  width={1024}
+                  height={1536}
+                  loading="eager"
+                  decoding="async"
                   className="h-full max-h-full w-auto max-w-full select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
                 />
               </picture>
             ) : showMainArtwork ? (
               <span className="relative h-full w-full overflow-hidden rounded-t-full rounded-b-[1.5rem] border border-terracotta/25 bg-ink shadow-[0_22px_34px_-18px_rgba(27,27,47,0.6)] ring-1 ring-cream/30">
                 <img
-                  src={mainGuide.png}
+                  src={mainGuide.webp ?? mainGuide.png}
                   alt={t.character.mainLabel}
                   draggable={false}
                   loading="eager"
                   decoding="async"
+                  width={1024}
+                  height={1536}
                   className="size-full select-none object-cover object-[50%_10%]"
                 />
                 <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.62),transparent_46%)]" />

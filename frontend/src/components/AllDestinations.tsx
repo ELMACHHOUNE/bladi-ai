@@ -6,6 +6,7 @@ import FlipCard from "@/components/FlipCard";
 import Masonry, { type MasonryItem } from "@/components/Masonry";
 import { ZellijRosette, ZellijStar } from "@/components/ZellijPattern";
 import { getPortraitAsset } from "@/data/characters";
+import { cityPhotoSrcSet, getCityPhoto } from "@/data/cityPhotos";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cityMatches } from "@/lib/search";
@@ -24,18 +25,48 @@ interface CityTile extends MasonryItem {
   id: string;
   name: string;
   accent: string;
-  portrait: string | null;
 }
 
 function DestinationFace({ item, photo = false }: { item: CityTile; photo?: boolean }) {
-  const [attempt, setAttempt] = useState(0);
-  const extension = ["avif", "jpg", "png", "webp"][attempt];
-  const src = photo ? extension && `/cities/${item.id}.${extension}` : attempt === 0 && item.portrait;
+  const cityPhoto = photo ? getCityPhoto(item.id) : null;
+  const portrait = !photo ? getPortraitAsset(item.id) : null;
+  const hasPortrait = portrait?.hasArtwork === true;
   return (
     <>
-      {src ? (
-        <img className="destination-card__image" src={src} alt="" loading="lazy"
-          draggable={false} onError={() => setAttempt(attempt + 1)} />
+      {cityPhoto ? (
+        <picture className="destination-card__picture">
+          <source
+            srcSet={cityPhotoSrcSet(cityPhoto)}
+            sizes="(min-width: 1024px) 240px, (min-width: 640px) 28vw, 46vw"
+            type="image/webp"
+          />
+          <img
+            className="destination-card__image"
+            src={cityPhoto.png}
+            alt=""
+            width={cityPhoto.width}
+            height={cityPhoto.height}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        </picture>
+      ) : hasPortrait && portrait ? (
+        <picture className="destination-card__picture">
+          {portrait.webpSmall ? (
+            <source srcSet={portrait.webpSmall} type="image/webp" />
+          ) : null}
+          <img
+            className="destination-card__image"
+            src={portrait.png}
+            alt=""
+            width={480}
+            height={720}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        </picture>
       ) : !photo ? (
         <span className="destination-card__emblem">
           <span className="destination-card__initial">{item.name.charAt(0)}</span>
@@ -98,17 +129,14 @@ export function AllDestinations({
   const tiles = useMemo<CityTile[]>(
     () =>
       filtered.map((city) => {
-        const asset = getPortraitAsset(city.id);
         const name = city.names[language];
-        const width = 400;
         return {
           id: city.id,
           title: format(t.destinations.open, { city: name }),
-          width,
+          width: 400,
           height: isDesktop ? 500 : 560,
           name,
           accent: city.accent,
-          portrait: asset?.png ?? null,
         };
       }),
     [filtered, language, t.destinations.open, isDesktop],

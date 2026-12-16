@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
 import { ZellijRosette } from "@/components/ZellijPattern";
@@ -13,7 +13,10 @@ const Lanyard = lazy(() => import("@/components/Lanyard"));
 function detectWebgl2() {
   if (typeof document === "undefined") return false;
   try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -119,8 +122,10 @@ export function FeaturedCities({
   onOpenExperience,
 }: FeaturedCitiesProps) {
   const { language, t } = useLanguage();
-  const [supportsWebgl] = useState(detectWebgl2);
+  const [supportsWebgl, setSupportsWebgl] = useState<boolean | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [lanyardReady, setLanyardReady] = useState(false);
+  const lanyardRef = useRef<HTMLElement>(null);
   const featured = cities.filter((city) => city.featured).slice(0, 5);
   const portraits = featured.filter((city) => getPortraitAsset(city.id)?.hasArtwork);
   const activeCity =
@@ -137,6 +142,32 @@ export function FeaturedCities({
         unverified: t.featured.knowledgeUnverified,
       })
     : "";
+
+  useEffect(() => {
+    if (lanyardReady || supportsWebgl === false) return;
+    const node = lanyardRef.current;
+    if (!node) return;
+    const activate = () => {
+      const supported = supportsWebgl ?? detectWebgl2();
+      if (supportsWebgl === null) setSupportsWebgl(supported);
+      if (supported) setLanyardReady(true);
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      activate();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          activate();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [lanyardReady, supportsWebgl, loading]);
 
   return (
     <section id="featured" className="relative scroll-mt-20 py-12 md:py-16 lg:py-20">
@@ -157,41 +188,45 @@ export function FeaturedCities({
             <div className="h-[clamp(420px,60vh,600px)] animate-pulse rounded-[2rem] border border-border bg-muted/50" />
           ) : featured.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
-          ) : supportsWebgl && portraits.length > 0 && activeCity && activePortrait ? (
+          ) : supportsWebgl !== false && portraits.length > 0 && activeCity && activePortrait ? (
             <div className="featured-frame">
               <span className="featured-frame__stars featured-frame__stars--top" aria-hidden="true" />
               <span className="featured-frame__stars featured-frame__stars--bottom" aria-hidden="true" />
               <span className="featured-frame__stars featured-frame__stars--start" aria-hidden="true" />
               <span className="featured-frame__stars featured-frame__stars--end" aria-hidden="true" />
               <div className="featured-frame__inner grid bg-card md:grid-cols-[44%_56%]">
-              <article className="featured-lanyard relative min-w-0">
+              <article ref={lanyardRef} className="featured-lanyard relative min-w-0">
                 <div className="featured-lanyard__stage">
-                  <Suspense
-                    fallback={
-                      <div className="h-full w-full animate-pulse rounded-[2rem] bg-muted/30" />
-                    }
-                  >
-                    <Lanyard
-                      frontImage={activePortrait.png}
-                      imageFit="contain"
-                      cardColor="#f4ecdd"
-                      orientation="portrait"
-                      finish="glossy"
-                      cornerRadius={0.32}
-                      size={0.58}
-                      anchor="center"
-                      strapLength={0.48}
-                      strapColor="#1b1b2f"
-                      strapWidth={0.62}
-                      metal="gold"
-                      gravity={1}
-                      damping={0.62}
-                      elasticity={0.5}
-                      breeze={0.32}
-                      interactive
-                      intro
-                    />
-                  </Suspense>
+                  {lanyardReady ? (
+                    <Suspense
+                      fallback={
+                        <div className="h-full w-full animate-pulse rounded-[2rem] bg-muted/30" />
+                      }
+                    >
+                      <Lanyard
+                        frontImage={activePortrait.png}
+                        imageFit="contain"
+                        cardColor="#f4ecdd"
+                        orientation="portrait"
+                        finish="glossy"
+                        cornerRadius={0.32}
+                        size={0.58}
+                        anchor="center"
+                        strapLength={0.48}
+                        strapColor="#1b1b2f"
+                        strapWidth={0.62}
+                        metal="gold"
+                        gravity={1}
+                        damping={0.62}
+                        elasticity={0.5}
+                        breeze={0.32}
+                        interactive
+                        intro
+                      />
+                    </Suspense>
+                  ) : (
+                    <div className="h-full w-full rounded-[2rem] bg-muted/20" aria-hidden="true" />
+                  )}
                 </div>
               </article>
 

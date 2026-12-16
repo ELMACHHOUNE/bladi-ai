@@ -63,12 +63,17 @@ export function GuideAvatar({
       <ZellijPattern className="text-foreground" opacity={0.16} tile={42} />
       {artwork ? (
         <picture className="absolute inset-0 block size-full">
-          {artwork.svg ? <source srcSet={artwork.svg} type="image/svg+xml" /> : null}
+          {artwork.webpSmall ? (
+            <source srcSet={artwork.webpSmall} type="image/webp" />
+          ) : null}
           <img
             src={artwork.png}
             alt=""
             aria-hidden="true"
             draggable={false}
+            width={480}
+            height={720}
+            decoding="async"
             className={cn(
               "size-full select-none object-cover",
               variant === "main" ? "object-center" : "origin-top scale-[1.75] object-top",

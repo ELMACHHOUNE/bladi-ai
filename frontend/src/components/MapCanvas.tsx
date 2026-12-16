@@ -52,11 +52,17 @@ function PortraitMarker({
           <span className="block origin-bottom motion-safe:animate-float">
             <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[1.4deg] group-hover:scale-[1.025]">
               <picture>
-                {asset.svg ? <source srcSet={asset.svg} type="image/svg+xml" /> : null}
+                {asset.webpSmall ? (
+                  <source srcSet={asset.webpSmall} type="image/webp" />
+                ) : asset.webp ? (
+                  <source srcSet={asset.webp} type="image/webp" />
+                ) : null}
                 <img
                   src={asset.png}
                   alt={format(t.featured.imageAlt, { name: persona, city: name })}
                   draggable={false}
+                  width={480}
+                  height={720}
                   className="h-[clamp(48px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
                   loading="eager"
                   decoding="async"
@@ -113,7 +119,7 @@ function DotMarker({
             style={{ backgroundColor: city.accent }}
           >
             <span
-              className="absolute inset-0 rounded-full motion-safe:animate-marker-pulse"
+              className="absolute inset-0 rounded-full border border-current motion-safe:animate-marker-pulse"
               style={{ color: city.accent }}
               aria-hidden="true"
             />

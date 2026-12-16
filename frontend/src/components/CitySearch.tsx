@@ -10,7 +10,8 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { ZellijStar } from "@/components/ZellijPattern";
+import { MoroccanStar, ZellijStar } from "@/components/ZellijPattern";
+import { getCityPhoto } from "@/data/cityPhotos";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cityMatches, normalizeSearch } from "@/lib/search";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,7 @@ export function CitySearch({ open, onOpenChange, catalog, onSelect }: CitySearch
 
   return (
     <CommandDialog
+      key={open ? "search-open" : "search-closed"}
       open={open}
       onOpenChange={handleOpenChange}
       title={t.search.title}
@@ -77,7 +79,7 @@ export function CitySearch({ open, onOpenChange, catalog, onSelect }: CitySearch
             <CommandGroup heading={t.search.groupStart}>
               <CommandItem value="morocco" onSelect={() => choose("morocco")}>
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-terracotta/20 bg-terracotta/10 text-terracotta">
-                  <ZellijStar className="size-4" />
+                  <MoroccanStar className="size-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{t.search.morocco}</span>
@@ -95,21 +97,45 @@ export function CitySearch({ open, onOpenChange, catalog, onSelect }: CitySearch
           {cities.map((city) => {
             const name = city.names[language];
             const persona = city.persona.name[language];
+            const photo = getCityPhoto(city.id);
             return (
               <CommandItem key={city.id} value={city.id} onSelect={() => choose(city.id)}>
-                <span
-                  className={cn(
-                    "grid size-9 shrink-0 place-items-center rounded-xl border bg-background",
-                    city.portrait && "border-terracotta/25",
-                  )}
-                  style={{ color: city.accent }}
-                >
-                  {city.portrait ? (
-                    <ZellijStar className="size-3.5" />
-                  ) : (
-                    <MapPin className="size-3.5" />
-                  )}
-                </span>
+                {photo ? (
+                  <span
+                    className={cn(
+                      "relative size-9 shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
+                      city.portrait && "border-terracotta/35",
+                    )}
+                  >
+                    <picture>
+                      <source srcSet={photo.webpSmall} type="image/webp" />
+                      <img
+                        src={photo.png}
+                        alt=""
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="size-full object-cover"
+                      />
+                    </picture>
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-xl border bg-background",
+                      city.portrait && "border-terracotta/25",
+                    )}
+                    style={{ color: city.accent }}
+                  >
+                    {city.portrait ? (
+                      <ZellijStar className="size-3.5" />
+                    ) : (
+                      <MapPin className="size-3.5" />
+                    )}
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="block truncate font-semibold">{name}</span>

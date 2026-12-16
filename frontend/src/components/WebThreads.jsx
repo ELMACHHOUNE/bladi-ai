@@ -330,6 +330,7 @@ export default function WebThreads({
   pulseOnClick = true,
   paused = false,
   dpr = 2,
+  fps = 60,
   className = '',
   style
 }) {
@@ -376,7 +377,8 @@ export default function WebThreads({
     mouseStrength: clamp(mouseStrength, 0, 1),
     pulseOnClick,
     paused,
-    dpr: Math.max(0.5, dpr)
+    dpr: Math.max(0.5, dpr),
+    fps: clamp(fps, 1, 120)
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -475,6 +477,7 @@ export default function WebThreads({
       phase: 0,
       clock: 0,
       last: 0,
+      lastFrame: 0,
       raf: 0,
       visible: false,
       introAt: -1,
@@ -589,11 +592,15 @@ export default function WebThreads({
       state.raf = requestAnimationFrame(tick);
       if (!state.visible || document.hidden) {
         state.last = now;
+        state.lastFrame = now;
         return;
       }
       const s = settingsRef.current;
+      const frameMs = 1000 / Math.max(1, s.fps);
+      if (state.lastFrame && now - state.lastFrame < frameMs * 0.75) return;
       const dt = state.last ? Math.min((now - state.last) / 1000, 0.1) : 1 / 60;
       state.last = now;
+      state.lastFrame = now;
       const reduced = prefersReduced();
       state.clock += dt;
       if (state.introAt < 0) state.introAt = state.clock;

@@ -31,6 +31,7 @@ export interface WebThreadsProps {
   pulseOnClick?: boolean;
   paused?: boolean;
   dpr?: number;
+  fps?: number;
   className?: string;
   style?: CSSProperties;
 }

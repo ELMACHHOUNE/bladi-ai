@@ -1,4 +1,5 @@
 import { ArrowDown, Headset } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { FadeIn } from "@/components/effects/TextReveal";
 import { Magnetic } from "@/components/effects/Magnetic";
@@ -37,6 +38,22 @@ export function Hero({
   const { t } = useLanguage();
   const { theme } = useTheme();
   const light = theme === "light";
+  const [threadsReady, setThreadsReady] = useState(false);
+
+  useEffect(() => {
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+    const start = () => setThreadsReady(true);
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(start, 180);
+    }
+    return () => {
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
 
   return (
     <section
@@ -59,24 +76,27 @@ export function Hero({
       />
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[14%] bottom-[24%] sm:top-[10%] sm:bottom-[18%]">
-        <WebThreads
-          colors={light
-            ? ["#c1272d", "#c1272d", "#b92b32", "#006233", "#006233", "#007049"]
-            : ["#ff3845", "#ff5559", "#ee3845", "#15bf77", "#32d886", "#00ad68"]}
-          coreColor="#fbf3e4"
-          lightMode={light}
-          speed={0.16}
-          frequency={6}
-          spread={0.17}
-          taper={0.82}
-          thickness={1.35}
-          opacity={light ? 0.5 : 0.52}
-          brightness={0.62}
-          depth={0.35}
-          fade={0.12}
-          mouseStrength={0.28}
-          dpr={1.25}
-        />
+        {threadsReady ? (
+          <WebThreads
+            colors={light
+              ? ["#c1272d", "#c1272d", "#b92b32", "#006233", "#006233", "#007049"]
+              : ["#ff3845", "#ff5559", "#ee3845", "#15bf77", "#32d886", "#00ad68"]}
+            coreColor="#fbf3e4"
+            lightMode={light}
+            speed={0.16}
+            frequency={6}
+            spread={0.17}
+            taper={0.82}
+            thickness={1.35}
+            opacity={light ? 0.5 : 0.52}
+            brightness={0.62}
+            depth={0.35}
+            fade={0.12}
+            mouseStrength={0.28}
+            dpr={0.85}
+            fps={30}
+          />
+        ) : null}
       </div>
       <div className="container-page relative flex flex-1 flex-col items-center justify-center gap-6 sm:gap-8">
         <FadeIn className="relative z-0 mx-auto w-full max-w-[min(100%,calc(100svh_-_12rem),48rem)]">

@@ -8,7 +8,9 @@ function BrandSeal() {
   return (
     <div className="brand-seal" aria-hidden="true">
       <ZellijMedallion />
-      <Logo variant="icon" className="relative size-[48%]" />
+      <span className="relative grid size-[48%] place-items-center">
+        <Logo variant="icon" className="size-full" />
+      </span>
     </div>
   );
 }

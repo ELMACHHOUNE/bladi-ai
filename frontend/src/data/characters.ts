@@ -2,6 +2,8 @@ export interface CharacterAsset {
   id: string;
   label: string;
   svg: string | null;
+  webp: string | null;
+  webpSmall: string | null;
   png: string;
   hasArtwork: boolean;
 }
@@ -28,6 +30,8 @@ const character = (
   id,
   label,
   svg: svg ? `/characters/${file}.svg` : null,
+  webp: `/characters/${file}.webp`,
+  webpSmall: `/characters/${file}-480.webp`,
   png: `/characters/${file}.png`,
   hasArtwork: true,
 });
@@ -73,15 +77,19 @@ export const characterManifest: Record<string, CharacterAsset> = {
  * Halqa's main artwork. The supplied illustration is a full-body portrait on a
  * dark backdrop, so consumers crop it into an arch rather than keys it out.
  */
-export const heroGuideArtwork = "/characters/moroccan-ai-guid.png";
-export const heroGuideHeadArtwork = "/characters/head.png";
+export const heroGuideArtwork = "/characters/moroccan-ai-guid.webp";
+export const heroGuideArtworkPng = "/characters/moroccan-ai-guid.png";
+export const heroGuideHeadArtwork = "/characters/head.webp";
+export const heroGuideHeadArtworkPng = "/characters/head.png";
 export const heroGuideHeadArtworkSvg = "/characters/head.svg";
 
 export const mainGuide: CharacterAsset = {
   id: "halqa-guide",
   label: "Halqa",
   svg: null,
-  png: heroGuideArtwork,
+  webp: heroGuideArtwork,
+  webpSmall: heroGuideArtwork,
+  png: heroGuideArtworkPng,
   hasArtwork: true,
 };
 
@@ -89,7 +97,9 @@ export const mainGuideHead: CharacterAsset = {
   id: "halqa-guide-head",
   label: "Halqa",
   svg: heroGuideHeadArtworkSvg,
-  png: heroGuideHeadArtwork,
+  webp: heroGuideHeadArtwork,
+  webpSmall: "/characters/head-480.webp",
+  png: heroGuideHeadArtworkPng,
   hasArtwork: true,
 };
 
