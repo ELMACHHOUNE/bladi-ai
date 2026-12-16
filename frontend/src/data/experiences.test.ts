@@ -50,16 +50,36 @@ describe("experience manifest", () => {
     expect(firstExperienceCity([])).toBeNull();
   });
 
-  it("resolves a demo scene with a committed panorama for all 25 cities", () => {
+  it("resolves a scene with a committed panorama for all 25 cities", () => {
     const cityIds = Object.keys(characterManifest);
 
     expect(cityIds).toHaveLength(25);
     for (const cityId of cityIds) {
       const asset = resolveExperienceAsset(cityId);
       expect(asset?.cityId).toBe(cityId);
-      expect(asset?.panorama).toMatch(/^\/panoramas\/.+\.jpg$/);
+      const published = getExperienceAsset(cityId);
+      if (published) {
+        expect(asset?.panorama).toBe(published.panorama);
+        continue;
+      }
+      expect(asset?.panorama).toMatch(/^\/panoramas\/cities\/[a-z-]+\.jpg$/);
       expect(existsSync(path.join(process.cwd(), "public", asset!.panorama))).toBe(true);
     }
     expect(resolveExperienceAsset("unknown-city")).toBeNull();
+  });
+
+  it("uses Wikimedia Commons credits for mapped cities", () => {
+    const marrakech = resolveExperienceAsset("marrakech");
+    expect(marrakech?.demo).toBe(false);
+    expect(marrakech?.credits.panorama.license).toBe("CC BY-SA 4.0");
+
+    const fes = resolveExperienceAsset("fes");
+    expect(fes?.credits.panorama.license).toBe("CC BY-SA 4.0");
+
+    const tanger = resolveExperienceAsset("tanger");
+    expect(tanger?.credits.panorama.license).toBe("CC BY 2.0");
+
+    const oujda = resolveExperienceAsset("oujda");
+    expect(oujda?.credits.panorama.license).toBe("CC0");
   });
 });
