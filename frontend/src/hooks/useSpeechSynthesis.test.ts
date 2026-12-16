@@ -1,6 +1,36 @@
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { chunkSpeech } from "@/hooks/useSpeechSynthesis";
+import { chunkSpeech, pickVoice, useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+
+describe("guide narration", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("prefers a male enhanced voice for the guide's locale", () => {
+    const voices = [
+      { name: "Basic", lang: "ar-MA", localService: true },
+      { name: "Mouna Natural", lang: "ar-MA", localService: false },
+      { name: "Jamal Natural", lang: "ar-MA", localService: false },
+    ] as SpeechSynthesisVoice[];
+    expect(pickVoice(voices, "ar-MA")).toBe(voices[2]);
+    expect(pickVoice(voices, "ar-MA", "female")).toBe(voices[1]);
+    expect(chunkSpeech("Salam! Welcome to Rabat.")).toEqual(["Salam! Welcome to Rabat."]);
+  });
+
+  it("cancels pending audio when the visitor starts over", () => {
+    const fetch = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetch);
+    const { result } = renderHook(() => useSpeechSynthesis({ neural: true }));
+    act(() => result.current.speak("Welcome to Rabat."));
+    expect(result.current.speaking).toBe(true);
+    act(() => result.current.cancel());
+    expect(fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      body: JSON.stringify({ text: "Welcome to Rabat.", lang: "en-US", voice: "male" }),
+      signal: expect.objectContaining({ aborted: true }),
+    }));
+    expect(result.current.speaking).toBe(false);
+  });
+});
 
 describe("chunkSpeech", () => {
   it("returns no chunks for blank input", () => {

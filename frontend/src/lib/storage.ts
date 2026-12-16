@@ -96,16 +96,20 @@ export function clearHistory(contextId: string) {
   }
 }
 
-export function toApiHistory(messages: ChatMessage[], limit = 10): HistoryMessage[] {
-  return messages
-    .filter(
-      (message) =>
-        message.content.trim().length > 0 &&
-        message.status !== "error" &&
-        (message.role === "user" || message.role === "assistant"),
-    )
-    .slice(-limit)
-    .map((message) => ({ role: message.role, content: message.content }));
+// Match the backend request budgets independently of the saved transcript.
+export function toApiHistory(messages: ChatMessage[], limit = 10, maxChars = 6000): HistoryMessage[] {
+  const history: HistoryMessage[] = [];
+  let remaining = maxChars;
+  for (let i = messages.length - 1; i >= 0 && history.length < limit; i--) {
+    const { role, content, status } = messages[i];
+    if (status === "error" || !content.trim() || (role !== "user" && role !== "assistant")) continue;
+    if (content.length > remaining) break;
+    history.unshift({ role, content });
+    remaining -= content.length;
+  }
+  // Don't start the context with an answer whose question fell outside the budget.
+  if (history[0]?.role === "assistant") history.shift();
+  return history;
 }
 
 export function formatStoredAt(timestamp: number, locale: string) {

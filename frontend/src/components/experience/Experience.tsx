@@ -8,16 +8,18 @@ import { getExperienceAsset } from "@/data/experiences";
 import { useChat } from "@/hooks/useChat";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { languageOptions } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { markdownToPlainText } from "@/lib/plainText";
 import { speechLocale } from "@/lib/speech";
 import { format } from "@/lib/utils";
-import type { CharacterState, CityEntry, HealthResponse } from "@/types";
+import type { CharacterState, CityEntry, HealthResponse, VoiceGender } from "@/types";
 
 import { ExperienceHUD } from "./ExperienceHUD";
 import { ExperienceScene } from "./ExperienceScene";
 
 const MUTED_KEY = "halqa.experience.muted";
+const VOICE_KEY = "halqa.experience.voice";
 
 interface ExperienceProps {
   cityId: string;
@@ -128,7 +130,7 @@ function ExperienceView({
   onExit: () => void;
   onReturnToChat: (cityId: string) => void;
 }) {
-  const { language, rtl, t } = useLanguage();
+  const { language, setLanguage, rtl, t } = useLanguage();
   const asset = getExperienceAsset(entry.id);
   const chat = useChat({ contextId: entry.id, entry, language });
 
@@ -146,8 +148,20 @@ function ExperienceView({
     [city, t],
   );
 
+  const [voiceGender, setVoiceGender] = useState<VoiceGender>(() => {
+    try {
+      return window.localStorage.getItem(VOICE_KEY) === "female" ? "female" : "male";
+    } catch {
+      return "male";
+    }
+  });
+
   const locale = speechLocale[language];
-  const synthesis = useSpeechSynthesis({ lang: locale });
+  const synthesis = useSpeechSynthesis({
+    lang: locale,
+    neural: health?.neural_speech,
+    voiceGender,
+  });
   const speech = useSpeechRecognition({
     lang: locale,
     onFinalResult: (text) => {
@@ -168,6 +182,7 @@ function ExperienceView({
   const [vrError, setVrError] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [voiceStopped, setVoiceStopped] = useState(false);
+  const [conversationId, setConversationId] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const spokenIdRef = useRef<string | null>("__init__");
@@ -175,7 +190,45 @@ function ExperienceView({
   const xrStore = useMemo(() => createXRStore(), []);
 
   const { cancel: cancelSpeech, speak, speaking, paused: voicePaused, pause, resume } = synthesis;
-  const { stop: stopListening } = speech;
+  const { stop: stopListening, cancel: cancelListening } = speech;
+  const { reset } = chat;
+
+  const handleNewChat = useCallback(() => {
+    cancelListening();
+    cancelSpeech();
+    reset();
+    spokenIdRef.current = null;
+    greetedRef.current = null;
+    setVoiceStopped(false);
+    setConversationId((id) => id + 1);
+  }, [cancelListening, cancelSpeech, reset]);
+
+  const handleVoiceChange = useCallback(
+    (next: VoiceGender) => {
+      if (next === voiceGender) return;
+      cancelSpeech();
+      setVoiceStopped(false);
+      setVoiceGender(next);
+    },
+    [cancelSpeech, voiceGender],
+  );
+
+  const handleToggleVoice = useCallback(() => {
+    handleVoiceChange(voiceGender === "male" ? "female" : "male");
+  }, [handleVoiceChange, voiceGender]);
+
+  const handleToggleLanguage = useCallback(() => {
+    const index = languageOptions.indexOf(language);
+    setLanguage(languageOptions[(index + 1) % languageOptions.length]);
+  }, [language, setLanguage]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VOICE_KEY, voiceGender);
+    } catch {
+      /* storage can be unavailable */
+    }
+  }, [voiceGender]);
 
   useEffect(() => {
     try {
@@ -375,8 +428,18 @@ function ExperienceView({
               stopVoiceLabel={t.experience.stopVoice}
               continueVoiceLabel={t.experience.continueVoice}
               exitLabel={t.experience.exitVr}
+              newChatLabel={t.chat.newChat}
+              voiceGender={voiceGender}
+              voiceLabel={t.experience.voiceLabel}
+              voiceMaleLabel={t.experience.voiceMale}
+              voiceFemaleLabel={t.experience.voiceFemale}
+              languageLabel={t.language.label}
+              languageName={t.language[language]}
+              onNewChat={handleNewChat}
               onAsk={handleSend}
               onToggleMute={() => setMuted((current) => !current)}
+              onToggleVoice={handleToggleVoice}
+              onToggleLanguage={handleToggleLanguage}
               onStopVoice={handleStopVoice}
               onContinueVoice={handleContinueVoice}
               onExit={exitVR}
@@ -388,6 +451,8 @@ function ExperienceView({
       <LoadingVeil label={t.experience.loadingEnvironment} />
 
       <ExperienceHUD
+        key={conversationId}
+        onNewChat={handleNewChat}
         entry={entry}
         health={health}
         messages={chat.messages}
@@ -402,6 +467,7 @@ function ExperienceView({
         voicePaused={voicePaused}
         speechError={speech.error}
         muted={muted}
+        voiceGender={voiceGender}
         demo={asset.demo}
         vrSupported={vrSupported}
         inVR={inVR}
@@ -412,6 +478,7 @@ function ExperienceView({
         onRetry={chat.retry}
         onMicToggle={handleMic}
         onToggleMute={() => setMuted((current) => !current)}
+        onVoiceChange={handleVoiceChange}
         onStopVoice={handleStopVoice}
         onContinueVoice={handleContinueVoice}
         onEnterVr={() => void enterVR()}

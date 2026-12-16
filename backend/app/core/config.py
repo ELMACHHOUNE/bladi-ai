@@ -41,7 +41,15 @@ class Settings(BaseSettings):
     chat_rate_limit: str = "12/minute"
 
     mock_llm: bool = False
+    azure_speech_key: str = Field(default="", repr=False)
+    azure_speech_region: str = Field(default="", pattern=r"^[a-z0-9]*$")
     trust_proxy_headers: bool = False
+
+    @property
+    def neural_speech(self) -> bool:
+        return bool(
+            self.azure_speech_key.strip() and self.azure_speech_region and not self.mock_llm
+        )
 
     @field_validator("openrouter_base_url")
     @classmethod

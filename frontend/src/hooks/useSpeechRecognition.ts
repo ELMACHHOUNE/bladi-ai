@@ -20,6 +20,7 @@ interface UseSpeechRecognitionReturn {
   error: SpeechRecognitionErrorCode | null;
   start: () => Promise<void>;
   stop: () => void;
+  cancel: () => void;
   toggle: () => Promise<void>;
   clearError: () => void;
 }
@@ -80,12 +81,25 @@ export function useSpeechRecognition(
     setSupported(getRecognitionConstructor() !== null);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      recognitionRef.current?.abort();
-      recognitionRef.current = null;
-    };
+  const discardRecognition = useCallback(() => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+    recognitionRef.current = null;
+    recognition.onresult = null;
+    recognition.onstart = null;
+    recognition.onend = null;
+    recognition.onerror = null;
+    recognition.abort();
   }, []);
+
+  useEffect(() => discardRecognition, [discardRecognition]);
+
+  const cancel = useCallback(() => {
+    discardRecognition();
+    setInterimTranscript("");
+    setListening(false);
+    setError(null);
+  }, [discardRecognition]);
 
   const ensureRecognition = useCallback((): SpeechRecognitionLike | null => {
     if (recognitionRef.current) return recognitionRef.current;
@@ -170,6 +184,7 @@ export function useSpeechRecognition(
     error,
     start,
     stop,
+    cancel,
     toggle,
     clearError,
   };

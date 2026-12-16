@@ -3,6 +3,8 @@ import { useHover } from "@react-three/xr";
 import { useRef } from "react";
 import type * as THREE from "three";
 
+import type { VoiceGender } from "@/types";
+
 import { TextPlane } from "./TextureText";
 import { useTextTexture } from "./useTextTexture";
 
@@ -64,8 +66,18 @@ interface VRPanelProps {
   stopVoiceLabel: string;
   continueVoiceLabel: string;
   exitLabel: string;
+  newChatLabel: string;
+  voiceGender: VoiceGender;
+  voiceLabel: string;
+  voiceMaleLabel: string;
+  voiceFemaleLabel: string;
+  languageLabel: string;
+  languageName: string;
+  onNewChat: () => void;
   onAsk: (question: string) => void;
   onToggleMute: () => void;
+  onToggleVoice: () => void;
+  onToggleLanguage: () => void;
   onStopVoice: () => void;
   onContinueVoice: () => void;
   onExit: () => void;
@@ -130,8 +142,18 @@ export function VRPanel({
   stopVoiceLabel,
   continueVoiceLabel,
   exitLabel,
+  newChatLabel,
+  voiceGender,
+  voiceLabel,
+  voiceMaleLabel,
+  voiceFemaleLabel,
+  languageLabel,
+  languageName,
+  onNewChat,
   onAsk,
   onToggleMute,
+  onToggleVoice,
+  onToggleLanguage,
   onStopVoice,
   onContinueVoice,
   onExit,
@@ -162,7 +184,7 @@ export function VRPanel({
   return (
     <>
       <group position={[-1.02, 1.12, -1.88]} rotation={[0, 0.45, 0]}>
-        <RoundedBox args={[0.9, 1.5, 0.02]} radius={0.03} smoothness={3} position={[0, -0.02, 0]}>
+        <RoundedBox args={[0.9, 1.62, 0.02]} radius={0.03} smoothness={3} position={[0, -0.08, 0]}>
           <meshPhysicalMaterial
             color="#0d1712"
             roughness={0.25}
@@ -208,7 +230,20 @@ export function VRPanel({
           rtl={rtl}
           onSelect={onToggleMute}
         />
-        <PanelButton label={exitLabel} y={-0.29} rtl={rtl} onSelect={onExit} />
+        <PanelButton
+          label={`${voiceLabel}: ${voiceGender === "male" ? voiceMaleLabel : voiceFemaleLabel}`}
+          y={-0.29}
+          rtl={rtl}
+          onSelect={onToggleVoice}
+        />
+        <PanelButton label={newChatLabel} y={-0.41} rtl={rtl} onSelect={onNewChat} />
+        <PanelButton label={exitLabel} y={-0.53} rtl={rtl} onSelect={onExit} />
+        <PanelButton
+          label={`${languageLabel}: ${languageName}`}
+          y={-0.65}
+          rtl={rtl}
+          onSelect={onToggleLanguage}
+        />
       </group>
 
       {lastResponse ? (

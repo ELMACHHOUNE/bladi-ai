@@ -1,5 +1,7 @@
 export type Language = "en" | "fr" | "ar" | "darija";
 
+export type VoiceGender = "male" | "female";
+
 export type Theme = "light" | "dark";
 
 export interface LocalizedText {
@@ -85,6 +87,7 @@ export interface HealthResponse {
   app: string;
   version: string;
   mode: HealthMode;
+  neural_speech?: boolean;
   model_configured: boolean;
 }
 

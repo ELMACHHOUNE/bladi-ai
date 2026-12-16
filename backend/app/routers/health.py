@@ -16,6 +16,7 @@ def _health(settings: Settings) -> HealthResponse:
         version=__version__,
         mode=settings.runtime_mode,
         model_configured=settings.has_openrouter_credentials,
+        neural_speech=settings.neural_speech,
     )
 
 

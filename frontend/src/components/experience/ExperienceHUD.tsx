@@ -18,6 +18,7 @@ import PromptBar from "@/components/PromptBar";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import "./ExperienceHUD.css";
 
+import { languageOptions } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { markdownToPlainText } from "@/lib/plainText";
 import { cn, format } from "@/lib/utils";
@@ -27,7 +28,9 @@ import type {
   ChatStatus,
   CityEntry,
   HealthResponse,
+  Language,
   SpeechRecognitionErrorCode,
+  VoiceGender,
 } from "@/types";
 
 interface ExperienceHUDProps {
@@ -45,6 +48,7 @@ interface ExperienceHUDProps {
   voicePaused: boolean;
   speechError: SpeechRecognitionErrorCode | null;
   muted: boolean;
+  voiceGender: VoiceGender;
   demo: boolean;
   vrSupported: boolean | null;
   inVR: boolean;
@@ -53,8 +57,10 @@ interface ExperienceHUDProps {
   onSend: (text: string) => void;
   onStop: () => void;
   onRetry: () => void;
+  onNewChat: () => void;
   onMicToggle: () => void;
   onToggleMute: () => void;
+  onVoiceChange: (voice: VoiceGender) => void;
   onStopVoice: () => void;
   onContinueVoice: () => void;
   onEnterVr: () => void;
@@ -66,6 +72,8 @@ interface ExperienceHUDProps {
 
 const PILL =
   "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-2 font-sans text-[0.62rem] font-bold uppercase tracking-[0.12em] text-cream/85 backdrop-blur-md transition hover:border-white/35 hover:bg-black/55 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:cursor-not-allowed disabled:opacity-40";
+const HUD_SELECT =
+  "pointer-events-auto cursor-pointer rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-sans text-[0.56rem] font-bold uppercase tracking-[0.12em] text-cream/85 outline-none transition hover:border-white/35 hover:text-cream focus-visible:ring-2 focus-visible:ring-cream/60 [color-scheme:dark]";
 
 type VoiceStatus = "idle" | "listening" | "thinking" | "speaking";
 
@@ -84,6 +92,7 @@ export function ExperienceHUD({
   voicePaused,
   speechError,
   muted,
+  voiceGender,
   demo,
   vrSupported,
   inVR,
@@ -92,8 +101,10 @@ export function ExperienceHUD({
   onSend,
   onStop,
   onRetry,
+  onNewChat,
   onMicToggle,
   onToggleMute,
+  onVoiceChange,
   onStopVoice,
   onContinueVoice,
   onEnterVr,
@@ -102,7 +113,7 @@ export function ExperienceHUD({
   onReturnToChat,
   onExit,
 }: ExperienceHUDProps) {
-  const { language, rtl, t } = useLanguage();
+  const { language, setLanguage, rtl, t } = useLanguage();
   const compact = useMediaQuery("(max-height: 640px)");
 
   const persona = entry.persona.name[language];
@@ -203,6 +214,31 @@ export function ExperienceHUD({
                 {statusLabels[voiceStatus]}
                 {muted ? ` · ${t.experience.mute}` : ""}
               </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <select
+                  value={voiceGender}
+                  onChange={(event) => onVoiceChange(event.target.value as VoiceGender)}
+                  aria-label={t.experience.voiceLabel}
+                  title={t.experience.voiceLabel}
+                  className={HUD_SELECT}
+                >
+                  <option value="male">{t.experience.voiceMale}</option>
+                  <option value="female">{t.experience.voiceFemale}</option>
+                </select>
+                <select
+                  value={language}
+                  onChange={(event) => setLanguage(event.target.value as Language)}
+                  aria-label={t.language.label}
+                  title={t.language.label}
+                  className={HUD_SELECT}
+                >
+                  {languageOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {t.language[option]}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -287,9 +323,19 @@ export function ExperienceHUD({
       <div className="experience-dock mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
         <div className="experience-caption chat-scroll pointer-events-auto w-full overflow-y-auto rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-md">
           {lastUser ? (
-            <p className="mb-1.5 truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
-              {t.experience.you} · {lastUser.content}
-            </p>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
+                {t.experience.you} · {lastUser.content}
+              </p>
+              <button
+                type="button"
+                onClick={onNewChat}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-saffron/35 px-3 py-2 text-xs font-semibold text-saffron transition hover:bg-saffron/15"
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                {t.chat.newChat}
+              </button>
+            </div>
           ) : null}
 
           {interimTranscript ? (

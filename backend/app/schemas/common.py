@@ -11,6 +11,7 @@ class HealthResponse(BaseModel):
     version: str
     mode: str
     model_configured: bool
+    neural_speech: bool
 
 
 class ErrorDetail(BaseModel):

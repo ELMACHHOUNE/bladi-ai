@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 
-import type { CharacterState } from "@/types";
+import type { CharacterState, VoiceGender } from "@/types";
 
 import { GuideAvatar } from "./GuideAvatar";
 import { Panorama } from "./Panorama";
@@ -90,8 +90,18 @@ interface ExperienceSceneProps {
   stopVoiceLabel: string;
   continueVoiceLabel: string;
   exitLabel: string;
+  newChatLabel: string;
+  voiceGender: VoiceGender;
+  voiceLabel: string;
+  voiceMaleLabel: string;
+  voiceFemaleLabel: string;
+  languageLabel: string;
+  languageName: string;
+  onNewChat: () => void;
   onAsk: (question: string) => void;
   onToggleMute: () => void;
+  onToggleVoice: () => void;
+  onToggleLanguage: () => void;
   onStopVoice: () => void;
   onContinueVoice: () => void;
   onExit: () => void;
@@ -114,8 +124,18 @@ export function ExperienceScene({
   stopVoiceLabel,
   continueVoiceLabel,
   exitLabel,
+  newChatLabel,
+  voiceGender,
+  voiceLabel,
+  voiceMaleLabel,
+  voiceFemaleLabel,
+  languageLabel,
+  languageName,
+  onNewChat,
   onAsk,
   onToggleMute,
+  onToggleVoice,
+  onToggleLanguage,
   onStopVoice,
   onContinueVoice,
   onExit,
@@ -152,8 +172,18 @@ export function ExperienceScene({
           stopVoiceLabel={stopVoiceLabel}
           continueVoiceLabel={continueVoiceLabel}
           exitLabel={exitLabel}
+          newChatLabel={newChatLabel}
+          voiceGender={voiceGender}
+          voiceLabel={voiceLabel}
+          voiceMaleLabel={voiceMaleLabel}
+          voiceFemaleLabel={voiceFemaleLabel}
+          languageLabel={languageLabel}
+          languageName={languageName}
+          onNewChat={onNewChat}
           onAsk={onAsk}
           onToggleMute={onToggleMute}
+          onToggleVoice={onToggleVoice}
+          onToggleLanguage={onToggleLanguage}
           onStopVoice={onStopVoice}
           onContinueVoice={onContinueVoice}
           onExit={onExit}

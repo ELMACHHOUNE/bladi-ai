@@ -151,7 +151,7 @@ export function useChat({ contextId, entry, language }: UseChatOptions) {
           cityId: targetContext,
           language: languageRef.current,
           message: text,
-          history: toApiHistory(history, 10),
+          history: toApiHistory(history),
           signal: controller.signal,
           onEvent: (event: StreamEvent) => {
             if (

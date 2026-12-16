@@ -4,10 +4,27 @@ import type {
   HistoryMessage,
   Language,
   StreamEvent,
+  VoiceGender,
 } from "@/types";
 import { consumeSSE } from "@/lib/sse";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api").replace(/\/$/, "");
+
+export async function fetchNarration(
+  text: string,
+  lang: string,
+  voice: VoiceGender,
+  signal: AbortSignal,
+) {
+  const response = await fetch(`${API_BASE}/speech`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang, voice }),
+    signal,
+  });
+  if (!response.ok) throw new Error("Narration unavailable");
+  return response.blob();
+}
 
 export class ApiError extends Error {
   readonly code: string;

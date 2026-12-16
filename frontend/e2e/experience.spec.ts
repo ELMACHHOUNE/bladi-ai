@@ -25,6 +25,11 @@ test.describe("immersive experience", () => {
       timeout: 20_000,
     });
 
+    await page.getByRole("button", { name: "New conversation" }).click();
+    await expect(page.getByText(/Welcome to Rabat/i).first()).toBeVisible();
+    await expect(page.getByText(/locally generated preview answer/i)).toHaveCount(0);
+    await expect(input).toBeEnabled();
+
     await page.getByRole("button", { name: "Return to chat" }).click();
     await expect(page).toHaveURL("/");
     const dialog = page.getByRole("dialog");

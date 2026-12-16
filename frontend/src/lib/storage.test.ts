@@ -105,6 +105,21 @@ describe("conversation storage", () => {
     expect(window.localStorage.getItem("halqa.history.v1.fes")).toBeNull();
   });
 
+  it("keeps recent exchanges within the API character budget without deleting earlier answers", () => {
+    const messages = [
+      message({ role: "user", content: "Old question" }),
+      message({ role: "assistant", content: "a".repeat(3000) }),
+      message({ role: "user", content: "New question" }),
+      message({ role: "assistant", content: "b".repeat(2988) }),
+    ];
+    expect(toApiHistory(messages).map((item) => item.content)).toEqual([
+      "New question",
+      "b".repeat(2988),
+    ]);
+    expect(messages).toHaveLength(4);
+    expect(toApiHistory([...messages, message({ role: "assistant", content: "c".repeat(6001) })])).toEqual([]);
+  });
+
   it("builds bounded API history without errors or blanks", () => {
     const messages = Array.from({ length: 14 }, (_, index) =>
       message({ content: `turn ${index}`, role: index % 2 === 0 ? "user" : "assistant" }),
