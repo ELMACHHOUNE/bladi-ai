@@ -750,6 +750,9 @@
   display: block;
 }
 .flip-card__face--front .destination-card__image {
+  object-fit: cover;
+}
+.flip-card__face--back .destination-card__image {
   object-fit: contain;
   padding-top: 5%;
 }

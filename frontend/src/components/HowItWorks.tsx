@@ -36,7 +36,7 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
               <TextReveal
                 as="span"
                 text={t.hero.titleAccent}
-                className="block italic text-[#ffca78]"
+                className="block italic text-[#e0393f]"
                 delay={0.16}
               />
             </h1>
@@ -68,12 +68,12 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
                 height={compact ? 146 : 182}
                 spread={compact ? 137 : 178}
                 lift={58}
-                folderColor="#b76828"
-                frontColor="#efad53"
+                folderColor="#8f1d22"
+                frontColor="#c1272d"
                 paperColor="#fff4dc"
-                labelColor="#302314"
+                labelColor="#fff4dc"
                 itemColor="#fff4dc"
-                itemTextColor="#103934"
+                itemTextColor="#7a1a1e"
               />
             )}
             <a href="#cities" className="relative mt-9 inline-flex items-center gap-2 border-b border-cream/40 pb-1 text-sm hover:text-[#ffca78]">

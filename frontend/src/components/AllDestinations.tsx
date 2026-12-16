@@ -59,8 +59,8 @@ function DestinationTile({ item, onSelect }: { item: CityTile; onSelect: AllDest
     <div className="destination-card" style={{ "--tile-accent": item.accent } as CSSProperties}>
       <FlipCard
         ariaLabel={format(t.destinations.flip, { city: item.name })}
-        front={<DestinationFace item={item} />}
-        back={visited && <DestinationFace item={item} photo />}
+        front={<DestinationFace item={item} photo />}
+        back={visited && <DestinationFace item={item} />}
         onFlipChange={(next) => {
           setVisited(true);
           setFlipped(next);
