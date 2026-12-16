@@ -14,7 +14,11 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { useState } from "react";
+
 import PromptBar from "@/components/PromptBar";
+import { getPortraitAsset } from "@/data/characters";
+import { cityPhotoSrcSet, getCityPhoto } from "@/data/cityPhotos";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import "./ExperienceHUD.css";
 
@@ -35,6 +39,7 @@ import type {
 
 interface ExperienceHUDProps {
   entry: CityEntry;
+  cities: CityEntry[];
   health: HealthResponse | null;
   messages: ChatMessage[];
   welcome: string;
@@ -67,6 +72,7 @@ interface ExperienceHUDProps {
   onExitVr: () => void;
   onToggleFullscreen: () => void;
   onReturnToChat: () => void;
+  onSelectCity: (cityId: string) => void;
   onExit: () => void;
 }
 
@@ -77,8 +83,86 @@ const HUD_SELECT =
 
 type VoiceStatus = "idle" | "listening" | "thinking" | "speaking";
 
+function CityRailList({
+  cities,
+  selectedId,
+  language,
+  onSelect,
+}: {
+  cities: CityEntry[];
+  selectedId: string;
+  language: Language;
+  onSelect: (cityId: string) => void;
+}) {
+  return (
+    <div className="chat-scroll min-h-0 flex-1 space-y-0.5 overflow-y-auto p-1.5">
+      {cities.map((item) => {
+        const photo = getCityPhoto(item.id);
+        const fallback = getPortraitAsset(item.id);
+        const selected = item.id === selectedId;
+        const cityName = item.names[language];
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            aria-current={selected ? "true" : undefined}
+            aria-label={cityName}
+            className={cn(
+              "flex w-full items-center gap-2.5 rounded-xl border px-2 py-1.5 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron/70",
+              selected
+                ? "border-saffron/60 bg-saffron/15 text-cream"
+                : "border-transparent text-cream/75 hover:border-white/20 hover:bg-white/10 hover:text-cream",
+            )}
+          >
+            <span className="relative size-9 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/40">
+              {photo ? (
+                <picture className="contents">
+                  <source srcSet={cityPhotoSrcSet(photo)} sizes="40px" type="image/webp" />
+                  <img
+                    src={photo.png}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    width={480}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
+                </picture>
+              ) : fallback ? (
+                <picture className="contents">
+                  <source srcSet={fallback.webpSmall ?? undefined} type="image/webp" />
+                  <img
+                    src={fallback.png}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="size-full object-cover"
+                  />
+                </picture>
+              ) : null}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-display text-[0.78rem] font-semibold leading-tight">
+                {cityName}
+              </span>
+              <span className="mt-0.5 block truncate font-sans text-[0.52rem] uppercase tracking-[0.14em] text-cream/45">
+                {item.persona.name[language]}
+              </span>
+            </span>
+            {selected ? <span className="size-1.5 shrink-0 rounded-full bg-saffron" /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ExperienceHUD({
   entry,
+  cities,
   health,
   messages,
   welcome,
@@ -111,13 +195,16 @@ export function ExperienceHUD({
   onExitVr,
   onToggleFullscreen,
   onReturnToChat,
+  onSelectCity,
   onExit,
 }: ExperienceHUDProps) {
   const { language, setLanguage, rtl, t } = useLanguage();
   const compact = useMediaQuery("(max-height: 640px)");
+  const [cityPanelOpen, setCityPanelOpen] = useState(false);
 
   const persona = entry.persona.name[language];
   const city = entry.names[language];
+  const portrait = getPortraitAsset(entry.id);
   const busy = status === "thinking" || status === "streaming";
 
   const lastUser = [...messages].reverse().find((message) => message.role === "user");
@@ -173,19 +260,101 @@ export function ExperienceHUD({
       dir={rtl ? "rtl" : "ltr"}
       className="experience-hud pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 p-3 text-cream sm:p-5"
     >
-      <header className="flex items-start justify-between gap-2">
+      <aside
+        aria-label={t.experience.cities}
+        className="experience-cities pointer-events-auto absolute bottom-28 left-3 top-24 z-20 hidden w-56 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0b101ce6] shadow-2xl backdrop-blur-xl xl:flex"
+      >
+        <div className="flex items-center justify-between border-b border-white/10 px-3 py-2.5">
+          <p className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.2em] text-cream/55">
+            {t.experience.cities}
+          </p>
+          <span className="rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 font-sans text-[0.52rem] font-bold text-cream/50">
+            {cities.length}
+          </span>
+        </div>
+        <CityRailList
+          cities={cities}
+          selectedId={entry.id}
+          language={language}
+          onSelect={onSelectCity}
+        />
+      </aside>
+
+      {cityPanelOpen ? (
+        <div className="pointer-events-auto absolute inset-0 z-30 xl:hidden">
+          <button
+            type="button"
+            aria-label={t.common.close}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setCityPanelOpen(false)}
+          />
+          <aside
+            aria-label={t.experience.cities}
+            className="absolute bottom-0 left-0 top-0 flex w-[82%] max-w-xs flex-col overflow-hidden border-r border-white/15 bg-[#0b101cf5] p-2 shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-2 py-1.5">
+              <p className="font-sans text-[0.58rem] font-bold uppercase tracking-[0.2em] text-cream/60">
+                {t.experience.cities}
+              </p>
+              <button
+                type="button"
+                onClick={() => setCityPanelOpen(false)}
+                aria-label={t.common.close}
+                className={cn(PILL, "size-9 justify-center px-0")}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <CityRailList
+              cities={cities}
+              selectedId={entry.id}
+              language={language}
+              onSelect={(cityId) => {
+                setCityPanelOpen(false);
+                onSelectCity(cityId);
+              }}
+            />
+          </aside>
+        </div>
+      ) : null}
+
+      <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex max-w-[85%] flex-wrap items-start gap-2">
           <button type="button" onClick={onReturnToChat} aria-label={t.experience.returnToChat} className={PILL}>
             <MessageCircle className="size-3.5" />
             <span className="hidden sm:inline">{t.experience.returnToChat}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setCityPanelOpen(true)}
+            aria-label={t.experience.cities}
+            title={t.experience.cities}
+            className={cn(PILL, "xl:hidden")}
+          >
+            <MapPin className="size-3.5" />
+            <span className="hidden sm:inline">{t.experience.cities}</span>
+          </button>
+
           <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 backdrop-blur-md">
-            <span className="relative grid size-9 shrink-0 place-items-center rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
-              {persona.slice(0, 1)}
+            <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
+              {portrait ? (
+                <picture className="contents">
+                  <source srcSet={portrait.webpSmall ?? undefined} type="image/webp" />
+                  <img
+                    src={portrait.png}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="size-full object-cover object-top"
+                  />
+                </picture>
+              ) : (
+                persona.slice(0, 1)
+              )}
               <span
                 className={cn(
-                  "absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border border-black/70",
+                  "absolute bottom-0 end-0 size-2.5 rounded-full border border-black/70",
                   statusTone[voiceStatus],
                 )}
               />
@@ -214,31 +383,6 @@ export function ExperienceHUD({
                 {statusLabels[voiceStatus]}
                 {muted ? ` · ${t.experience.mute}` : ""}
               </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <select
-                  value={voiceGender}
-                  onChange={(event) => onVoiceChange(event.target.value as VoiceGender)}
-                  aria-label={t.experience.voiceLabel}
-                  title={t.experience.voiceLabel}
-                  className={HUD_SELECT}
-                >
-                  <option value="male">{t.experience.voiceMale}</option>
-                  <option value="female">{t.experience.voiceFemale}</option>
-                </select>
-                <select
-                  value={language}
-                  onChange={(event) => setLanguage(event.target.value as Language)}
-                  aria-label={t.language.label}
-                  title={t.language.label}
-                  className={HUD_SELECT}
-                >
-                  {languageOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {t.language[option]}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
           </div>
 
@@ -250,7 +394,7 @@ export function ExperienceHUD({
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="pointer-events-auto order-first ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:order-none">
           <button
             type="button"
             onClick={inVR ? onExitVr : onEnterVr}
@@ -317,6 +461,32 @@ export function ExperienceHUD({
           >
             <X className="size-4" />
           </button>
+
+          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 p-1 backdrop-blur-md">
+            <select
+              value={voiceGender}
+              onChange={(event) => onVoiceChange(event.target.value as VoiceGender)}
+              aria-label={t.experience.voiceLabel}
+              title={t.experience.voiceLabel}
+              className={HUD_SELECT}
+            >
+              <option value="male">{t.experience.voiceMale}</option>
+              <option value="female">{t.experience.voiceFemale}</option>
+            </select>
+            <select
+              value={language}
+              onChange={(event) => setLanguage(event.target.value as Language)}
+              aria-label={t.language.label}
+              title={t.language.label}
+              className={HUD_SELECT}
+            >
+              {languageOptions.map((option) => (
+                <option key={option} value={option}>
+                  {t.language[option]}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </header>
 

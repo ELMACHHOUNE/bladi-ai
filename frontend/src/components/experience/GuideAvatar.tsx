@@ -1,4 +1,4 @@
-import { useAnimations, useGLTF } from "@react-three/drei";
+import { useAnimations, useGLTF, useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
@@ -12,7 +12,7 @@ const GOLD = "#c3a24d";
 const FEZ_RED = "#a03028";
 const DARK = "#2b211b";
 
-const DESKTOP_POSITION: [number, number, number] = [-2.7, 0, -3.6];
+const DESKTOP_POSITION: [number, number, number] = [3, 0, -4.4];
 const NARROW_POSITION: [number, number, number] = [0, 0, -4.8];
 const GUIDE_FACING = 0.64;
 const GUIDE_HEIGHT = 1.78;
@@ -418,23 +418,152 @@ class ModelErrorBoundary extends Component<
   }
 }
 
+function useArchGeometry(width: number, height: number) {
+  const geometry = useMemo(() => {
+    const half = width / 2;
+    const shoulder = height * 0.68;
+    const shape = new THREE.Shape();
+    shape.moveTo(-half, 0);
+    shape.lineTo(half, 0);
+    shape.lineTo(half, shoulder);
+    shape.quadraticCurveTo(half, height * 0.9, 0, height);
+    shape.quadraticCurveTo(-half, height * 0.9, -half, shoulder);
+    shape.closePath();
+
+    const result = new THREE.ShapeGeometry(shape, 24);
+    result.computeBoundingBox();
+    const bounds = result.boundingBox;
+    if (bounds) {
+      const positions = result.attributes.position;
+      const uvs = result.attributes.uv;
+      const spanX = bounds.max.x - bounds.min.x;
+      const spanY = bounds.max.y - bounds.min.y;
+      for (let index = 0; index < positions.count; index += 1) {
+        uvs.setXY(
+          index,
+          (positions.getX(index) - bounds.min.x) / spanX,
+          (positions.getY(index) - bounds.min.y) / spanY,
+        );
+      }
+      uvs.needsUpdate = true;
+    }
+    return result;
+  }, [height, width]);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return geometry;
+}
+
+function GuidePortrait({ url, state }: { url: string; state: CharacterState }) {
+  const source = useTexture(url);
+  const texture = useMemo(() => {
+    const clone = source.clone();
+    clone.colorSpace = THREE.SRGBColorSpace;
+    clone.needsUpdate = true;
+    return clone;
+  }, [source]);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  const width = 1.16;
+  const height = 1.72;
+  const portraitGeometry = useArchGeometry(width, height);
+  const frameGeometry = useArchGeometry(width + 0.16, height + 0.14);
+  const group = useRef<THREE.Group>(null);
+
+  useFrame((frame, delta) => {
+    if (!group.current) return;
+    const time = frame.clock.elapsedTime;
+    const speaking = isTalking(state);
+    const listening = state === "listening";
+    const thinking = state === "thinking";
+
+    const bob = Math.sin(time * 1.4) * 0.012 + (speaking ? Math.sin(time * 3.1) * 0.006 : 0);
+    const tilt = speaking
+      ? Math.sin(time * 2.4) * 0.022
+      : listening
+        ? -0.018
+        : Math.sin(time * 0.6) * 0.01;
+    const lean = thinking ? 0.04 : 0;
+
+    group.current.position.y = THREE.MathUtils.damp(group.current.position.y, bob, 4, delta);
+    group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, tilt, 4, delta);
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, lean, 4, delta);
+  });
+
+  const listening = state === "listening";
+  const speaking = isTalking(state);
+
+  return (
+    <group ref={group}>
+      <mesh geometry={frameGeometry} position={[0, 0, -0.02]}>
+        <meshStandardMaterial
+          color="#241a12"
+          roughness={0.5}
+          metalness={0.35}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      <mesh geometry={portraitGeometry} position={[0, 0.04, 0]}>
+        <meshStandardMaterial
+          map={texture}
+          roughness={0.82}
+          metalness={0.04}
+          toneMapped={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      {listening ? (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[0.74, 0.82, 48]} />
+          <meshBasicMaterial color={GOLD} transparent opacity={0.6} side={THREE.DoubleSide} />
+        </mesh>
+      ) : null}
+      {speaking ? (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[0.74, 0.82, 48]} />
+          <meshBasicMaterial color="#7bb58a" transparent opacity={0.55} side={THREE.DoubleSide} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
+function ModelGuide({ state, modelUrl }: { state: CharacterState; modelUrl: string }) {
+  return (
+    <ModelErrorBoundary fallback={<ProceduralGuide state={state} />}>
+      <Suspense fallback={<ProceduralGuide state={state} />}>
+        <GltfGuide url={modelUrl} state={state} />
+      </Suspense>
+    </ModelErrorBoundary>
+  );
+}
+
 export interface GuideAvatarProps {
   state: CharacterState;
   modelUrl: string;
+  portraitUrl?: string | null;
 }
 
-export function GuideAvatar({ state, modelUrl }: GuideAvatarProps) {
+export function GuideAvatar({ state, modelUrl, portraitUrl }: GuideAvatarProps) {
   const aspect = useThree((state) => state.size.width / Math.max(state.size.height, 1));
-  const position = aspect >= 1.3 ? DESKTOP_POSITION : NARROW_POSITION;
+  const position: [number, number, number] =
+    aspect >= 1.3
+      ? [Math.min(DESKTOP_POSITION[0], 2.856 * aspect - 0.86), DESKTOP_POSITION[1], DESKTOP_POSITION[2]]
+      : NARROW_POSITION;
 
   return (
     <group position={position}>
       <SoftShadow />
-      <ModelErrorBoundary fallback={<ProceduralGuide state={state} />}>
-        <Suspense fallback={<ProceduralGuide state={state} />}>
-          <GltfGuide url={modelUrl} state={state} />
-        </Suspense>
-      </ModelErrorBoundary>
+      {portraitUrl ? (
+        <ModelErrorBoundary fallback={<ModelGuide state={state} modelUrl={modelUrl} />}>
+          <Suspense fallback={<ProceduralGuide state={state} />}>
+            <GuidePortrait url={portraitUrl} state={state} />
+          </Suspense>
+        </ModelErrorBoundary>
+      ) : (
+        <ModelGuide state={state} modelUrl={modelUrl} />
+      )}
       <pointLight position={[1.2, 2.4, 1.6]} intensity={3} color="#ffd9a0" distance={7} decay={2} />
       <pointLight
         position={[-1.4, 1.2, -0.6]}

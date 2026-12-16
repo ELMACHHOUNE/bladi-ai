@@ -1,3 +1,4 @@
+import { getCityPhoto } from "@/data/cityPhotos";
 import type { CityEntry } from "@/types";
 
 export interface ExperienceCredit {
@@ -57,4 +58,42 @@ export function hasExperience(cityId: string | null | undefined): boolean {
 
 export function firstExperienceCity(cities: CityEntry[]): CityEntry | null {
   return cities.find((city) => hasExperience(city.id)) ?? null;
+}
+
+const DEMO_MODEL_CREDIT: ExperienceCredit = {
+  label: "Animated Human — Quaternius",
+  url: "https://quaternius.com/packs/animatedman.html",
+  license: "CC0 1.0",
+};
+
+const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
+  label: "HALQA generated demo panorama from city artwork",
+  url: "https://github.com/ELMACHHOUNE/bladi-ai",
+  license: "Project demo asset",
+};
+
+/**
+ * Resolve an experience for any catalog city. Published scenes use their
+ * licensed panorama; the remaining cities get a labelled demo panorama
+ * generated from their own artwork so the immersive picker can switch
+ * between all 25 guides.
+ */
+export function resolveExperienceAsset(
+  cityId: string | null | undefined,
+): ExperienceAsset | null {
+  if (!cityId) return null;
+  const published = getExperienceAsset(cityId);
+  if (published) return published;
+  if (!getCityPhoto(cityId)) return null;
+  const file = cityId.replace(/_/g, "-");
+  return {
+    cityId,
+    panorama: `/panoramas/cities/${file}.jpg`,
+    model: "/models/guides/animated_human.glb",
+    demo: true,
+    credits: {
+      panorama: DEMO_PANORAMA_CREDIT,
+      model: DEMO_MODEL_CREDIT,
+    },
+  };
 }

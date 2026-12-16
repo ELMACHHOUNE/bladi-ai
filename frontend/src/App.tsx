@@ -9,7 +9,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { LoadingScreen, NotFound } from "@/components/BrandScreens";
-import { firstExperienceCity, hasExperience } from "@/data/experiences";
+import { firstExperienceCity } from "@/data/experiences";
 import { useAboutRoute } from "@/hooks/useAboutRoute";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useExperienceRoute } from "@/hooks/useExperienceRoute";
@@ -56,8 +56,7 @@ export default function App() {
 
   const experienceEntry = useMemo<CityEntry | null>(() => {
     if (!experienceCityId || !catalog) return null;
-    const city = catalog.cities.find((item) => item.id === experienceCityId);
-    return city && hasExperience(city.id) ? city : null;
+    return catalog.cities.find((item) => item.id === experienceCityId) ?? null;
   }, [catalog, experienceCityId]);
 
   const experienceDemoCity = useMemo<CityEntry | null>(
@@ -188,10 +187,13 @@ export default function App() {
       {experienceCityId ? (
         <Suspense fallback={<LoadingScreen label={t.experience.loading} />}>
           <Experience
+            key={experienceCityId}
             cityId={experienceCityId}
             entry={experienceEntry}
+            cities={catalog?.cities ?? []}
             catalogLoading={loading}
             health={health}
+            onSelectCity={openExperience}
             onExit={closeExperienceRoute}
             onReturnToChat={(cityId) => {
               closeExperienceRoute();

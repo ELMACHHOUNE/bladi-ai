@@ -4,7 +4,8 @@ import { XR, createXRStore } from "@react-three/xr";
 import { Headset, Loader2 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getExperienceAsset } from "@/data/experiences";
+import { getPortraitAsset } from "@/data/characters";
+import { resolveExperienceAsset } from "@/data/experiences";
 import { useChat } from "@/hooks/useChat";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
@@ -24,8 +25,10 @@ const VOICE_KEY = "halqa.experience.voice";
 interface ExperienceProps {
   cityId: string;
   entry: CityEntry | null;
+  cities: CityEntry[];
   catalogLoading: boolean;
   health: HealthResponse | null;
+  onSelectCity: (cityId: string) => void;
   onExit: () => void;
   onReturnToChat: (cityId: string) => void;
 }
@@ -121,17 +124,22 @@ function ExperienceLoading({ label }: { label: string }) {
 
 function ExperienceView({
   entry,
+  cities,
   health,
+  onSelectCity,
   onExit,
   onReturnToChat,
 }: {
   entry: CityEntry;
+  cities: CityEntry[];
   health: HealthResponse | null;
+  onSelectCity: (cityId: string) => void;
   onExit: () => void;
   onReturnToChat: (cityId: string) => void;
 }) {
   const { language, setLanguage, rtl, t } = useLanguage();
-  const asset = getExperienceAsset(entry.id);
+  const asset = resolveExperienceAsset(entry.id);
+  const portrait = getPortraitAsset(entry.id);
   const chat = useChat({ contextId: entry.id, entry, language });
 
   const persona = entry.persona.name[language];
@@ -415,6 +423,7 @@ function ExperienceView({
               panoramaSrc={asset.panorama}
               panoramaError={t.experience.sceneError}
               modelUrl={asset.model}
+              guidePortrait={portrait?.webp ?? null}
               avatarState={avatarState}
               guideName={persona}
               cityName={city}
@@ -454,6 +463,8 @@ function ExperienceView({
         key={conversationId}
         onNewChat={handleNewChat}
         entry={entry}
+        cities={cities}
+        onSelectCity={onSelectCity}
         health={health}
         messages={chat.messages}
         welcome={welcome}
@@ -527,7 +538,9 @@ export function Experience(props: ExperienceProps) {
     return (
       <ExperienceView
         entry={props.entry}
+        cities={props.cities}
         health={props.health}
+        onSelectCity={props.onSelectCity}
         onExit={onExit}
         onReturnToChat={props.onReturnToChat}
       />

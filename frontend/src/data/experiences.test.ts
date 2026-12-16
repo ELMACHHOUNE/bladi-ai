@@ -1,10 +1,15 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { characterManifest } from "@/data/characters";
 import {
   experienceManifest,
   firstExperienceCity,
   getExperienceAsset,
   hasExperience,
+  resolveExperienceAsset,
 } from "@/data/experiences";
 import type { CityEntry } from "@/types";
 
@@ -43,5 +48,18 @@ describe("experience manifest", () => {
     expect(firstExperienceCity(cities)?.id).toBe("rabat");
     expect(firstExperienceCity([{ id: "fes" }] as CityEntry[])).toBeNull();
     expect(firstExperienceCity([])).toBeNull();
+  });
+
+  it("resolves a demo scene with a committed panorama for all 25 cities", () => {
+    const cityIds = Object.keys(characterManifest);
+
+    expect(cityIds).toHaveLength(25);
+    for (const cityId of cityIds) {
+      const asset = resolveExperienceAsset(cityId);
+      expect(asset?.cityId).toBe(cityId);
+      expect(asset?.panorama).toMatch(/^\/panoramas\/.+\.jpg$/);
+      expect(existsSync(path.join(process.cwd(), "public", asset!.panorama))).toBe(true);
+    }
+    expect(resolveExperienceAsset("unknown-city")).toBeNull();
   });
 });

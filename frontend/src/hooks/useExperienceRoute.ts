@@ -34,7 +34,16 @@ export function useExperienceRoute() {
     if (typeof window === "undefined") return;
     const path = `/experience/${nextCityId}`;
     if (window.location.pathname !== path) {
-      window.history.pushState({ halqaExperience: nextCityId }, "", path);
+      const alreadyInExperience =
+        parseExperiencePath(window.location.pathname) !== null &&
+        typeof window.history.state === "object" &&
+        window.history.state !== null &&
+        "halqaExperience" in window.history.state;
+      if (alreadyInExperience) {
+        window.history.replaceState({ halqaExperience: nextCityId }, "", path);
+      } else {
+        window.history.pushState({ halqaExperience: nextCityId }, "", path);
+      }
     }
     setCityId(nextCityId);
     window.scrollTo({ top: 0, behavior: "auto" });

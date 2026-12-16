@@ -162,7 +162,7 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
                   <circle cx="49" cy="31" r="3" fill="#ff6363" />
                 </svg>
               </span>
-              <span className="guide-pass__label" dir="ltr">VR · 360°</span>
+              <span className="guide-pass__label text-center" dir="ltr">VR · 360°</span>
               <span className="guide-pass__icon"><ArrowUpRight /></span>
             </span>
           </motion.span>
