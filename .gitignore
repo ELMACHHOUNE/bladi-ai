@@ -23,6 +23,7 @@ dist/
 dist-ssr/
 coverage/
 *.local
+.vercel
 
 # Test artifacts
 playwright-report/

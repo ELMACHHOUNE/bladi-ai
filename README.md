@@ -370,13 +370,14 @@ The production build prints a >500 kB chunk warning now that the WebXR scene is 
 
 ## Deployment (frontend and backend separately)
 
-The frontend (Vercel static build) and backend (long-running Python web service) are deployed independently. Do not deploy the FastAPI API as a static Vercel project: it needs SSE streaming and the in-memory rate limiter, so use a Python web host such as Render, Railway, Fly.io, or a VPS.
+The frontend (Vercel static build) and backend are deployed independently. The FastAPI backend can run as a Vercel FastAPI function (SSE streaming is supported) or on a long-running Python host such as Render, Railway, Fly.io, or a VPS.
 
 ### Backend
 
 - Root directory: `backend` (or use the included `render.yaml` Blueprint from the repo root).
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (also in `backend/Procfile`)
+- On a long-running host: build command `pip install -r requirements.txt`; start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (also in `backend/Procfile`).
+- On Vercel: choose Root Directory `backend` and Framework Preset `FastAPI`. No custom install or build command is needed; Vercel installs dependencies from `backend/pyproject.toml` (falling back to `requirements.txt`), so both files must list the same packages. Set the environment variables below in Vercel Project Settings; a local `backend/.env` is gitignored and is not deployed.
+- `backend/vercel.json` sets `maxDuration: 60` for the `app/main.py` function so streamed answers have time to finish.
 - Health check: `/api/health`
 - Python 3.11+.
 
@@ -384,7 +385,7 @@ Required production environment variables:
 
 | Variable | Value |
 | --- | --- |
-| `OPENROUTER_API_KEY` | Your server-side OpenRouter key (never exposed to Vercel) |
+| `OPENROUTER_API_KEY` | Your server-side OpenRouter key (never exposed to the frontend) |
 | `OPENROUTER_MODEL` | Exact available model ID from OpenRouter |
 | `MOCK_LLM` | `false` |
 | `APP_URL` | Your deployed frontend URL, e.g. `https://halqa-ai-one.vercel.app` |
