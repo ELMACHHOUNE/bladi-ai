@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.main import create_app
 
-VERCEL_ORIGIN = "https://halqa-ai-one.vercel.app"
+VERCEL_ORIGIN = "https://bladi-ai.vercel.app"
 
 
 @pytest.fixture()
@@ -78,8 +78,8 @@ def test_cors_rejects_unlisted_origin(cors_client: Callable[..., TestClient]) ->
 def test_cors_origin_regex_matches_vercel_preview_domains(
     cors_client: Callable[..., TestClient],
 ) -> None:
-    preview_origin = "https://halqa-ai-one-git-feature-team.vercel.app"
-    with cors_client("", r"https://halqa-ai-one-[a-z0-9-]+\.vercel\.app") as client:
+    preview_origin = "https://bladi-ai-git-feature-team.vercel.app"
+    with cors_client("", r"https://bladi-ai-[a-z0-9-]+\.vercel\.app") as client:
         allowed = client.options(
             "/api/chat",
             headers={
@@ -90,7 +90,7 @@ def test_cors_origin_regex_matches_vercel_preview_domains(
         rejected = client.options(
             "/api/chat",
             headers={
-                "Origin": "https://halqa-ai-one-git-feature-team.vercel.app.evil.com",
+                "Origin": "https://bladi-ai-git-feature-team.vercel.app.evil.com",
                 "Access-Control-Request-Method": "POST",
             },
         )

@@ -1,4 +1,4 @@
-"""Models describing the canonical HALQA city catalog."""
+"""Models describing the canonical BLADI city catalog."""
 
 from __future__ import annotations
 

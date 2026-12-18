@@ -102,13 +102,32 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
             </p>
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-1.5 font-sans text-[0.56rem] uppercase tracking-[0.14em] text-foreground/35 sm:flex-row sm:gap-3">
-            <p>{t.footer.copyright}</p>
-            <span
-              aria-hidden="true"
-              className="hidden size-1 rounded-full bg-foreground/20 sm:block"
-            />
-            <p>{t.footer.version}</p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-2.5 font-sans text-[0.56rem] uppercase tracking-[0.14em] text-foreground/35">
+            <div className="flex flex-col items-center justify-center gap-1.5 sm:flex-row sm:gap-3">
+              <p>{t.footer.copyright}</p>
+              <span
+                aria-hidden="true"
+                className="hidden size-1 rounded-full bg-foreground/20 sm:block"
+              />
+              <p>{t.footer.version}</p>
+            </div>
+            <p
+              dir="ltr"
+              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.58rem] text-foreground/55"
+            >
+              <span>© 2026 Elmachhoune</span>
+              <span aria-hidden="true" className="text-terracotta/50">
+                ·
+              </span>
+              <a
+                href="https://www.elmachhoune.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold tracking-[0.1em] text-foreground/75 underline decoration-saffron/60 underline-offset-4 transition-colors hover:text-terracotta"
+              >
+                www.elmachhoune.me
+              </a>
+            </p>
           </div>
 
           <div aria-hidden="true" className="mt-10 flex w-full items-center gap-3 text-saffron/80">

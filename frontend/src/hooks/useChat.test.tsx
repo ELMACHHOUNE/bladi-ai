@@ -174,7 +174,7 @@ describe("useChat", () => {
 
   it("reset clears only the active city history", async () => {
     window.localStorage.setItem(
-      "halqa.history.v1.rabat",
+      "bladi.history.v1.rabat",
       JSON.stringify({ version: 1, contextId: "rabat", updatedAt: 1, messages: [] }),
     );
 

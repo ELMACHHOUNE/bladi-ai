@@ -1,4 +1,4 @@
-# HALQA (الحلقة) — Moroccan City AI Guide — Master Build Prompt
+# BLADI (بلادي) — Moroccan City AI Guide — Master Build Prompt
 
 You are a senior full-stack engineer. Build the complete project described below, end to end, in this repository. Work step by step, run the code to verify each step, and fix errors before moving on. At the end, give me exact commands to run everything.
 
@@ -8,7 +8,7 @@ Treat this file as the product specification. First inspect the repository, exis
 
 ## 1. Product vision
 
-**Halqa** is an interactive web app where visitors explore Morocco through an illustrated map. Each city is represented by a 2D Moroccan character placed at the city's real location on the map. The visitor clicks a character, the character greets them in a chat panel, and the visitor can ask anything about that city (history, food, sights, culture, transport, best time to visit, local tips). Answers come from an LLM through the OpenRouter API, speaking in the voice of the local character.
+**Bladi** is an interactive web app where visitors explore Morocco through an illustrated map. Each city is represented by a 2D Moroccan character placed at the city's real location on the map. The visitor clicks a character, the character greets them in a chat panel, and the visitor can ask anything about that city (history, food, sights, culture, transport, best time to visit, local tips). Answers come from an LLM through the OpenRouter API, speaking in the voice of the local character.
 
 ## 2. Tech stack (mandatory)
 
@@ -16,7 +16,7 @@ Treat this file as the product specification. First inspect the repository, exis
 
 - Python 3.11+, **FastAPI**, Uvicorn, Pydantic v2, `httpx` (async), `python-dotenv` / `pydantic-settings`
 - OpenRouter API (`https://openrouter.ai/api/v1/chat/completions`, OpenAI-compatible), with **streaming (SSE)**
-- All secrets in `backend/.env` (create `.env.example`, add `.env` to `.gitignore`). Variables: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (required configurable model ID; document how to select an available model in OpenRouter, do not hardcode an unverified free model), `ALLOWED_ORIGINS`, `APP_URL`, `APP_NAME=Halqa`
+- All secrets in `backend/.env` (create `.env.example`, add `.env` to `.gitignore`). Variables: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (required configurable model ID; document how to select an available model in OpenRouter, do not hardcode an unverified free model), `ALLOWED_ORIGINS`, `APP_URL`, `APP_NAME=Bladi`
 - The API key must NEVER reach the browser and must never use a `VITE_` prefix.
 
 **Frontend** (`/frontend`)
@@ -32,7 +32,7 @@ Treat this file as the product specification. First inspect the repository, exis
 
 - `map-maroc.svg` (Morocco map) is in the project root or `/frontend/src/assets`. Move it to `frontend/src/assets/map-maroc.svg` if needed.
 - Preferred character asset names in `/frontend/public/characters/` (inspect actual files first; these are expected names, not guaranteed existing files): `marrakech.svg`, `fes.svg`, `rabat.svg`, `tanger.svg`, `tetouan.svg` (viewBox 400x560, transparent background, each with a zellij-patterned arch).
-- Do NOT redraw these. Use them as provided. Support SVG, PNG and WebP through a configurable asset manifest. Locate the previously generated main male guide and five city portraits if present; map actual filenames explicitly. Use a main `halqa-guide` asset for the general assistant and generic city conversations. If missing, show a deliberate local fallback and document the expected filename. Never silently substitute unrelated artwork. For all other cities use a generic guide avatar built from `lucide-react` icons or a small zellij-styled marker (and make it trivial to drop in a new `<city>.svg` later).
+- Do NOT redraw these. Use them as provided. Support SVG, PNG and WebP through a configurable asset manifest. Locate the previously generated main male guide and five city portraits if present; map actual filenames explicitly. Use a main `bladi-guide` asset for the general assistant and generic city conversations. If missing, show a deliberate local fallback and document the expected filename. Never silently substitute unrelated artwork. For all other cities use a generic guide avatar built from `lucide-react` icons or a small zellij-styled marker (and make it trivial to drop in a new `<city>.svg` later).
 
 ## 4. Home page (hero) — full screen map
 
@@ -43,7 +43,7 @@ Treat this file as the product specification. First inspect the repository, exis
 - **Characters with images (5):** Marrakech, Fes, Rabat, Tanger, Tetouan. Show the character image (~70–110 px tall, scaled responsively) anchored at the city's location with a small pin/pulse ring at its feet, a name label, and a hover effect (lift, glow, little wave). Clicking opens the chat.
 - **All other cities as dots** (so the map shows most of Morocco): Casablanca, Agadir, Meknes, Chefchaouen, Essaouira, Ouarzazate, Oujda, Laayoune, Dakhla, Errachidia, Merzouga, Al Hoceima, Nador, Kenitra, El Jadida, Safi, Beni Mellal, Ifrane, Taza, Tiznit. Each is a pulsing marker with a tooltip; clicking opens the same chat with a generic guide. Include the lat/lng:
   Marrakech 31.63,-8.00 · Fes 34.03,-5.00 · Rabat 34.02,-6.84 · Tanger 35.77,-5.80 · Tetouan 35.57,-5.37 · Casablanca 33.57,-7.59 · Agadir 30.43,-9.60 · Meknes 33.89,-5.55 · Chefchaouen 35.17,-5.27 · Essaouira 31.51,-9.77 · Ouarzazate 30.92,-6.89 · Oujda 34.68,-1.91 · Laayoune 27.15,-13.20 · Dakhla 23.68,-15.96 · Errachidia 31.93,-4.43 · Merzouga 31.10,-4.01 · Al Hoceima 35.25,-3.94 · Nador 35.17,-2.93 · Kenitra 34.26,-6.58 · El Jadida 33.23,-8.50 · Safi 32.30,-9.24 · Beni Mellal 32.34,-6.36 · Ifrane 33.53,-5.11 · Taza 34.21,-4.01 · Tiznit 29.70,-9.73
-- Hero overlay: project name **Halqa**, short tagline ("Every city has a story. Ask it."), a language switcher (EN / FR / AR / Darija) and a subtle search/command box ("Find a city") using shadcn `Command`. Keep the map the star of the screen.
+- Hero overlay: project name **Bladi**, short tagline ("Every city has a story. Ask it."), a language switcher (EN / FR / AR / Darija) and a subtle search/command box ("Find a city") using shadcn `Command`. Keep the map the star of the screen.
 - Below the hero (normal scroll): "How it works" (3 steps), a grid of the featured cities, and a footer.
 
 ## 5. Visual identity — Moroccan / zellij
@@ -89,7 +89,7 @@ Build the system prompt per city from `cities.json`:
 ## 8. Project structure and quality
 
 ```
-halqa/
+bladi/
   backend/   (FastAPI app, requirements.txt, .env.example, README)
   frontend/  (Vite React TS app)
   README.md  (setup, env vars, run commands, architecture, how to add a city)
@@ -104,7 +104,7 @@ halqa/
 
 ### Art direction and layout
 
-Build a distinctive editorial tourism experience, not a generic SaaS dashboard. On desktop use a compact floating header, a left editorial introduction with a large serif headline, the supplied map as the dominant central/right visual, and the main guide as a restrained interactive companion. Keep the entire map visible, with intentional negative space. Use cream backgrounds, ink text, zellij-blue primary actions, terracotta accents and subtle architectural motifs. Avoid excessive gradients, glass cards, neon effects, large shadows and competing animations. Use a local geometric eight-point zellij SVG pattern as a decorative watermark, not an image overlay on readable text. Create a HALQA wordmark with Arabic lettering and a simple geometric emblem. On mobile prioritize map usability and city search over decorative elements; avoid horizontal page overflow. Use responsive layouts at 360, 390, 768, 1024 and 1440 px. The below-hero sections should be editorial, compact and visually consistent.
+Build a distinctive editorial tourism experience, not a generic SaaS dashboard. On desktop use a compact floating header, a left editorial introduction with a large serif headline, the supplied map as the dominant central/right visual, and the main guide as a restrained interactive companion. Keep the entire map visible, with intentional negative space. Use cream backgrounds, ink text, zellij-blue primary actions, terracotta accents and subtle architectural motifs. Avoid excessive gradients, glass cards, neon effects, large shadows and competing animations. Use a local geometric eight-point zellij SVG pattern as a decorative watermark, not an image overlay on readable text. Create a BLADI wordmark with Arabic lettering and a simple geometric emblem. On mobile prioritize map usability and city search over decorative elements; avoid horizontal page overflow. Use responsive layouts at 360, 390, 768, 1024 and 1440 px. The below-hero sections should be editorial, compact and visually consistent.
 
 Use shadcn for Dialog/Sheet, Command, Button, Tooltip and accessible controls; choose one useful effect from each of 21st.dev, Aceternity UI and React Bits where compatible. Verify actual source and license before integrating. Copy supported registry components into the project when appropriate, rather than assuming each library is an npm package. Do not add redundant animation engines. Record selected components and their origins in README. Use Lucide React for interface icons, never emoji as icon substitutes.
 

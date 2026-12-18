@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: halqa-api
+    name: bladi-ai-backend
     runtime: python
     plan: free
     rootDir: backend
@@ -17,12 +17,12 @@ services:
       - key: WEB_SEARCH_ENABLED
         value: "true"
       - key: APP_NAME
-        value: Halqa
+        value: Bladi
       - key: APP_URL
-        value: https://halqa-ai-one.vercel.app
+        value: https://bladi-ai.vercel.app
       - key: ALLOWED_ORIGINS
-        value: https://halqa-ai-one.vercel.app
+        value: https://bladi-ai.vercel.app
       - key: ALLOWED_ORIGIN_REGEX
-        value: https://halqa-ai-one-[a-z0-9-]+\.vercel\.app
+        value: https://bladi-ai-[a-z0-9-]+\.vercel\.app
       - key: TRUST_PROXY_HEADERS
         value: "true"

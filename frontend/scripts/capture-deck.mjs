@@ -2,13 +2,13 @@ import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const base = process.env.HALQA_URL ?? "http://127.0.0.1:5173";
+const base = process.env.BLADI_URL ?? "http://127.0.0.1:5173";
 const outDir = path.resolve("screenshots");
 await mkdir(outDir, { recursive: true });
 
 const browser = await chromium.launch({
   executablePath:
-    process.env.HALQA_CHROME ||
+    process.env.BLADI_CHROME ||
     "C:\\Users\\LenOvo\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
 });
 
@@ -78,7 +78,7 @@ async function newPage(viewport, init) {
 
 {
   const { context, page } = await newPage({ width: 1600, height: 900 }, () => {
-    localStorage.setItem("halqa.language", "ar");
+    localStorage.setItem("bladi.language", "ar");
   });
   await page.screenshot({ path: path.join(outDir, "deck-rtl-1600.png") });
   await context.close();
@@ -86,7 +86,7 @@ async function newPage(viewport, init) {
 
 {
   const { context, page } = await newPage({ width: 1600, height: 900 }, () => {
-    localStorage.setItem("halqa.theme", "dark");
+    localStorage.setItem("bladi.theme", "dark");
   });
   await page.screenshot({ path: path.join(outDir, "deck-dark-1600.png") });
   await context.close();

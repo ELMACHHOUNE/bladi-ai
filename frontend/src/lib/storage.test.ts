@@ -77,17 +77,17 @@ describe("conversation storage", () => {
   });
 
   it("ignores corrupt or foreign payloads", () => {
-    window.localStorage.setItem("halqa.history.v1.fes", "not-json");
+    window.localStorage.setItem("bladi.history.v1.fes", "not-json");
     expect(loadHistory("fes")).toEqual([]);
 
     window.localStorage.setItem(
-      "halqa.history.v1.fes",
+      "bladi.history.v1.fes",
       JSON.stringify({ version: 99, contextId: "fes", messages: [] }),
     );
     expect(loadHistory("fes")).toEqual([]);
 
     window.localStorage.setItem(
-      "halqa.history.v1.fes",
+      "bladi.history.v1.fes",
       JSON.stringify({
         version: 1,
         contextId: "rabat",
@@ -102,7 +102,7 @@ describe("conversation storage", () => {
       message({ role: "assistant", content: "   ", status: "interrupted" }),
     ]);
     expect(loadHistory("fes")).toEqual([]);
-    expect(window.localStorage.getItem("halqa.history.v1.fes")).toBeNull();
+    expect(window.localStorage.getItem("bladi.history.v1.fes")).toBeNull();
   });
 
   it("keeps recent exchanges within the API character budget without deleting earlier answers", () => {

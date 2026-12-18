@@ -1,4 +1,4 @@
-"""HALQA FastAPI application entry point."""
+"""BLADI FastAPI application entry point."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("halqa")
+logger = logging.getLogger("bladi")
 
 
 def _error_response(status_code: int, code: str, message: str, **extra: object) -> JSONResponse:
@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.http_client = client
         app.state.settings = settings
         logger.info(
-            "HALQA %s started in %s mode (model configured: %s)",
+            "BLADI %s started in %s mode (model configured: %s)",
             __version__,
             settings.runtime_mode,
             settings.has_openrouter_credentials,
@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="HALQA API",
+        title="BLADI API",
         version=__version__,
         description="Moroccan city AI guides with streamed OpenRouter answers.",
         lifespan=lifespan,

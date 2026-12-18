@@ -10,7 +10,7 @@ import {
 
 import type { Theme } from "@/types";
 
-const THEME_KEY = "halqa.theme";
+const THEME_KEY = "bladi.theme";
 
 interface ThemeContextValue {
   theme: Theme;

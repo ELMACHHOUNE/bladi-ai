@@ -18,8 +18,8 @@ import type { CityEntry, HealthResponse, VoiceGender } from "@/types";
 import { ExperienceHUD } from "./ExperienceHUD";
 import { ExperienceScene } from "./ExperienceScene";
 
-const MUTED_KEY = "halqa.experience.muted";
-const VOICE_KEY = "halqa.experience.voice";
+const MUTED_KEY = "bladi.experience.muted";
+const VOICE_KEY = "bladi.experience.voice";
 
 interface ExperienceProps {
   cityId: string;

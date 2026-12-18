@@ -21,7 +21,7 @@ const en = {
     featured: "Featured",
   },
   nav: {
-    home: "HALQA home",
+    home: "BLADI home",
     cities: "Cities",
     about: "About",
     find: "Find a city",
@@ -39,10 +39,10 @@ const en = {
     folder: "City guides",
     folderHint: "Open to choose a city",
     description:
-      "HALQA is a circle of fictional local guides. Choose a place on the map, meet its voice, and ask about the history, food, crafts and small details that make Morocco feel close.",
-    start: "Start with Halqa",
+      "BLADI is a circle of fictional local guides. Choose a place on the map, meet its voice, and ask about the history, food, crafts and small details that make Morocco feel close.",
+    start: "Start with Bladi",
     guideEyebrow: "Your host",
-    guideTitle: "Salam, I'm Halqa.",
+    guideTitle: "Salam, I'm Bladi.",
     guideBody: "Ask me where to begin, or choose a city on the map.",
     guideHead: "AI guide",
     guideCta: "Open the Morocco guide",
@@ -104,11 +104,11 @@ const en = {
     trust: "Trust",
     disclosureTitle: "A note on the guides",
     disclosure:
-      "HALQA guides are fictional AI characters, not real residents or licensed tour guides. They can be wrong. Verify prices, hours, transport and access locally.",
+      "BLADI guides are fictional AI characters, not real residents or licensed tour guides. They can be wrong. Verify prices, hours, transport and access locally.",
     language: "Language",
     theme: "Theme",
     backToTop: "Back to top",
-    copyright: "HALQA — a fictional circle of Moroccan guides.",
+    copyright: "BLADI — a fictional circle of Moroccan guides.",
     sourceNote:
       "Featured city facts use verified official sources where available. Other entries are marked curated or unverified.",
     version: "Prototype · 2026",
@@ -169,7 +169,7 @@ const en = {
       "Good question — let's walk.",
       "Mint tea first, then the medina?",
     ],
-    mainLabel: "Halqa, your host",
+    mainLabel: "Bladi, your host",
   },
   experience: {
     start: "Start immersive experience",
@@ -263,14 +263,14 @@ const en = {
     preview: "Preview mode is on. A live answer needs an OpenRouter key.",
   },
   about: {
-    brand: "HALQA",
+    brand: "BLADI",
     place: "Morocco · 25 cities",
     back: "Back to the map",
     openingKicker: "A living atlas of Morocco",
     openingTitle: "Salam, traveller.",
     noteNumber: "01 / The invitation",
     noteText:
-      "HALQA is a circle of fictional local guides — one voice for each of twenty-five Moroccan destinations.",
+      "BLADI is a circle of fictional local guides — one voice for each of twenty-five Moroccan destinations.",
     statement: ["One map.", "One voice", "for every place."],
     brandNote: "02 / The guides",
     targetKicker: "03 / The destination",
@@ -281,7 +281,7 @@ const en = {
     houseTitleBefore: "A small ",
     houseTitleItalic: "circle.",
     houseText:
-      "HALQA is not a booking funnel or a top-ten list. It is a quiet place to meet a place: pick a city on the map, meet its fictional guide, and ask about the history, food, crafts and small details that make Morocco feel close.",
+      "BLADI is not a booking funnel or a top-ten list. It is a quiet place to meet a place: pick a city on the map, meet its fictional guide, and ask about the history, food, crafts and small details that make Morocco feel close.",
     sceneNote:
       "The opening scene is a licensed CC0 demonstration alley, not a photograph of a specific city. The immersive view follows the same principle: honest, clearly labelled and open to explore.",
     facts: [
@@ -314,7 +314,7 @@ const en = {
       },
     ],
     disclaimer:
-      "HALQA guides are fictional AI voices, not licensed tour guides. Answers are AI-generated; verify practical details locally.",
+      "BLADI guides are fictional AI voices, not licensed tour guides. Answers are AI-generated; verify practical details locally.",
   },
 };
 
@@ -341,7 +341,7 @@ const fr: Dictionary = {
     featured: "À la une",
   },
   nav: {
-    home: "Accueil HALQA",
+    home: "Accueil BLADI",
     cities: "Villes",
     about: "À propos",
     find: "Trouver une ville",
@@ -359,10 +359,10 @@ const fr: Dictionary = {
     folder: "Guides locaux",
     folderHint: "Ouvrez pour choisir une ville",
     description:
-      "HALQA est un cercle de guides locaux fictifs. Choisissez un lieu sur la carte, rencontrez sa voix et interrogez son histoire, sa cuisine, ses artisanats et les détails qui rendent le Maroc proche.",
-    start: "Commencer avec Halqa",
+      "BLADI est un cercle de guides locaux fictifs. Choisissez un lieu sur la carte, rencontrez sa voix et interrogez son histoire, sa cuisine, ses artisanats et les détails qui rendent le Maroc proche.",
+    start: "Commencer avec Bladi",
     guideEyebrow: "Votre hôte",
-    guideTitle: "Salam, je suis Halqa.",
+    guideTitle: "Salam, je suis Bladi.",
     guideBody: "Demandez-moi par où commencer, ou choisissez une ville sur la carte.",
     guideHead: "Guide IA",
     guideCta: "Ouvrir le guide du Maroc",
@@ -425,11 +425,11 @@ const fr: Dictionary = {
     trust: "Confiance",
     disclosureTitle: "À propos des guides",
     disclosure:
-      "Les guides HALQA sont des personnages IA fictifs, pas des habitants réels ni des guides agréés. Ils peuvent se tromper. Vérifiez prix, horaires, transports et accès sur place.",
+      "Les guides BLADI sont des personnages IA fictifs, pas des habitants réels ni des guides agréés. Ils peuvent se tromper. Vérifiez prix, horaires, transports et accès sur place.",
     language: "Langue",
     theme: "Thème",
     backToTop: "Haut de page",
-    copyright: "HALQA — un cercle fictif de guides marocains.",
+    copyright: "BLADI — un cercle fictif de guides marocains.",
     sourceNote:
       "Les faits des villes à la une s'appuient sur des sources officielles vérifiées lorsque disponibles. Les autres entrées sont marquées curatées ou non vérifiées.",
     version: "Prototype · 2026",
@@ -491,7 +491,7 @@ const fr: Dictionary = {
       "Bonne question — marchons.",
       "Thé à la menthe d'abord, puis la médina ?",
     ],
-    mainLabel: "Halqa, votre hôte",
+    mainLabel: "Bladi, votre hôte",
   },
   experience: {
     start: "Lancer l'expérience immersive",
@@ -591,14 +591,14 @@ const fr: Dictionary = {
     preview: "Le mode aperçu est actif. Une réponse en direct nécessite une clé OpenRouter.",
   },
   about: {
-    brand: "HALQA",
+    brand: "BLADI",
     place: "Maroc · 25 villes",
     back: "Retour à la carte",
     openingKicker: "Un atlas vivant du Maroc",
     openingTitle: "Salam, voyageur.",
     noteNumber: "01 / L'invitation",
     noteText:
-      "HALQA est un cercle de guides locaux fictifs — une voix pour chacune des vingt-cinq destinations marocaines.",
+      "BLADI est un cercle de guides locaux fictifs — une voix pour chacune des vingt-cinq destinations marocaines.",
     statement: ["Une carte.", "Une voix", "pour chaque lieu."],
     brandNote: "02 / Les guides",
     targetKicker: "03 / La destination",
@@ -609,7 +609,7 @@ const fr: Dictionary = {
     houseTitleBefore: "Un petit ",
     houseTitleItalic: "cercle.",
     houseText:
-      "HALQA n'est ni un tunnel de réservation ni un top dix. C'est un endroit calme pour rencontrer un lieu : choisissez une ville sur la carte, rencontrez son guide fictif, et interrogez-vous sur l'histoire, la cuisine, l'artisanat et les petits détails qui rendent le Maroc proche.",
+      "BLADI n'est ni un tunnel de réservation ni un top dix. C'est un endroit calme pour rencontrer un lieu : choisissez une ville sur la carte, rencontrez son guide fictif, et interrogez-vous sur l'histoire, la cuisine, l'artisanat et les petits détails qui rendent le Maroc proche.",
     sceneNote:
       "La scène d'ouverture est une ruelle de démonstration sous licence CC0, et non la photographie d'une ville précise. La vue immersive suit le même principe : honnête, clairement étiquetée et ouverte à l'exploration.",
     facts: [
@@ -642,7 +642,7 @@ const fr: Dictionary = {
       },
     ],
     disclaimer:
-      "Les guides HALQA sont des voix d'IA fictives, et non des guides touristiques agréés. Les réponses sont générées par IA ; vérifiez les détails pratiques sur place.",
+      "Les guides BLADI sont des voix d'IA fictives, et non des guides touristiques agréés. Les réponses sont générées par IA ; vérifiez les détails pratiques sur place.",
   },
 };
 
@@ -667,7 +667,7 @@ const ar: Dictionary = {
     featured: "مختارة",
   },
   nav: {
-    home: "الصفحة الرئيسية لحلقة",
+    home: "الصفحة الرئيسية لبلادي",
     cities: "المدن",
     about: "حول",
     find: "ابحث عن مدينة",
@@ -685,10 +685,10 @@ const ar: Dictionary = {
     folder: "مرشدو المدن",
     folderHint: "افتح المجلد لاختيار مدينة",
     description:
-      "حلقة دائرة من المرشدين المحليين الخياليين. اختر مكانًا على الخريطة، قابل صوته، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريبًا.",
-    start: "ابدأ مع حلقة",
+      "بلادي دائرة من المرشدين المحليين الخياليين. اختر مكانًا على الخريطة، قابل صوته، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريبًا.",
+    start: "ابدأ مع بلادي",
     guideEyebrow: "مضيفك",
-    guideTitle: "سلام، أنا حلقة.",
+    guideTitle: "سلام، أنا بلادي.",
     guideBody: "اسألني من أين تبدأ، أو اختر مدينة على الخريطة.",
     guideHead: "مرشد ذكي",
     guideCta: "افتح دليل المغرب",
@@ -749,11 +749,11 @@ const ar: Dictionary = {
     trust: "الثقة",
     disclosureTitle: "ملاحظة عن المرشدين",
     disclosure:
-      "مرشدو حلقة شخصيات ذكاء اصطناعي خيالية، ليسوا سكانًا حقيقيين ولا مرشدين سياحيين مرخّصين. قد يخطئون. تحقق من الأسعار والمواعيد والنقل والوصول محليًا.",
+      "مرشدو بلادي شخصيات ذكاء اصطناعي خيالية، ليسوا سكانًا حقيقيين ولا مرشدين سياحيين مرخّصين. قد يخطئون. تحقق من الأسعار والمواعيد والنقل والوصول محليًا.",
     language: "اللغة",
     theme: "المظهر",
     backToTop: "إلى الأعلى",
-    copyright: "حلقة — دائرة خيالية من المرشدين المغاربة.",
+    copyright: "بلادي — دائرة خيالية من المرشدين المغاربة.",
     sourceNote:
       "تعتمد معلومات مدن الوجهات المختارة على مصادر رسمية موثّقة حيث تتوفر. المدخلات الأخرى موسومة كمنسّقة أو غير متحقق منها.",
     version: "نموذج أولي · 2026",
@@ -813,7 +813,7 @@ const ar: Dictionary = {
       "سؤال جيد — لنتمشَّ.",
       "أتاي أولًا، ثم المدينة؟",
     ],
-    mainLabel: "حلقة، مضيفك",
+    mainLabel: "بلادي، مضيفك",
   },
   experience: {
     start: "ابدأ التجربة الغامرة",
@@ -902,14 +902,14 @@ const ar: Dictionary = {
     preview: "وضع المعاينة مفعّل. الإجابة المباشرة تحتاج مفتاح OpenRouter.",
   },
   about: {
-    brand: "HALQA",
+    brand: "BLADI",
     place: "المغرب · 25 مدينة",
     back: "العودة إلى الخريطة",
     openingKicker: "أطلس حيّ للمغرب",
     openingTitle: "سلام يا مسافر.",
     noteNumber: "01 / الدعوة",
     noteText:
-      "حلقة دائرة من المرشدين المحليين الخياليين — صوت واحد لكل واحدة من خمس وعشرين وجهة مغربية.",
+      "بلادي دائرة من المرشدين المحليين الخياليين — صوت واحد لكل واحدة من خمس وعشرين وجهة مغربية.",
     statement: ["خريطة واحدة.", "صوت واحد", "لكل مكان."],
     brandNote: "02 / المرشدون",
     targetKicker: "03 / الوجهة",
@@ -920,7 +920,7 @@ const ar: Dictionary = {
     houseTitleBefore: "دائرة ",
     houseTitleItalic: "صغيرة.",
     houseText:
-      "حلقة ليست قمع حجز ولا قائمة أفضل عشرة. إنها مكان هادئ للقاء بمكان: اختر مدينة على الخريطة، قابل مرشدها الخيالي، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريباً.",
+      "بلادي ليست قمع حجز ولا قائمة أفضل عشرة. إنها مكان هادئ للقاء بمكان: اختر مدينة على الخريطة، قابل مرشدها الخيالي، واسأل عن التاريخ والطعام والحرف والتفاصيل الصغيرة التي تجعل المغرب قريباً.",
     sceneNote:
       "مشهد الافتتاح زقاق عرض مرخّص بموجب CC0، وليس صورة لمدينة محددة. تتبع التجربة الغامرة المبدأ نفسه: صادقة وموثّقة بوضوح ومفتوحة للاستكشاف.",
     facts: [
@@ -953,7 +953,7 @@ const ar: Dictionary = {
       },
     ],
     disclaimer:
-      "مرشدو حلقة أصوات ذكاء اصطناعي خيالية، وليسوا مرشدين سياحيين مرخّصين. الإجابات مولّدة بالذكاء الاصطناعي؛ تحقّق من التفاصيل العملية محلياً.",
+      "مرشدو بلادي أصوات ذكاء اصطناعي خيالية، وليسوا مرشدين سياحيين مرخّصين. الإجابات مولّدة بالذكاء الاصطناعي؛ تحقّق من التفاصيل العملية محلياً.",
   },
 };
 
@@ -978,9 +978,9 @@ const darija: Dictionary = {
     featured: "Mokhtara",
   },
   nav: {
-    home: "HALQA l loul",
+    home: "BLADI l loul",
     cities: "Lmdon",
-    about: "3la HALQA",
+    about: "3la BLADI",
     find: "Qelleb 3la mdina",
     skip: "Sir l lkharita",
   },
@@ -996,10 +996,10 @@ const darija: Dictionary = {
     folder: "Dlil lmdon",
     folderHint: "7ell bach tkhtar mdina",
     description:
-      "HALQA hwa da2ira dyal dliks khayaliyin men lmdon lmaghribiya. Khtar blasa f lkharita, t3aref 3la sout'ha, w suwwel 3la tarix, makla, snay3 w tfasil li katkhelli lmaghrib qrib.",
-    start: "Bda m3a Halqa",
+      "BLADI hwa da2ira dyal dliks khayaliyin men lmdon lmaghribiya. Khtar blasa f lkharita, t3aref 3la sout'ha, w suwwel 3la tarix, makla, snay3 w tfasil li katkhelli lmaghrib qrib.",
+    start: "Bda m3a Bladi",
     guideEyebrow: "Moudif dyalek",
-    guideTitle: "Salam, ana Halqa.",
+    guideTitle: "Salam, ana Bladi.",
     guideBody: "Suwwelni fin tbda, wla khtar mdina f lkharita.",
     guideHead: "Morshid AI",
     guideCta: "Ftah dlik dyal lmaghrib",
@@ -1062,11 +1062,11 @@ const darija: Dictionary = {
     trust: "Tiqa",
     disclosureTitle: "Mola7ada 3la dliks",
     disclosure:
-      "Dliks dyal HALQA chakhsiyat AI khayaliyin, machi nas 7a9i9iyin wla guides mrekhsin. Y9edro yghlto. T2akked men l2atman, lw9t, transport w lwosoul f blasa.",
+      "Dliks dyal BLADI chakhsiyat AI khayaliyin, machi nas 7a9i9iyin wla guides mrekhsin. Y9edro yghlto. T2akked men l2atman, lw9t, transport w lwosoul f blasa.",
     language: "Logha",
     theme: "Mode",
     backToTop: "L lfou9",
-    copyright: "HALQA — da2ira khayaliya dyal dliks maghribiyin.",
+    copyright: "BLADI — da2ira khayaliya dyal dliks maghribiyin.",
     sourceNote:
       "Lmdon featured kaystfado men msader rasmiyin m2akkdin melli kaynin. Lb9iya m3allmin b mnejjem wla m7taj t2akkod.",
     version: "Prototype · 2026",
@@ -1125,7 +1125,7 @@ const darija: Dictionary = {
       "So2al mzyan — yallah ntemchaw.",
       "Atay lwel, mn be3d lmdina?",
     ],
-    mainLabel: "Halqa, moudif dyalek",
+    mainLabel: "Bladi, moudif dyalek",
   },
   experience: {
     start: "Bda tajriba immersive",
@@ -1216,14 +1216,14 @@ const darija: Dictionary = {
     preview: "Mode aperçu khdam. Live b mfta7 OpenRouter.",
   },
   about: {
-    brand: "HALQA",
+    brand: "BLADI",
     place: "Lmghrib · 25 mdina",
     back: "Rje3 l lkharita",
     openingKicker: "Atlas 7ay dyal Lmghrib",
     openingTitle: "Salam a msafer.",
     noteNumber: "01 / L3arda",
     noteText:
-      "HALQA da2ira dyal dlala lm7aliyin khayaliyin — sout wa7ed l kul wa7ed mn khamsa w 3achrin wjha mghribiya.",
+      "BLADI da2ira dyal dlala lm7aliyin khayaliyin — sout wa7ed l kul wa7ed mn khamsa w 3achrin wjha mghribiya.",
     statement: ["Kharita wa7da.", "Sout wa7ed", "l kul blasa."],
     brandNote: "02 / Dlala",
     targetKicker: "03 / Lwjha",
@@ -1234,7 +1234,7 @@ const darija: Dictionary = {
     houseTitleBefore: "Da2ira ",
     houseTitleItalic: "sghira.",
     houseText:
-      "HALQA machi funnel dyal l7jz wla lista dyal l3achra lwla. Hiya blasa hadya bach tl9a blasa: khtar mdina 3la lkharita, l9a dlilha lkhayali, w suwwel 3la tarikh, makla, snay3 w tfasil sghira li khalin Lmghrib 9rib.",
+      "BLADI machi funnel dyal l7jz wla lista dyal l3achra lwla. Hiya blasa hadya bach tl9a blasa: khtar mdina 3la lkharita, l9a dlilha lkhayali, w suwwel 3la tarikh, makla, snay3 w tfasil sghira li khalin Lmghrib 9rib.",
     sceneNote:
       "Mechhed lftita7 zzenqa demo mrekhsa CC0, machi tsawra dyal mdina m3ayna. Tajriba lghamra mabniya 3la nafs lmabda: sadi9a, m3allma, w meftu7a l lktichaf.",
     facts: [
@@ -1267,7 +1267,7 @@ const darija: Dictionary = {
       },
     ],
     disclaimer:
-      "Dlala dyal HALQA swtat AI khayaliyin, machi dlala siya7iyin mrekhsin. Lajwba mtulida b AI; t2akked mn tfasil l3amaliyin f blasa.",
+      "Dlala dyal BLADI swtat AI khayaliyin, machi dlala siya7iyin mrekhsin. Lajwba mtulida b AI; t2akked mn tfasil l3amaliyin f blasa.",
   },
 };
 

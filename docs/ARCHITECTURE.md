@@ -1,6 +1,6 @@
-# HALQA architecture
+# BLADI architecture
 
-This document explains how the HALQA prototype is put together. Setup commands, API examples, and operational limits live in the root [README](../README.md).
+This document explains how the BLADI prototype is put together. Setup commands, API examples, and operational limits live in the root [README](../README.md).
 
 ## System shape
 
@@ -92,7 +92,7 @@ For refreshes, run `python app/data/export.py path/to/morocco.osm.pbf` from `bac
 4. On `done`, mark the message complete; on `error`, mark it retryable.
 5. If the stream closes without a terminal event, throw `stream_incomplete` and keep the partial answer.
 6. Stop aborts the request but preserves what arrived. Retry removes the failed assistant turn and resends without duplicating the user message.
-7. Persist up to 40 messages / 12,000 characters per `halqa.history.v1.*` key. Corrupt or oversized history is discarded.
+7. Persist up to 40 messages / 12,000 characters per `bladi.history.v1.*` key. Corrupt or oversized history is discarded.
 
 ### Immersive experience
 

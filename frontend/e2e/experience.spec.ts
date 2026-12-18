@@ -46,8 +46,8 @@ test.describe("immersive experience", () => {
     await expect(page.getByText("Demonstration environment").first()).toBeVisible();
   });
 
-  test("explains that a city without a scene is unavailable", async ({ page }) => {
-    await page.goto("/experience/fes");
+  test("explains that an unknown city has no scene", async ({ page }) => {
+    await page.goto("/experience/not-a-city");
 
     await expect(
       page.getByRole("heading", { name: "This experience is not available" }),

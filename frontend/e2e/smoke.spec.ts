@@ -27,7 +27,7 @@ test.describe("landing", () => {
   test("switches language and keeps it after reload", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("banner").getByRole("button", { name: "FR", exact: true }).click();
+    await page.getByRole("banner").getByRole("button", { name: "Français", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Chaque ville");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
@@ -50,7 +50,7 @@ test.describe("landing", () => {
 
   test("opens RTL Arabic layout", async ({ page }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem("halqa.language", "ar");
+      window.localStorage.setItem("bladi.language", "ar");
     });
     await page.goto("/");
 
@@ -81,11 +81,11 @@ test.describe("landing", () => {
 test.describe("chat", () => {
   test("streams a preview answer and preserves the conversation", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Start with Halqa", exact: true }).click();
+    await page.getByRole("button", { name: "Start with Bladi", exact: true }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Halqa").first()).toBeVisible();
+    await expect(dialog.getByText("Bladi").first()).toBeVisible();
 
     const suggestion = dialog.getByRole("button", { name: /\?$/ }).first();
     const question = (await suggestion.innerText()).trim();
@@ -97,7 +97,7 @@ test.describe("chat", () => {
     });
 
     const stored = await page.evaluate(() =>
-      Object.keys(window.localStorage).some((key) => key.startsWith("halqa.history.v1.")),
+      Object.keys(window.localStorage).some((key) => key.startsWith("bladi.history.v1.")),
     );
     expect(stored).toBe(true);
   });
@@ -116,7 +116,7 @@ test.describe("mobile", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    await page.getByRole("button", { name: "Start with Halqa", exact: true }).click();
+    await page.getByRole("button", { name: "Start with Bladi", exact: true }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

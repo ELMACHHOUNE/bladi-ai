@@ -1,28 +1,28 @@
 <p align="center">
-  <img src="frontend/public/logo/logo-icon.png" alt="HALQA app icon" width="64" height="64" />
+  <img src="frontend/public/logo/logo-icon.png" alt="BLADI app icon" width="64" height="64" />
 </p>
 
-<h1 align="center">HALQA</h1>
+<h1 align="center">BLADI</h1>
 
 <p align="center">
-  <img src="frontend/public/logo/halqa-logo.png" alt="HALQA logo" width="360" />
+  <img src="frontend/public/logo/bladi-logo.png" alt="BLADI logo" width="360" />
 </p>
 
-HALQA is a multilingual Moroccan city-guide experience: an illustrated, interactive map of 25 destinations, five fictional local guides, and streamed conversations backed by OpenRouter. The interface is editorial rather than dashboard-like, with cream paper tones, zellij-blue actions, terracotta accents, and full English / French / Arabic / Darija support. A published 360° scene for Rabat adds a WebXR-capable, voice-enabled guide without replacing the map or chat.
+BLADI is a multilingual Moroccan city-guide experience: an illustrated, interactive map of 25 destinations, five fictional local guides, and streamed conversations backed by OpenRouter. The interface is editorial rather than dashboard-like, with cream paper tones, zellij-blue actions, terracotta accents, and full English / French / Arabic / Darija support. A published 360° scene for Rabat adds a WebXR-capable, voice-enabled guide without replacing the map or chat.
 
 - Repository: <https://github.com/ELMACHHOUNE/bladi-ai>
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - License: [MIT](LICENSE)
 
-> HALQA guides are fictional AI characters, not real residents or licensed tour guides. Verify practical details such as prices, opening hours, transport, and access locally.
+> BLADI guides are fictional AI characters, not real residents or licensed tour guides. Verify practical details such as prices, opening hours, transport, and access locally.
 
 ## Repository layout
 
 ```text
-halqa/
+bladi/
   backend/            FastAPI app, catalog, tests
   frontend/           Vite + React + TypeScript client
-  frontend/public/logo/        HALQA lockup, app icon, favicon source
+  frontend/public/logo/        BLADI lockup, app icon, favicon source
   frontend/public/characters/  Runtime guide artwork and head launcher art
   frontend/public/panoramas/   Licensed 360° environments
   frontend/public/models/      Licensed 3D guide models
@@ -141,7 +141,7 @@ npm run test:e2e
 If the installed browser build differs from the Playwright expectation, point it at an existing Chromium:
 
 ```powershell
-$env:HALQA_CHROME = "C:\Users\<you>\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe"
+$env:BLADI_CHROME = "C:\Users\<you>\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe"
 npm run test:e2e
 ```
 
@@ -170,7 +170,7 @@ Only use `-- --bypass-lock` if you intentionally want a second dev server; two s
 ```json
 {
   "status": "ok",
-  "app": "Halqa",
+  "app": "Bladi",
   "version": "1.0.0",
   "mode": "mock",
   "model_configured": false
@@ -237,7 +237,7 @@ Rate limiting is in-memory and development-grade (`12/minute` by default). `X-Fo
 
 ## Landing and guide panel
 
-- The header and footer use the HALQA lockup (`frontend/public/logo/halqa-logo.png`, with an SVG source) and the square app icon (`frontend/public/logo/logo-icon.png`). The favicon points at the icon.
+- The header and footer use the BLADI lockup (`frontend/public/logo/bladi-logo.png`, with an SVG source) and the square app icon (`frontend/public/logo/logo-icon.png`). The favicon points at the icon.
 - `GuideLauncher` is the fixed AI-head button in the lower-right. It opens a slide-up guide panel using the transparent head artwork (`frontend/public/characters/head.png`) with localized prompts and a conversation entry point. City conversations still open in the existing `ChatDrawer`.
 - Featured guides use the React Bits `Lanyard` (lazy-loaded, `three`-powered) with five transparent portraits selectable from a thumbnail strip. It falls back to a card grid when WebGL is unavailable. The active city links to chat or the immersive experience.
 - The full destination list is a React Bits `Masonry` with custom city tiles. Search and the active count still run over the same catalog, and every tile carries `data-item-id` for the 25-city browser smoke test.
@@ -312,7 +312,7 @@ The browser never receives the OpenRouter key. The backend builds the system pro
 - `src/data/cities.ts`: map projection and portrait visual positions
 - `src/data/characters.ts`: supplied portrait manifest
 
-Chat history is local to the browser, capped at 40 messages / 12,000 characters, and stored under versioned `halqa.history.v1.*` keys. Corrupt or oversized history is discarded safely.
+Chat history is local to the browser, capped at 40 messages / 12,000 characters, and stored under versioned `bladi.history.v1.*` keys. Corrupt or oversized history is discarded safely.
 
 ## Map calibration
 
@@ -344,12 +344,12 @@ The calibration panel reports projected coordinates. Update the projection const
 
 ## Assets and attribution
 
-- Map: `map-maroc.svg` supplied with the project; SVG metadata credits **vector.ma**. HALQA preserves the supplied geometry and treats the map as illustrative travel context.
+- Map: `map-maroc.svg` supplied with the project; SVG metadata credits **vector.ma**. BLADI preserves the supplied geometry and treats the map as illustrative travel context.
 - 360° panorama: Poly Haven **Stone Alley 02**, CC0 1.0, downscaled to 4096 × 2048 for the web. Credits: `frontend/public/panoramas/rabat/CREDITS.md`.
 - 3D guide model: temporary Quaternius **Animated Human** placeholder via the `codepawl/quaternius-glb` distribution, CC0 1.0. It will be swapped for the final humanoid. Credits: `frontend/public/models/guides/CREDITS.md`.
-- Brand: the HALQA lockup and app icon live in `frontend/public/logo/`; the transparent head used by the fixed launcher lives in `frontend/public/characters/head.*`.
+- Brand: the BLADI lockup and app icon live in `frontend/public/logo/`; the transparent head used by the fixed launcher lives in `frontend/public/characters/head.*`.
 - Characters: the supplied artwork was moved into `frontend/public/characters/` for runtime use. The five guide identities are fictional.
-- Main guide artwork `halqa-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
+- Main guide artwork `bladi-guide.svg` / `.png` was not supplied. The UI intentionally uses a geometric zellij emblem until a transparent portrait is dropped into `frontend/public/characters/` and `hasArtwork` is enabled in `frontend/src/data/characters.ts`.
 - Fonts: Fraunces, Plus Jakarta Sans, and Amiri via Fontsource packages.
 - UI primitives: shadcn-style components implemented locally with Radix UI + Tailwind (Dialog, Tooltip, Command via `cmdk`, Button). `lucide-react` supplies interface icons.
 - Motion effects: the Aceternity-style text reveal, React Bits-style magnetic button, and 21st.dev-style tooltip remain local implementations. `Masonry` and `Lanyard` are React Bits registry components installed through shadcn and adapted locally (custom city tiles, five-portrait lanyard selector); `three` supports the lanyard. `motion` remains the animation dependency for Radix-style transitions.
@@ -388,9 +388,9 @@ Required production environment variables:
 | `OPENROUTER_API_KEY` | Your server-side OpenRouter key (never exposed to the frontend) |
 | `OPENROUTER_MODEL` | Exact available model ID from OpenRouter |
 | `MOCK_LLM` | `false` |
-| `APP_URL` | Your deployed frontend URL, e.g. `https://halqa-ai-one.vercel.app` |
-| `ALLOWED_ORIGINS` | Comma-separated frontend origins, e.g. `https://halqa-ai-one.vercel.app` |
-| `ALLOWED_ORIGIN_REGEX` | Optional, for preview deployments: `https://halqa-ai-one-[a-z0-9-]+\.vercel\.app` |
+| `APP_URL` | Your deployed frontend URL, e.g. `https://bladi-ai.vercel.app` |
+| `ALLOWED_ORIGINS` | Comma-separated frontend origins, e.g. `https://bladi-ai.vercel.app` |
+| `ALLOWED_ORIGIN_REGEX` | Optional, for preview deployments: `https://bladi-ai-[a-z0-9-]+\.vercel\.app` |
 | `TRUST_PROXY_HEADERS` | `true` when behind the host's trusted reverse proxy (Render/Railway/Fly/VPS), so rate limits key real client IPs |
 
 Origins in `ALLOWED_ORIGINS` are trimmed and trailing slashes are ignored. For custom domains, add the exact origin (no path) to `ALLOWED_ORIGINS` and set `APP_URL` to it. CORS is restricted to these origins with credentials disabled.
@@ -410,7 +410,7 @@ If `VITE_API_BASE_URL` is omitted the client requests same-origin `/api`, which 
 ### Deployment checklist
 
 1. Deploy the backend and confirm `GET https://<backend-host>/api/health` returns `{"status":"ok",...}` with `mode: "live"`.
-2. Ensure `ALLOWED_ORIGINS` on the backend includes `https://halqa-ai-one.vercel.app` (your exact Vercel domain) and any preview regex.
+2. Ensure `ALLOWED_ORIGINS` on the backend includes `https://bladi-ai.vercel.app` (your exact Vercel domain) and any preview regex.
 3. Set `VITE_API_BASE_URL` on Vercel, redeploy the frontend, and verify the browser console shows no CORS errors and `/experience/rabat` loads directly instead of 404.
 4. Test a streamed chat question and the 360° scene from the production URL.
 
@@ -428,12 +428,12 @@ If `VITE_API_BASE_URL` is omitted the client requests same-origin `/api`, which 
 ## Known gaps
 
 - Live OpenRouter streaming works with the configured free model; model-specific quality, latency, and availability remain dependent on the selected model.
-- `halqa-guide` artwork is missing by design; the fallback is intentional.
+- `bladi-guide` artwork is missing by design; the fallback is intentional.
 - The immersive guide uses a temporary CC0 placeholder GLB. The final humanoid model, its animation set, and its exact in-scene pose/placement are still being prepared and will replace the current one.
 - Welcome and topic prompts are localized UI copy. Submitted questions use the same place lookup as the chat drawer.
 - WebXR headset sessions cannot be exercised on this development machine; only the flat 360° scene, device fallbacks, and browser voice APIs were tested here.
 - Some of the 25 non-featured city knowledge entries are marked `curated` or `unverified`; the five featured cities use verified official sources with verification dates.
-- Playwright browser downloads may need the `HALQA_CHROME` override on machines with a version mismatch.
+- Playwright browser downloads may need the `BLADI_CHROME` override on machines with a version mismatch.
 
 ## Manual QA helpers
 

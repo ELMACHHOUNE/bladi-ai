@@ -1,4 +1,4 @@
-# HALQA implementation plan
+# BLADI implementation plan
 
 This file tracks the build against `prompt.md`. It is intentionally short: the README is the user-facing guide, this is the working checklist.
 
@@ -12,7 +12,7 @@ This file tracks the build against `prompt.md`. It is intentionally short: the R
 - [x] Home experience: floating header, editorial hero, calibrated SVG map, five portrait markers, twenty dot markers, accessible search.
 - [x] Chat experience: drawer/sheet, character state machine, streaming, stop/retry/copy, per-city history, local reactions.
 - [x] Editorial sections: intro headline, featured guides, all destinations, footer, disclosures.
-- [x] Landing refresh: HALQA lockup/icon, fixed AI-head `GuideLauncher` panel, React Bits `Lanyard` for featured guides, React Bits `Masonry` for all 25 destinations, and removal of the old how-it-works circle.
+- [x] Landing refresh: BLADI lockup/icon, fixed AI-head `GuideLauncher` panel, React Bits `Lanyard` for featured guides, React Bits `Masonry` for all 25 destinations, and removal of the old how-it-works circle.
 - [x] Calibration mode: `?calibrate=1` in development, drag/keyboard adjustment, copy/export, no production writes.
 - [x] Polish and verification: responsive QA, reduced motion, keyboard-only pass, Vitest, Playwright smoke tests, lint, typecheck, production build.
 - [x] Immersive experience: shareable `/experience/:cityId` route, lazy WebXR scene, placeholder rigged guide with procedural fallback, spoken welcome and localized topic prompts, browser voice I/O, in-scene VR panel, entry points, tests and credits.
@@ -45,7 +45,7 @@ On narrow screens the three southern portrait labels are spread into a readable 
 
 ## Landing and guide panel - implementation notes
 
-- Brand: `frontend/public/logo/halqa-logo.png`/`.svg` and `logo-icon.png` are the shared lockup and icon; the favicon and Header/Footer use them through `Logo`/`Wordmark`.
+- Brand: `frontend/public/logo/bladi-logo.png`/`.svg` and `logo-icon.png` are the shared lockup and icon; the favicon and Header/Footer use them through `Logo`/`Wordmark`.
 - `GuideLauncher` owns the fixed lower-right head button and the slide-up panel. It uses `frontend/public/characters/head.png`/`.svg` and keeps city conversations in the existing `ChatDrawer`.
 - `FeaturedCities` wraps the React Bits `Lanyard` with localized captions, five portrait selectors, a WebGL fallback, and a card-grid fallback. The lanyard is lazy-loaded and uses `three`.
 - `AllDestinations` wraps the React Bits `Masonry` with a custom `DestinationTile` render prop. Search, active count, loading/error/empty states, and `data-item-id` coverage for all 25 cities are preserved.
@@ -70,9 +70,9 @@ The text reveal, magnetic hover, and tooltip treatments are local `motion`/CSS i
 
 ## Asset manifest
 
-- Brand: `frontend/public/logo/halqa-logo.png`/`.svg` (lockup) and `frontend/public/logo/logo-icon.png` (square app icon/favicon). Launcher head: `frontend/public/characters/head.png`/`.svg`.
+- Brand: `frontend/public/logo/bladi-logo.png`/`.svg` (lockup) and `frontend/public/logo/logo-icon.png` (square app icon/favicon). Launcher head: `frontend/public/characters/head.png`/`.svg`.
 - Five supplied portraits: `marrakech`, `fes`, `rabat`, `tanger`, `tetouan` (`.svg` with `.png` fallback available in the source asset folder).
-- Main guide artwork is **not present**. The UI uses a deliberate zellij emblem fallback. Expected future filename: `frontend/public/characters/halqa-guide.svg`; set `hasArtwork: true` in `src/data/characters.ts` once supplied.
+- Main guide artwork is **not present**. The UI uses a deliberate zellij emblem fallback. Expected future filename: `frontend/public/characters/bladi-guide.svg`; set `hasArtwork: true` in `src/data/characters.ts` once supplied.
 - Generic destinations use a zellij-styled initial avatar built from project SVG and Lucide icons, not unrelated character art.
 - 360° panorama: `frontend/public/panoramas/rabat/stone_alley_demo.jpg` (Poly Haven `stone_alley_02`, CC0), labelled as a demonstration environment.
 - Placeholder guide model: `frontend/public/models/guides/animated_human.glb` (Quaternius Animated Human, CC0). The final humanoid model and its in-scene placement are still pending.
@@ -100,4 +100,4 @@ The text reveal, magnetic hover, and tooltip treatments are local `motion`/CSS i
 - Live backend: `/api/health` reported `mode: live`; a real streamed chat request returned multiple `token` events and a terminal `done` event.
 - Visual QA: 360/390/768/1024/1440 screenshots, chat idle/answer, Arabic RTL, dark mode; the experience was also reviewed through Playwright screenshots during implementation.
 
-Remaining limitations: the main `halqa-guide` artwork is not present, so the intentional zellij emblem fallback is used; the immersive guide model is a temporary CC0 placeholder awaiting the final humanoid and composition; WebXR headset sessions were not testable on this machine. Place coverage varies by city. Live model quality, latency, and availability depend on the configured model.
+Remaining limitations: the main `bladi-guide` artwork is not present, so the intentional zellij emblem fallback is used; the immersive guide model is a temporary CC0 placeholder awaiting the final humanoid and composition; WebXR headset sessions were not testable on this machine. Place coverage varies by city. Live model quality, latency, and availability depend on the configured model.

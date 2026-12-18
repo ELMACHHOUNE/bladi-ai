@@ -1,6 +1,6 @@
 import type { ChatMessage, HistoryMessage } from "@/types";
 
-const STORAGE_PREFIX = "halqa.history.v1.";
+const STORAGE_PREFIX = "bladi.history.v1.";
 const STORAGE_VERSION = 1;
 const MAX_STORED_MESSAGES = 40;
 const MAX_CONTENT_CHARS = 12000;

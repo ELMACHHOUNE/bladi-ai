@@ -70,11 +70,11 @@ export const characterManifest: Record<string, CharacterAsset> = {
 
 /**
  * The main guide artwork was not supplied with the project. Drop a transparent
- * 400x560 (or similar) `halqa-guide.svg` / `.png` into `public/characters/` and
+ * 400x560 (or similar) `bladi-guide.svg` / `.png` into `public/characters/` and
  * set `hasArtwork: true`. Until then the UI uses a deliberate zellij emblem.
  */
 /**
- * Halqa's main artwork. The supplied illustration is a full-body portrait on a
+ * Bladi's main artwork. The supplied illustration is a full-body portrait on a
  * dark backdrop, so consumers crop it into an arch rather than keys it out.
  */
 export const heroGuideArtwork = "/characters/moroccan-ai-guid.webp";
@@ -84,8 +84,8 @@ export const heroGuideHeadArtworkPng = "/characters/head.png";
 export const heroGuideHeadArtworkSvg = "/characters/head.svg";
 
 export const mainGuide: CharacterAsset = {
-  id: "halqa-guide",
-  label: "Halqa",
+  id: "bladi-guide",
+  label: "Bladi",
   svg: null,
   webp: heroGuideArtwork,
   webpSmall: heroGuideArtwork,
@@ -94,8 +94,8 @@ export const mainGuide: CharacterAsset = {
 };
 
 export const mainGuideHead: CharacterAsset = {
-  id: "halqa-guide-head",
-  label: "Halqa",
+  id: "bladi-guide-head",
+  label: "Bladi",
   svg: heroGuideHeadArtworkSvg,
   webp: heroGuideHeadArtwork,
   webpSmall: "/characters/head-480.webp",

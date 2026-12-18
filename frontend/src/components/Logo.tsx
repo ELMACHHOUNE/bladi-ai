@@ -26,9 +26,9 @@ export function Logo({ variant = "full", className }: LogoProps) {
 
   return (
     <picture className="contents">
-      <source srcSet="/logo/halqa-logo.webp" type="image/webp" />
+      <source srcSet="/logo/bladi-logo.webp" type="image/webp" />
       <img
-        src="/logo/halqa-logo.png"
+        src="/logo/bladi-logo.png"
         alt=""
         aria-hidden="true"
         draggable={false}

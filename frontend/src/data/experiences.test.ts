@@ -23,6 +23,10 @@ describe("experience manifest", () => {
       "tetouan",
       "agadir",
       "meknes",
+      "chefchaouen",
+      "essaouira",
+      "ouarzazate",
+      "oujda",
     ]) {
       const asset = getExperienceAsset(cityId);
 
@@ -38,18 +42,18 @@ describe("experience manifest", () => {
   });
 
   it("returns null for cities without a 360 image", () => {
-    expect(getExperienceAsset("chefchaouen")).toBeNull();
+    expect(getExperienceAsset("merzouga")).toBeNull();
     expect(getExperienceAsset(null)).toBeNull();
     expect(getExperienceAsset(undefined)).toBeNull();
     expect(hasExperience("marrakech")).toBe(true);
-    expect(hasExperience("chefchaouen")).toBe(false);
+    expect(hasExperience("merzouga")).toBe(false);
   });
 
   it("picks the first city that has an immersive scene", () => {
-    const cities = [{ id: "chefchaouen" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
+    const cities = [{ id: "merzouga" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
 
     expect(firstExperienceCity(cities)?.id).toBe("rabat");
-    expect(firstExperienceCity([{ id: "chefchaouen" }] as CityEntry[])).toBeNull();
+    expect(firstExperienceCity([{ id: "merzouga" }] as CityEntry[])).toBeNull();
     expect(firstExperienceCity([])).toBeNull();
   });
 
@@ -74,14 +78,14 @@ describe("experience manifest", () => {
   });
 
   it("uses Wikimedia Commons credits for mapped cities without a 360 image", () => {
-    const ouarzazate = resolveExperienceAsset("ouarzazate");
-    expect(ouarzazate?.demo).toBe(false);
-    expect(ouarzazate?.credits.panorama.license).toBe("CC BY-SA 4.0");
-
     const merzouga = resolveExperienceAsset("merzouga");
+    expect(merzouga?.demo).toBe(false);
     expect(merzouga?.credits.panorama.license).toBe("CC BY-SA 2.5");
 
-    const oujda = resolveExperienceAsset("oujda");
-    expect(oujda?.credits.panorama.license).toBe("CC0");
+    const laayoune = resolveExperienceAsset("laayoune");
+    expect(laayoune?.credits.panorama.license).toBe("CC BY-SA 3.0");
+
+    const errachidia = resolveExperienceAsset("errachidia");
+    expect(errachidia?.credits.panorama.license).toBe("CC BY 4.0");
   });
 });

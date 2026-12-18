@@ -15,7 +15,7 @@ function readCityId(): string | null {
 /**
  * Minimal path-based route for the immersive view.
  *
- * HALQA deliberately avoids a full router. The site keeps its single-page
+ * BLADI deliberately avoids a full router. The site keeps its single-page
  * state model while `/experience/:cityId` stays shareable, respects the back
  * button and survives a reload.
  */
@@ -38,11 +38,11 @@ export function useExperienceRoute() {
         parseExperiencePath(window.location.pathname) !== null &&
         typeof window.history.state === "object" &&
         window.history.state !== null &&
-        "halqaExperience" in window.history.state;
+        "bladiExperience" in window.history.state;
       if (alreadyInExperience) {
-        window.history.replaceState({ halqaExperience: nextCityId }, "", path);
+        window.history.replaceState({ bladiExperience: nextCityId }, "", path);
       } else {
-        window.history.pushState({ halqaExperience: nextCityId }, "", path);
+        window.history.pushState({ bladiExperience: nextCityId }, "", path);
       }
     }
     setCityId(nextCityId);
@@ -57,7 +57,7 @@ export function useExperienceRoute() {
     const openedFromSite =
       typeof window.history.state === "object" &&
       window.history.state !== null &&
-      "halqaExperience" in window.history.state;
+      "bladiExperience" in window.history.state;
 
     if (openedFromSite) {
       window.history.back();

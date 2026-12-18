@@ -4,7 +4,7 @@ Project-specific guidance for coding agents working in this repository.
 
 ## What this is
 
-HALQA is a multilingual Moroccan city-guide app:
+BLADI is a multilingual Moroccan city-guide app:
 
 - `frontend/`: Vite + React 19 + TypeScript + Tailwind v4.
 - `backend/`: FastAPI + the canonical `backend/app/data/cities.json` catalog.

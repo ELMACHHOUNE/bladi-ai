@@ -51,11 +51,11 @@ export const moroccoFixture: ContextEntry = {
   names: localized("Morocco"),
   tagline: localized("One country, many conversations."),
   persona: {
-    name: localized("Halqa"),
+    name: localized("Bladi"),
     bio: "A host for the whole circle.",
     style: "welcoming",
   },
-  greetings: localized("Salam, I am Halqa."),
+  greetings: localized("Salam, I am Bladi."),
   suggestions: list("Where should I start?"),
   facts: {
     summary: "A guide to the whole country.",

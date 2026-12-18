@@ -32,7 +32,7 @@ export function Wordmark({
       </span>
       <span className={cn("flex flex-col leading-none", compact && "gap-0.5")}>
         <span className="font-display text-[1.22rem] font-semibold tracking-[0.24em]">
-          HALQA
+          BLADI
         </span>
         {!compact ? (
           <span
@@ -42,7 +42,7 @@ export function Wordmark({
             )}
             dir="rtl"
           >
-            حلقة
+            بلادي
           </span>
         ) : null}
       </span>

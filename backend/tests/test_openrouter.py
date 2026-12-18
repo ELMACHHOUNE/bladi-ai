@@ -15,7 +15,7 @@ def _settings() -> Settings:
         openrouter_api_key="test-key-not-real",
         openrouter_model="test/model",
         app_url="http://localhost:5173",
-        app_name="Halqa Test",
+        app_name="Bladi Test",
     )
 
 
@@ -85,7 +85,7 @@ async def test_start_stream_parses_tokens_and_done() -> None:
     assert events[-1].metadata["usage"]["total_tokens"] == 14
     assert captured["authorization"] == "Bearer test-key-not-real"
     assert captured["referer"] == "http://localhost:5173"
-    assert captured["title"] == "Halqa Test"
+    assert captured["title"] == "Bladi Test"
     payload = captured["payload"]
     assert payload["stream"] is True
     assert payload["model"] == "test/model"

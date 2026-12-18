@@ -12,7 +12,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    """Runtime settings for HALQA.
+    """Runtime settings for BLADI.
 
     Values come from ``backend/.env`` (or real process environment variables,
     which take precedence). No secret is ever sent to the browser.
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     openrouter_model: str = ""
     web_search_enabled: bool = True
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    app_name: str = "Halqa"
+    app_name: str = "Bladi"
     app_url: str = "http://localhost:5173"
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     allowed_origin_regex: str = ""

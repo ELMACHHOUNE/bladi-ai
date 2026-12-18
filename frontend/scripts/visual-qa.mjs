@@ -2,12 +2,12 @@ import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const base = process.env.HALQA_URL ?? "http://127.0.0.1:5173";
+const base = process.env.BLADI_URL ?? "http://127.0.0.1:5173";
 const outDir = path.resolve("screenshots");
 await mkdir(outDir, { recursive: true });
 
 const browser = await chromium.launch({
-  executablePath: process.env.HALQA_CHROME || undefined,
+  executablePath: process.env.BLADI_CHROME || undefined,
 });
 const errors = [];
 
@@ -50,7 +50,7 @@ for (const [name, viewport] of [
 {
   const { context, page } = await newPage({ width: 1440, height: 900 });
   await settle(page);
-  await page.getByRole("button", { name: "Start with Halqa" }).click();
+  await page.getByRole("button", { name: "Start with Bladi" }).click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(outDir, "chat-1440-idle.png") });
@@ -66,7 +66,7 @@ for (const [name, viewport] of [
 {
   const { context, page } = await newPage({ width: 390, height: 844 });
   await settle(page);
-  await page.getByRole("button", { name: "Start with Halqa" }).click();
+  await page.getByRole("button", { name: "Start with Bladi" }).click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(outDir, "chat-390-idle.png") });
@@ -75,7 +75,7 @@ for (const [name, viewport] of [
 
 {
   const { context, page } = await newPage({ width: 1440, height: 900 }, () => {
-    localStorage.setItem("halqa.language", "ar");
+    localStorage.setItem("bladi.language", "ar");
   });
   await settle(page);
   await page.screenshot({ path: path.join(outDir, "home-1440-ar.png") });
@@ -84,7 +84,7 @@ for (const [name, viewport] of [
 
 {
   const { context, page } = await newPage({ width: 1440, height: 900 }, () => {
-    localStorage.setItem("halqa.theme", "dark");
+    localStorage.setItem("bladi.theme", "dark");
   });
   await settle(page);
   await page.screenshot({ path: path.join(outDir, "home-1440-dark.png") });

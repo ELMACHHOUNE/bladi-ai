@@ -22,7 +22,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5173",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    launchOptions: process.env.HALQA_CHROME ? { executablePath: process.env.HALQA_CHROME } : {},
+    launchOptions: process.env.BLADI_CHROME ? { executablePath: process.env.BLADI_CHROME } : {},
   },
   projects: [
     {

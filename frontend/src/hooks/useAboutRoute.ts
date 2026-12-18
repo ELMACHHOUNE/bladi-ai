@@ -14,7 +14,7 @@ function readAbout(): boolean {
 /**
  * Minimal path-based route for the About page.
  *
- * HALQA avoids a full router; like `/experience/:cityId`, `/about` stays
+ * BLADI avoids a full router; like `/experience/:cityId`, `/about` stays
  * shareable, works with the back button and survives a reload.
  */
 export function useAboutRoute() {
@@ -31,7 +31,7 @@ export function useAboutRoute() {
   const open = useCallback(() => {
     if (typeof window === "undefined") return;
     if (window.location.pathname !== "/about") {
-      window.history.pushState({ halqaAbout: true }, "", "/about");
+      window.history.pushState({ bladiAbout: true }, "", "/about");
     }
     setAbout(true);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -45,7 +45,7 @@ export function useAboutRoute() {
     const openedFromSite =
       typeof window.history.state === "object" &&
       window.history.state !== null &&
-      "halqaAbout" in window.history.state;
+      "bladiAbout" in window.history.state;
 
     if (openedFromSite) {
       window.history.back();

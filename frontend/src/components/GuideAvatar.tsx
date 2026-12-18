@@ -45,7 +45,7 @@ export function GuideAvatar({
         : null;
   const label =
     variant === "main"
-      ? "Halqa, your host"
+      ? "Bladi, your host"
       : `${name}${city ? `, fictional guide to ${city}` : ", fictional guide"}`;
 
   return (

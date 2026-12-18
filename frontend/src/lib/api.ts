@@ -10,7 +10,7 @@ import { consumeSSE } from "@/lib/sse";
 
 /**
  * Resolve the backend API base. `VITE_API_BASE_URL` holds just the backend
- * origin (e.g. `https://halqa-api.onrender.com`); the `/api` prefix is added
+ * origin (e.g. `https://bladi-ai-backend.vercel.app`); the `/api` prefix is added
  * here. Relative values keep the Vite dev proxy / same-origin setup.
  */
 export function resolveApiBase(raw: string | undefined): string {

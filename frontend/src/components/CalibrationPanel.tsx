@@ -71,7 +71,7 @@ export function CalibrationPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "halqa-map-coordinates.json";
+    link.download = "bladi-map-coordinates.json";
     link.click();
     URL.revokeObjectURL(url);
   }

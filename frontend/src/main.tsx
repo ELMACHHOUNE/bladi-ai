@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -14,6 +15,7 @@ createRoot(container).render(
     <ThemeProvider>
       <LanguageProvider>
         <App />
+        <Analytics />
       </LanguageProvider>
     </ThemeProvider>
   </StrictMode>,

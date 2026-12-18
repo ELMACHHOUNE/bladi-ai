@@ -11,7 +11,7 @@ import {
 import { isRtl, strings } from "@/i18n/strings";
 import type { Language } from "@/types";
 
-const LANGUAGE_KEY = "halqa.language";
+const LANGUAGE_KEY = "bladi.language";
 const LANGUAGES: Language[] = ["en", "fr", "ar", "darija"];
 
 interface LanguageContextValue {

@@ -55,7 +55,7 @@ class MockLLMStream(LLMStream):
         yield StreamEvent(
             type="done",
             metadata={
-                "model": "halqa/local-mock",
+                "model": "bladi/local-mock",
                 "finish_reason": "stop",
                 "usage": {
                     "prompt_tokens": 0,
@@ -97,7 +97,7 @@ class MockLLMService(LLMService):
         return Completion(
             text=answer,
             metadata={
-                "model": "halqa/local-mock",
+                "model": "bladi/local-mock",
                 "finish_reason": "stop",
                 "usage": None,
                 "elapsed_ms": 0,
