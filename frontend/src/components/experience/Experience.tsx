@@ -4,7 +4,6 @@ import { XR, createXRStore } from "@react-three/xr";
 import { Headset, Loader2 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getPortraitAsset } from "@/data/characters";
 import { resolveExperienceAsset } from "@/data/experiences";
 import { useChat } from "@/hooks/useChat";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
@@ -14,7 +13,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { markdownToPlainText } from "@/lib/plainText";
 import { speechLocale } from "@/lib/speech";
 import { format } from "@/lib/utils";
-import type { CharacterState, CityEntry, HealthResponse, VoiceGender } from "@/types";
+import type { CityEntry, HealthResponse, VoiceGender } from "@/types";
 
 import { ExperienceHUD } from "./ExperienceHUD";
 import { ExperienceScene } from "./ExperienceScene";
@@ -139,7 +138,6 @@ function ExperienceView({
 }) {
   const { language, setLanguage, rtl, t } = useLanguage();
   const asset = resolveExperienceAsset(entry.id);
-  const portrait = getPortraitAsset(entry.id);
   const chat = useChat({ contextId: entry.id, entry, language });
 
   const persona = entry.persona.name[language];
@@ -393,12 +391,6 @@ function ExperienceView({
     onReturnToChat(entry.id);
   }, [cancelSpeech, entry.id, onReturnToChat, stopListening]);
 
-  const avatarState: CharacterState = speech.listening
-    ? "listening"
-    : speaking && !voicePaused
-      ? "talking"
-      : chat.characterState;
-
   if (!asset) {
     return <ExperienceUnavailable cityId={entry.id} onExit={onExit} />;
   }
@@ -422,8 +414,6 @@ function ExperienceView({
             <ExperienceScene
               panoramaSrc={asset.panorama}
               panoramaError={t.experience.sceneError}
-              guidePortrait={portrait?.webp ?? null}
-              avatarState={avatarState}
               guideName={persona}
               cityName={city}
               hint={t.experience.suggestions}

@@ -41,19 +41,18 @@ Run frontend commands from `frontend/`, backend commands from `backend/`.
 - Keep all four locales in sync in `frontend/src/i18n/strings.ts`; `src/i18n/strings.test.ts` checks key parity and non-blank values.
 - Experience routes are lightweight (`useExperienceRoute`) and shareable; no router dependency.
 - Landing composition: `GuideLauncher` owns the fixed AI-head launcher and slide-up panel; `FeaturedCities` uses the React Bits `Lanyard` with five portrait selectors and a `CityCard` fallback; `AllDestinations` uses the React Bits `Masonry` with custom `DestinationTile` render items. Keep their WebGL/static fallbacks, catalog/search contracts, and `data-item-id` coverage when editing them.
-- Only advertise an experience in `frontend/src/data/experiences.ts` when its panorama and model are licensed and committed.
+- Immersive scenes are listed manually in `frontend/src/data/experiences.ts` (`CITY_360_NAMES`) for committed images in `frontend/public/360/` named `<name>-360.jpg` (keyed by catalog city id, e.g. `tanger` → `tangier-360.jpg`). The scene only uses static URLs; no filesystem plugin.
 
 ## Immersive experience
 
-- Scene: `src/components/experience/`; availability manifest: `src/data/experiences.ts`.
+- Scene: `src/components/experience/`; scene availability: `src/data/experiences.ts` (`CITY_360_NAMES`).
 - On entry the guide displays and, when unmuted/allowed, speaks `experience.welcome`, then offers four localized topic prompts (`experience.promptMedina/Food/Places/Tips`). These are local UI copy; questions still go through the chat API.
-- The current guide model is a placeholder: `frontend/public/models/guides/animated_human.glb` (Quaternius Animated Human, CC0). It will be replaced with a final humanoid. Its pose and in-scene placement are still being tuned.
-- To swap a model: add the GLB under `public/models/guides/`, update `model` in `experiences.ts`, keep the credits/`CREDITS.md` accurate, and adjust `GUIDE_FACING`/positions in `GuideAvatar.tsx` if the forward axis differs. `GuideAvatar` normalizes height and grounds the feet; a procedural fallback renders if loading fails.
-- Panorama and model assets are demonstration/CC0; never describe the panorama as a real photograph of the city.
+- The guide is a plain per-city artwork `<picture>` overlay at the bottom-right of the DOM HUD (`ExperienceHUD.tsx`, `.experience-guide`), outside the WebGL scene. The old 3D guide model/avatar was removed; each city uses its own `public/characters/` artwork.
+- 360° panoramas in `public/360/` are generated demo assets (`Project demo asset`); never describe them as real photographs of the city.
 - `backend/app/services/places.py` indexes `places.json` for both chat surfaces. Keep retrieval server-side, preserve the request/SSE contract and retain OSM attribution.
 
 ## Verification expectations
 
 - Do not claim checks passed without running them.
 - WebXR headset sessions cannot be tested on this machine; the non-VR 3D scene and device fallbacks can.
-- Report limitations honestly (placeholder model, demo panorama, unverified city facts, missing hardware test).
+- Report limitations honestly (demo panorama, unverified city facts, missing hardware test).

@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { characterManifest } from "@/data/characters";
 import {
-  experienceManifest,
   firstExperienceCity,
   getExperienceAsset,
   hasExperience,
@@ -14,36 +13,34 @@ import {
 import type { CityEntry } from "@/types";
 
 describe("experience manifest", () => {
-  it("publishes the Rabat demonstration scene with local assets", () => {
-    const asset = getExperienceAsset("rabat");
+  it("uses committed 360 images from public/360", () => {
+    for (const cityId of ["rabat", "marrakech", "casablanca", "tanger", "fes"]) {
+      const asset = getExperienceAsset(cityId);
 
-    expect(asset).not.toBeNull();
-    expect(asset?.cityId).toBe("rabat");
-    expect(asset?.demo).toBe(true);
-    expect(asset?.panorama).toMatch(/^\/360\/.+\.jpg$/);
-    expect(asset?.credits.panorama.license).toBe("Project demo asset");
-  });
-
-  it("returns null for cities without a published scene", () => {
-    expect(getExperienceAsset("fes")).toBeNull();
-    expect(getExperienceAsset(null)).toBeNull();
-    expect(getExperienceAsset(undefined)).toBeNull();
-    expect(hasExperience("marrakech")).toBe(false);
-    expect(hasExperience("rabat")).toBe(true);
-  });
-
-  it("only references assets that exist in the manifest", () => {
-    for (const asset of Object.values(experienceManifest)) {
-      expect(hasExperience(asset.cityId)).toBe(true);
-      expect(asset.panorama.startsWith("/")).toBe(true);
+      expect(asset).not.toBeNull();
+      expect(asset?.cityId).toBe(cityId);
+      expect(asset?.demo).toBe(true);
+      expect(asset?.panorama).toMatch(/^\/360\/.+\.(jpg|jpeg|png|webp)$/);
+      expect(asset?.credits.panorama.license).toBe("Project demo asset");
+      expect(
+        existsSync(path.join(process.cwd(), "public", decodeURIComponent(asset!.panorama))),
+      ).toBe(true);
     }
   });
 
+  it("returns null for cities without a 360 image", () => {
+    expect(getExperienceAsset("tetouan")).toBeNull();
+    expect(getExperienceAsset(null)).toBeNull();
+    expect(getExperienceAsset(undefined)).toBeNull();
+    expect(hasExperience("marrakech")).toBe(true);
+    expect(hasExperience("tetouan")).toBe(false);
+  });
+
   it("picks the first city that has an immersive scene", () => {
-    const cities = [{ id: "fes" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
+    const cities = [{ id: "tetouan" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
 
     expect(firstExperienceCity(cities)?.id).toBe("rabat");
-    expect(firstExperienceCity([{ id: "fes" }] as CityEntry[])).toBeNull();
+    expect(firstExperienceCity([{ id: "tetouan" }] as CityEntry[])).toBeNull();
     expect(firstExperienceCity([])).toBeNull();
   });
 
@@ -54,28 +51,26 @@ describe("experience manifest", () => {
     for (const cityId of cityIds) {
       const asset = resolveExperienceAsset(cityId);
       expect(asset?.cityId).toBe(cityId);
-      const published = getExperienceAsset(cityId);
-      if (published) {
-        expect(asset?.panorama).toBe(published.panorama);
-        expect(existsSync(path.join(process.cwd(), "public", published.panorama))).toBe(true);
-        continue;
+      const discovered = getExperienceAsset(cityId);
+      if (discovered) {
+        expect(asset?.panorama).toBe(discovered.panorama);
+      } else {
+        expect(asset?.panorama).toMatch(/^\/panoramas\/cities\/[a-z-]+\.jpg$/);
       }
-      expect(asset?.panorama).toMatch(/^\/panoramas\/cities\/[a-z-]+\.jpg$/);
-      expect(existsSync(path.join(process.cwd(), "public", asset!.panorama))).toBe(true);
+      expect(
+        existsSync(path.join(process.cwd(), "public", decodeURIComponent(asset!.panorama))),
+      ).toBe(true);
     }
     expect(resolveExperienceAsset("unknown-city")).toBeNull();
   });
 
-  it("uses Wikimedia Commons credits for mapped cities", () => {
-    const marrakech = resolveExperienceAsset("marrakech");
-    expect(marrakech?.demo).toBe(false);
-    expect(marrakech?.credits.panorama.license).toBe("CC BY-SA 4.0");
+  it("uses Wikimedia Commons credits for mapped cities without a 360 image", () => {
+    const ouarzazate = resolveExperienceAsset("ouarzazate");
+    expect(ouarzazate?.demo).toBe(false);
+    expect(ouarzazate?.credits.panorama.license).toBe("CC BY-SA 4.0");
 
-    const fes = resolveExperienceAsset("fes");
-    expect(fes?.credits.panorama.license).toBe("CC BY-SA 4.0");
-
-    const tanger = resolveExperienceAsset("tanger");
-    expect(tanger?.credits.panorama.license).toBe("CC BY 2.0");
+    const merzouga = resolveExperienceAsset("merzouga");
+    expect(merzouga?.credits.panorama.license).toBe("CC BY-SA 2.5");
 
     const oujda = resolveExperienceAsset("oujda");
     expect(oujda?.credits.panorama.license).toBe("CC0");

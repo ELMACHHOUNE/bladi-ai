@@ -3,9 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 
-import type { CharacterState, VoiceGender } from "@/types";
+import type { VoiceGender } from "@/types";
 
-import { GuideAvatar } from "./GuideAvatar";
 import { Panorama } from "./Panorama";
 import { VRPanel } from "./VRPanel";
 
@@ -76,8 +75,6 @@ function LookControls() {
 interface ExperienceSceneProps {
   panoramaSrc: string;
   panoramaError: string;
-  guidePortrait: string | null;
-  avatarState: CharacterState;
   guideName: string;
   cityName: string;
   hint: string;
@@ -110,8 +107,6 @@ interface ExperienceSceneProps {
 export function ExperienceScene({
   panoramaSrc,
   panoramaError,
-  guidePortrait,
-  avatarState,
   guideName,
   cityName,
   hint,
@@ -153,7 +148,6 @@ export function ExperienceScene({
 
       <Suspense fallback={null}>
         <Panorama src={panoramaSrc} errorText={panoramaError} />
-        <GuideAvatar state={avatarState} portraitUrl={guidePortrait} />
       </Suspense>
 
       <LookControls />

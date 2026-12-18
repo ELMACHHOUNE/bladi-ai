@@ -260,6 +260,31 @@ export function ExperienceHUD({
       dir={rtl ? "rtl" : "ltr"}
       className="experience-hud pointer-events-none absolute inset-0 z-20 flex flex-col justify-between gap-3 p-3 text-cream sm:p-5"
     >
+      {portrait ? (
+        <picture className="experience-guide">
+          {portrait.webp ? (
+            <source
+              srcSet={
+                portrait.webpSmall
+                  ? `${portrait.webpSmall} 480w, ${portrait.webp} 1024w`
+                  : portrait.webp
+              }
+              sizes="15rem"
+              type="image/webp"
+            />
+          ) : null}
+          <img
+            src={portrait.png}
+            alt={format(t.featured.imageAlt, { name: persona, city })}
+            draggable={false}
+            width={1024}
+            height={1536}
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
+      ) : null}
+
       <aside
         aria-label={t.experience.cities}
         className="experience-cities pointer-events-auto absolute bottom-28 left-3 top-24 z-20 hidden w-56 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0b101ce6] shadow-2xl backdrop-blur-xl xl:flex"
@@ -320,7 +345,12 @@ export function ExperienceHUD({
 
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex max-w-[85%] flex-wrap items-start gap-2">
-          <button type="button" onClick={onReturnToChat} aria-label={t.experience.returnToChat} className={PILL}>
+          <button
+            type="button"
+            onClick={onReturnToChat}
+            aria-label={t.experience.returnToChat}
+            className={PILL}
+          >
             <MessageCircle className="size-3.5" />
             <span className="hidden sm:inline">{t.experience.returnToChat}</span>
           </button>
@@ -490,7 +520,7 @@ export function ExperienceHUD({
         </div>
       </header>
 
-      <div className="experience-dock mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
+      <div className="experience-dock relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
         <div className="experience-caption chat-scroll pointer-events-auto w-full overflow-y-auto rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-md">
           {lastUser ? (
             <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -583,12 +613,18 @@ export function ExperienceHUD({
           commands={questions}
           models={[]}
           efforts={[]}
-          voice={speechSupported ? {
-            label: listening ? t.experience.micStop : format(t.experience.micStart, { name: persona }),
-            status: t.experience.statusListening,
-            listening,
-            toggle: onMicToggle,
-          } : undefined}
+          voice={
+            speechSupported
+              ? {
+                  label: listening
+                    ? t.experience.micStop
+                    : format(t.experience.micStart, { name: persona }),
+                  status: t.experience.statusListening,
+                  listening,
+                  toggle: onMicToggle,
+                }
+              : undefined
+          }
           busy={busy}
           onSend={onSend}
           onStop={onStop}

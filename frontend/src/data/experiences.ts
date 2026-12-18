@@ -23,27 +23,35 @@ const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
 };
 
 /**
- * Cities that have a published 360° scene.
- *
- * The first published scene is an intentionally labelled demonstration
- * environment: its panorama is a generated demo asset rather than a
- * photograph of Rabat. Add a new entry here only when the panorama is
- * licensed and committed under `public/`.
+ * 360° panoramas committed to `public/360/` as `<name>-360.jpg`, keyed by
+ * catalog city id. Add the image to the folder and list its name here to
+ * publish an immersive scene.
  */
-export const experienceManifest: Record<string, ExperienceAsset> = {
-  rabat: {
-    cityId: "rabat",
-    panorama: "/360/rabat-360.jpg",
+const CITY_360_NAMES: Record<string, string> = {
+  casablanca: "casablanca",
+  fes: "fes",
+  marrakech: "marrakech",
+  rabat: "rabat",
+  tanger: "tangier",
+};
+
+/**
+ * Cities listed in `CITY_360_NAMES` get an immersive scene. Every scene is an
+ * intentionally labelled demonstration environment: the panorama is a generated
+ * demo asset rather than a photograph of the city.
+ */
+export function getExperienceAsset(cityId: string | null | undefined): ExperienceAsset | null {
+  if (!cityId) return null;
+  const name = CITY_360_NAMES[cityId];
+  if (!name) return null;
+  return {
+    cityId,
+    panorama: `/360/${name}-360.jpg`,
     demo: true,
     credits: {
       panorama: DEMO_PANORAMA_CREDIT,
     },
-  },
-};
-
-export function getExperienceAsset(cityId: string | null | undefined): ExperienceAsset | null {
-  if (!cityId) return null;
-  return experienceManifest[cityId] ?? null;
+  };
 }
 
 export function hasExperience(cityId: string | null | undefined): boolean {
@@ -118,15 +126,12 @@ const COMMONS_PANORAMA_CREDITS: Record<string, ExperienceCredit> = {
 };
 
 /**
- * Resolve an experience for any catalog city. Published scenes use their
- * licensed panorama; cities with a Wikimedia Commons panorama use that
- * credit; the remaining cities get a labelled demo panorama generated
- * from their own artwork so the immersive picker can switch between all
- * 25 guides.
+ * Resolve an experience for any catalog city. Cities with a 360° image listed
+ * in `CITY_360_NAMES` use it; other cities fall back to their Wikimedia Commons
+ * panorama credit or a labelled demo panorama generated from their own artwork
+ * so the immersive picker can switch between all 25 guides.
  */
-export function resolveExperienceAsset(
-  cityId: string | null | undefined,
-): ExperienceAsset | null {
+export function resolveExperienceAsset(cityId: string | null | undefined): ExperienceAsset | null {
   if (!cityId) return null;
   const published = getExperienceAsset(cityId);
   if (published) return published;
