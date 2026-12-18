@@ -10,39 +10,33 @@ export interface ExperienceCredit {
 export interface ExperienceAsset {
   cityId: string;
   panorama: string;
-  model: string;
   demo: boolean;
   credits: {
     panorama: ExperienceCredit;
-    model: ExperienceCredit;
   };
 }
 
+const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
+  label: "HALQA generated demo panorama from city artwork",
+  url: "https://github.com/ELMACHHOUNE/bladi-ai",
+  license: "Project demo asset",
+};
+
 /**
- * Cities that have a published 360° scene and a rigged guide model.
+ * Cities that have a published 360° scene.
  *
  * The first published scene is an intentionally labelled demonstration
- * environment: it reuses a CC0 stone-alley panorama rather than pretending to
- * be a photograph of Rabat. Add a new entry here only when the panorama and
- * model are both licensed and committed under `public/`.
+ * environment: its panorama is a generated demo asset rather than a
+ * photograph of Rabat. Add a new entry here only when the panorama is
+ * licensed and committed under `public/`.
  */
 export const experienceManifest: Record<string, ExperienceAsset> = {
   rabat: {
     cityId: "rabat",
-    panorama: "/panoramas/rabat/stone_alley_demo.jpg",
-    model: "/models/guides/animated_human.glb",
+    panorama: "/360/rabat-360.jpg",
     demo: true,
     credits: {
-      panorama: {
-        label: "Stone Alley 02 — Poly Haven",
-        url: "https://polyhaven.com/a/stone_alley_02",
-        license: "CC0 1.0",
-      },
-      model: {
-        label: "Animated Human — Quaternius",
-        url: "https://quaternius.com/packs/animatedman.html",
-        license: "CC0 1.0",
-      },
+      panorama: DEMO_PANORAMA_CREDIT,
     },
   },
 };
@@ -60,18 +54,6 @@ export function firstExperienceCity(cities: CityEntry[]): CityEntry | null {
   return cities.find((city) => hasExperience(city.id)) ?? null;
 }
 
-const DEMO_MODEL_CREDIT: ExperienceCredit = {
-  label: "Animated Human — Quaternius",
-  url: "https://quaternius.com/packs/animatedman.html",
-  license: "CC0 1.0",
-};
-
-const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
-  label: "HALQA generated demo panorama from city artwork",
-  url: "https://github.com/ELMACHHOUNE/bladi-ai",
-  license: "Project demo asset",
-};
-
 const COMMONS_PANORAMA_CREDITS: Record<string, ExperienceCredit> = {
   marrakech: {
     label: "High Atlas Mountains Taroudant Marrakesh",
@@ -85,12 +67,12 @@ const COMMONS_PANORAMA_CREDITS: Record<string, ExperienceCredit> = {
   },
   tanger: {
     label: "Tangier pano - Maged",
-    url: "https://commons.wikimedia.org/wiki/File:Tangier_pano_-_Maged.jpg",
+    url: "https://commons.wikimedia.org/wiki/File:Tangier pano - Maged.jpg",
     license: "CC BY 2.0",
   },
   casablanca: {
     label: "Panormic view of Martil beach",
-    url: "https://commons.wikimedia.org/wiki/File:Panormic_view_of_Martil_beach.jpg",
+    url: "https://commons.wikimedia.org/wiki/File:Panormic_view_of_Martil_Beach.jpg",
     license: "CC BY-SA 4.0",
   },
   meknes: {
@@ -154,11 +136,9 @@ export function resolveExperienceAsset(
     return {
       cityId,
       panorama: `/panoramas/cities/${file}.jpg`,
-      model: "/models/guides/animated_human.glb",
       demo: false,
       credits: {
         panorama: commonsCredit,
-        model: DEMO_MODEL_CREDIT,
       },
     };
   }
@@ -167,11 +147,9 @@ export function resolveExperienceAsset(
   return {
     cityId,
     panorama: `/panoramas/cities/${file}.jpg`,
-    model: "/models/guides/animated_human.glb",
     demo: true,
     credits: {
       panorama: DEMO_PANORAMA_CREDIT,
-      model: DEMO_MODEL_CREDIT,
     },
   };
 }

@@ -1,4 +1,4 @@
-import { useAnimations, useGLTF, useTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
@@ -329,17 +329,6 @@ function ProceduralGuide({ state }: { state: CharacterState }) {
       ) : null}
     </group>
   );
-}
-
-function localBounds(object: THREE.Object3D) {
-  object.updateWorldMatrix(true, true);
-  const box = new THREE.Box3().setFromObject(object);
-  const parent = object.parent;
-  if (parent) {
-    parent.updateWorldMatrix(true, false);
-    box.applyMatrix4(parent.matrixWorld.clone().invert());
-  }
-  return box;
 }
 
 function GltfGuide({ url, state }: { url: string; state: CharacterState }) {

@@ -76,7 +76,6 @@ function LookControls() {
 interface ExperienceSceneProps {
   panoramaSrc: string;
   panoramaError: string;
-  modelUrl: string;
   guidePortrait: string | null;
   avatarState: CharacterState;
   guideName: string;
@@ -111,7 +110,6 @@ interface ExperienceSceneProps {
 export function ExperienceScene({
   panoramaSrc,
   panoramaError,
-  modelUrl,
   guidePortrait,
   avatarState,
   guideName,
@@ -155,7 +153,7 @@ export function ExperienceScene({
 
       <Suspense fallback={null}>
         <Panorama src={panoramaSrc} errorText={panoramaError} />
-        <GuideAvatar state={avatarState} modelUrl={modelUrl} portraitUrl={guidePortrait} />
+        <GuideAvatar state={avatarState} portraitUrl={guidePortrait} />
       </Suspense>
 
       <LookControls />

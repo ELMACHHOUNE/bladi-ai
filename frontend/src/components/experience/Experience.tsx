@@ -422,7 +422,6 @@ function ExperienceView({
             <ExperienceScene
               panoramaSrc={asset.panorama}
               panoramaError={t.experience.sceneError}
-              modelUrl={asset.model}
               guidePortrait={portrait?.webp ?? null}
               avatarState={avatarState}
               guideName={persona}

@@ -20,10 +20,8 @@ describe("experience manifest", () => {
     expect(asset).not.toBeNull();
     expect(asset?.cityId).toBe("rabat");
     expect(asset?.demo).toBe(true);
-    expect(asset?.panorama).toMatch(/^\/panoramas\/.+\.jpg$/);
-    expect(asset?.model).toMatch(/^\/models\/.+\.glb$/);
-    expect(asset?.credits.panorama.license).toBe("CC0 1.0");
-    expect(asset?.credits.model.license).toBe("CC0 1.0");
+    expect(asset?.panorama).toMatch(/^\/360\/.+\.jpg$/);
+    expect(asset?.credits.panorama.license).toBe("Project demo asset");
   });
 
   it("returns null for cities without a published scene", () => {
@@ -38,7 +36,6 @@ describe("experience manifest", () => {
     for (const asset of Object.values(experienceManifest)) {
       expect(hasExperience(asset.cityId)).toBe(true);
       expect(asset.panorama.startsWith("/")).toBe(true);
-      expect(asset.model.startsWith("/")).toBe(true);
     }
   });
 
@@ -60,6 +57,7 @@ describe("experience manifest", () => {
       const published = getExperienceAsset(cityId);
       if (published) {
         expect(asset?.panorama).toBe(published.panorama);
+        expect(existsSync(path.join(process.cwd(), "public", published.panorama))).toBe(true);
         continue;
       }
       expect(asset?.panorama).toMatch(/^\/panoramas\/cities\/[a-z-]+\.jpg$/);
