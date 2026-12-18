@@ -36,6 +36,10 @@ const CITY_360_NAMES: Record<string, string> = {
   rabat: "rabat",
   tanger: "tangier",
   tetouan: "tetouan",
+  chefchaouen: "chefchaouen",
+  essaouira: "essaouira",
+  ouarzazate: "ouarzazate",
+  oujda: "oujda",
 };
 
 /**
