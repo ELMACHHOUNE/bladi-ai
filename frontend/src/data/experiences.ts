@@ -28,21 +28,14 @@ const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
  * publish an immersive scene.
  */
 const CITY_360_NAMES: Record<string, string> = {
+  agadir: "agadir",
   casablanca: "casablanca",
   fes: "fes",
   marrakech: "marrakech",
+  meknes: "meknes",
   rabat: "rabat",
   tanger: "tangier",
   tetouan: "tetouan",
-  agadir: "agadir",
-  meknes: "meknes",
-  ouarzazate: "ouarzazate",
-  oujda: "oujda",
-  laayoune: "laayoune",
-  errachidia: "errachidia",
-  merzouga: "merzouga",
-  beni_mellal: "beni_mellal",
-  taza: "taza",
 };
 
 /**

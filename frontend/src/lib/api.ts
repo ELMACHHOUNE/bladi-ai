@@ -8,7 +8,18 @@ import type {
 } from "@/types";
 import { consumeSSE } from "@/lib/sse";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api").replace(/\/$/, "");
+/**
+ * Resolve the backend API base. `VITE_API_BASE_URL` holds just the backend
+ * origin (e.g. `https://halqa-api.onrender.com`); the `/api` prefix is added
+ * here. Relative values keep the Vite dev proxy / same-origin setup.
+ */
+export function resolveApiBase(raw: string | undefined): string {
+  const value = (raw ?? "").trim().replace(/\/+$/, "");
+  if (!value) return "/api";
+  return value.endsWith("/api") ? value : `${value}/api`;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_BASE_URL);
 
 export async function fetchNarration(
   text: string,

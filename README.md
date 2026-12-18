@@ -368,6 +368,51 @@ Last recorded run on this machine:
 
 The production build prints a >500 kB chunk warning now that the WebXR scene is included. It is not a failure; the chat drawer and experience are already lazy-loaded. The experience chunk remains large because three.js and the XR stack are heavy.
 
+## Deployment (frontend and backend separately)
+
+The frontend (Vercel static build) and backend (long-running Python web service) are deployed independently. Do not deploy the FastAPI API as a static Vercel project: it needs SSE streaming and the in-memory rate limiter, so use a Python web host such as Render, Railway, Fly.io, or a VPS.
+
+### Backend
+
+- Root directory: `backend` (or use the included `render.yaml` Blueprint from the repo root).
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (also in `backend/Procfile`)
+- Health check: `/api/health`
+- Python 3.11+.
+
+Required production environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `OPENROUTER_API_KEY` | Your server-side OpenRouter key (never exposed to Vercel) |
+| `OPENROUTER_MODEL` | Exact available model ID from OpenRouter |
+| `MOCK_LLM` | `false` |
+| `APP_URL` | Your deployed frontend URL, e.g. `https://halqa-ai-one.vercel.app` |
+| `ALLOWED_ORIGINS` | Comma-separated frontend origins, e.g. `https://halqa-ai-one.vercel.app` |
+| `ALLOWED_ORIGIN_REGEX` | Optional, for preview deployments: `https://halqa-ai-one-[a-z0-9-]+\.vercel\.app` |
+| `TRUST_PROXY_HEADERS` | `true` when behind the host's trusted reverse proxy (Render/Railway/Fly/VPS), so rate limits key real client IPs |
+
+Origins in `ALLOWED_ORIGINS` are trimmed and trailing slashes are ignored. For custom domains, add the exact origin (no path) to `ALLOWED_ORIGINS` and set `APP_URL` to it. CORS is restricted to these origins with credentials disabled.
+
+### Frontend (Vercel)
+
+- Root directory: `frontend`; framework preset: Vite; build command: `npm run build`; output directory: `dist`.
+- `frontend/vercel.json` rewrites client-side routes such as `/experience/rabat` to `/index.html`; static files in `public/` (including `/360/*.jpg`) still take precedence.
+- Set `VITE_API_BASE_URL` in Vercel Project Settings → Environment Variables for Production (and Preview if desired), then redeploy. Vite inlines this value at build time, so changing it requires a new build. Use just the backend origin; the frontend adds `/api` in code:
+
+```dotenv
+VITE_API_BASE_URL=https://your-backend.onrender.com
+```
+
+If `VITE_API_BASE_URL` is omitted the client requests same-origin `/api`, which only works with the local Vite proxy or a reverse proxy on the frontend domain.
+
+### Deployment checklist
+
+1. Deploy the backend and confirm `GET https://<backend-host>/api/health` returns `{"status":"ok",...}` with `mode: "live"`.
+2. Ensure `ALLOWED_ORIGINS` on the backend includes `https://halqa-ai-one.vercel.app` (your exact Vercel domain) and any preview regex.
+3. Set `VITE_API_BASE_URL` on Vercel, redeploy the frontend, and verify the browser console shows no CORS errors and `/experience/rabat` loads directly instead of 404.
+4. Test a streamed chat question and the 360° scene from the production URL.
+
 ## Deployment limitations
 
 - Rate limiting is in-memory per process. Use a shared limiter (Redis) for multi-instance deployments.

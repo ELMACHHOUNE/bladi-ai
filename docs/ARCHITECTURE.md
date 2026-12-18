@@ -139,6 +139,8 @@ Playwright runs against Vite's dev server and the mock backend. A real OpenRoute
 ## Deployment notes
 
 - Serve the frontend from a static host and the API behind the same origin or an allowed CORS origin.
+- On Vercel, `frontend/vercel.json` rewrites client-side routes to `/index.html`; set `VITE_API_BASE_URL` in Vercel for the separate backend before building.
+- Backend CORS reads `ALLOWED_ORIGINS` (comma-separated, trailing slashes ignored) and optional `ALLOWED_ORIGIN_REGEX` for preview deployments.
 - Disable proxy buffering for `/api/chat` so SSE tokens arrive immediately.
 - Replace in-memory rate limiting with a shared store before horizontal scaling.
 - Keep `.env` out of the image/repository; inject `OPENROUTER_API_KEY` at runtime.

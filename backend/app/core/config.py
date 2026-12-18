@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     app_name: str = "Halqa"
     app_url: str = "http://localhost:5173"
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    allowed_origin_regex: str = ""
 
     max_output_tokens: int = Field(default=700, ge=64, le=4000)
     max_message_chars: int = Field(default=1500, ge=1, le=8000)
@@ -51,14 +52,24 @@ class Settings(BaseSettings):
             self.azure_speech_key.strip() and self.azure_speech_region and not self.mock_llm
         )
 
-    @field_validator("openrouter_base_url")
+    @field_validator("openrouter_base_url", "app_url")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
-        return value.rstrip("/")
+        return value.strip().rstrip("/")
 
     @property
     def allowed_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+        origins: list[str] = []
+        for origin in self.allowed_origins.split(","):
+            cleaned = origin.strip().rstrip("/")
+            if cleaned and cleaned not in origins:
+                origins.append(cleaned)
+        return origins
+
+    @property
+    def allowed_origin_regex_value(self) -> str | None:
+        pattern = self.allowed_origin_regex.strip()
+        return pattern or None
 
     @property
     def has_openrouter_credentials(self) -> bool:

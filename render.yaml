@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: halqa-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: MOCK_LLM
+        value: "false"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
+      - key: WEB_SEARCH_ENABLED
+        value: "true"
+      - key: APP_NAME
+        value: Halqa
+      - key: APP_URL
+        value: https://halqa-ai-one.vercel.app
+      - key: ALLOWED_ORIGINS
+        value: https://halqa-ai-one.vercel.app
+      - key: ALLOWED_ORIGIN_REGEX
+        value: https://halqa-ai-one-[a-z0-9-]+\.vercel\.app
+      - key: TRUST_PROXY_HEADERS
+        value: "true"

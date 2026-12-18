@@ -14,7 +14,16 @@ import type { CityEntry } from "@/types";
 
 describe("experience manifest", () => {
   it("uses committed 360 images from public/360", () => {
-    for (const cityId of ["rabat", "marrakech", "casablanca", "tanger", "fes"]) {
+    for (const cityId of [
+      "rabat",
+      "marrakech",
+      "casablanca",
+      "tanger",
+      "fes",
+      "tetouan",
+      "agadir",
+      "meknes",
+    ]) {
       const asset = getExperienceAsset(cityId);
 
       expect(asset).not.toBeNull();
@@ -29,18 +38,18 @@ describe("experience manifest", () => {
   });
 
   it("returns null for cities without a 360 image", () => {
-    expect(getExperienceAsset("tetouan")).toBeNull();
+    expect(getExperienceAsset("chefchaouen")).toBeNull();
     expect(getExperienceAsset(null)).toBeNull();
     expect(getExperienceAsset(undefined)).toBeNull();
     expect(hasExperience("marrakech")).toBe(true);
-    expect(hasExperience("tetouan")).toBe(false);
+    expect(hasExperience("chefchaouen")).toBe(false);
   });
 
   it("picks the first city that has an immersive scene", () => {
-    const cities = [{ id: "tetouan" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
+    const cities = [{ id: "chefchaouen" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
 
     expect(firstExperienceCity(cities)?.id).toBe("rabat");
-    expect(firstExperienceCity([{ id: "tetouan" }] as CityEntry[])).toBeNull();
+    expect(firstExperienceCity([{ id: "chefchaouen" }] as CityEntry[])).toBeNull();
     expect(firstExperienceCity([])).toBeNull();
   });
 
