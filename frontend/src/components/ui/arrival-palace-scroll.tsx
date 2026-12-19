@@ -1195,7 +1195,7 @@ export function ArrivalPalaceScroll({
 
       <div className="aps-house">
         <footer>
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_minmax(320px,1.15fr)_1fr]">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_minmax(320px,1.15fr)_1fr]">
             <div className="flex flex-col justify-center lg:pt-10">
               <p className="aps-label">Contact</p>
               <p className="aps-house-title text-left text-3xl sm:text-4xl" style={{ marginTop: "1.25rem", maxWidth: "none" }}>
