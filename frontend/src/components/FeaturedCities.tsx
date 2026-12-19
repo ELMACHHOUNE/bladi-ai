@@ -200,10 +200,7 @@ export function FeaturedCities({
             <p className="text-sm text-muted-foreground">{t.errors.catalog}</p>
           ) : supportsWebgl !== false && portraits.length > 0 && activeCity && activePortrait ? (
             <div className="featured-frame">
-              <span className="featured-frame__stars featured-frame__stars--top" aria-hidden="true" />
               <span className="featured-frame__stars featured-frame__stars--bottom" aria-hidden="true" />
-              <span className="featured-frame__stars featured-frame__stars--start" aria-hidden="true" />
-              <span className="featured-frame__stars featured-frame__stars--end" aria-hidden="true" />
               <div className="featured-frame__inner grid bg-card md:grid-cols-[44%_56%]">
               <article ref={lanyardRef} className="featured-lanyard relative min-w-0">
                 <div className="featured-lanyard__stage">
