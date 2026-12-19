@@ -1,11 +1,4 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarRange,
-  Headset,
-  Languages,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Languages } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef } from "react";
 
@@ -76,8 +69,6 @@ const POSTER =
   "https://cdn.21st.dev/assets/mirror/d8/d8ed81c5636e431eb2c1417528f68ce48ee2688c45ece4b52814a6892a213060.webp";
 const H264_LARGE = 'video/mp4; codecs="avc1.640032"';
 const H264 = 'video/mp4; codecs="avc1.64001f"';
-
-const FACT_ICONS = [MapPin, CalendarRange, Headset] as const;
 
 type Beat = { enter: readonly [number, number]; exit: readonly [number, number] };
 
@@ -1204,50 +1195,64 @@ export function ArrivalPalaceScroll({
 
       <div className="aps-house">
         <footer>
-          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:flex-row">
-            <div className="lg:w-1/3">
-              <p className="aps-house-title text-center text-2xl">Contact</p>
-              <p className="aps-house-text">
-                <a href="mailto:business.elmachhoune@gmail.com">business.elmachhoune@gmail.com</a>
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_minmax(320px,1.15fr)_1fr]">
+            <div className="flex flex-col justify-center lg:pt-10">
+              <p className="aps-label">Contact</p>
+              <p className="aps-house-title text-left text-3xl sm:text-4xl" style={{ marginTop: "1.25rem", maxWidth: "none" }}>
+                {copy.houseTitleBefore}
+                <em className="aps-italic">{copy.houseTitleItalic}</em>
+              </p>
+              <p className="aps-house-text" style={{ marginTop: "1.5rem", maxWidth: "34rem" }}>
+                {copy.houseText}
               </p>
             </div>
-            <div className="lg:w-2/3 flex flex-col">
-              <p className="aps-house-text">{copy.houseText}</p>
-              <div className="relative flex flex-col items-center gap-3 border-t border-white/10 px-6 py-8 text-center">
+
+            <div className="flex flex-col items-center">
+              <ParticleAgent
+                state="idle"
+                className="relative h-[420px] w-full sm:h-[500px] lg:h-[560px]"
+              />
+              <div className="mt-2 flex flex-col items-center gap-3 px-4 text-center">
                 <span aria-hidden="true" className="h-px w-10 bg-[#c9a468]/60" />
                 <p
                   dir="ltr"
-                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.58rem] text-white/55"
+                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.62rem] tracking-[0.08em] text-white/55"
                 >
                   <span>© 2026 Elmachhoune</span>
-                  <span aria-hidden="true" className="text-[#c9a468]/70">
-                    ·
-                  </span>
+                  <span aria-hidden="true" className="text-[#c9a468]/70">·</span>
                   <a
                     href="https://elmachhoune.me"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/70 underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#f3ebe0]"
+                    className="text-white/75 underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#f3ebe0]"
                   >
                     elmachhoune.me
                   </a>
                 </p>
+                <p className="max-w-sm text-[0.7rem] leading-relaxed text-white/40">
+                  {copy.disclaimer}
+                </p>
               </div>
-              <p className="aps-disclaimer">{copy.disclaimer}</p>
-              <ParticleAgent
-                state="idle"
-                className="relative h-[440px] w-full sm:h-[540px] lg:h-[600px]"
-              />
+            </div>
+
+            <div className="flex flex-col items-start justify-center gap-6 lg:items-end lg:pt-10 lg:text-right">
               <div>
-                <button
-                  type="button"
-                  onClick={onOpenMap}
-                  className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-terracotta hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-[#141312]"
+                <p className="aps-label">Email</p>
+                <a
+                  href="mailto:business.elmachhoune@gmail.com"
+                  className="mt-4 inline-block font-sans text-sm tracking-[0.02em] text-[#f3ebe0] underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#c9a468]"
                 >
-                  {copy.roomsCta}
-                  <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
-                </button>
+                  business.elmachhoune@gmail.com
+                </a>
               </div>
+              <button
+                type="button"
+                onClick={onOpenMap}
+                className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-terracotta hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-[#141312]"
+              >
+                {copy.roomsCta}
+                <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
+              </button>
             </div>
           </div>
         </footer>
