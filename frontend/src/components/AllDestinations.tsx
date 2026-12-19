@@ -1,17 +1,16 @@
-import { ArrowUpRight, RotateCw, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { RotateCw, Search, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-import FlipCard from "@/components/FlipCard";
-import Masonry, { type MasonryItem } from "@/components/Masonry";
-import { ZellijRosette, ZellijStar } from "@/components/ZellijPattern";
-import { characterSrcSet, getPortraitAsset } from "@/data/characters";
-import { cityPhotoSrcSet, getCityPhoto } from "@/data/cityPhotos";
+import type { DestinationTileData } from "@/components/DestinationsGrid";
+import { ZellijRosette } from "@/components/ZellijPattern";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cityMatches } from "@/lib/search";
 import { format } from "@/lib/utils";
 import type { CityEntry } from "@/types";
+
+const DestinationsGrid = lazy(() => import("@/components/DestinationsGrid"));
 
 interface AllDestinationsProps {
   cities: CityEntry[];
@@ -21,160 +20,20 @@ interface AllDestinationsProps {
   onSelect: (cityId: string) => void;
 }
 
-interface CityTile extends MasonryItem {
-  id: string;
-  name: string;
-  accent: string;
-}
-
-function DestinationFace({ item, photo = false }: { item: CityTile; photo?: boolean }) {
-  const cityPhoto = photo ? getCityPhoto(item.id) : null;
-  const portrait = !photo ? getPortraitAsset(item.id) : null;
-  const hasPortrait = portrait?.hasArtwork === true;
+function TilePlaceholders({ tiles }: { tiles: DestinationTileData[] }) {
   return (
-    <>
-      {cityPhoto ? (
-        <picture className="destination-card__picture">
-          <source
-            srcSet={cityPhotoSrcSet(cityPhoto)}
-            sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 44vw"
-            type="image/webp"
-          />
-          <img
-            className="destination-card__image"
-            src={cityPhoto.png}
-            alt=""
-            width={cityPhoto.width}
-            height={cityPhoto.height}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-          />
-        </picture>
-      ) : hasPortrait && portrait ? (
-        <picture className="destination-card__picture">
-          {portrait.webpTiny ? (
-            <source
-              srcSet={characterSrcSet(portrait, [160, 320, 480])}
-              sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 44vw"
-              type="image/webp"
-            />
-          ) : portrait.webpSmall ? (
-            <source srcSet={portrait.webpSmall} type="image/webp" />
-          ) : null}
-          <img
-            className="destination-card__image"
-            src={portrait.png}
-            alt=""
-            width={480}
-            height={720}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-          />
-        </picture>
-      ) : !photo ? (
-        <span className="destination-card__emblem">
-          <span className="destination-card__initial">{item.name.charAt(0)}</span>
-          <ZellijStar className="destination-card__star" />
-        </span>
-      ) : null}
-      <span className="destination-card__scrim" />
-      <span className="destination-card__turn"><RotateCw size={15} /></span>
-      <span className="destination-card__meta">
-        <span className="destination-card__name">{item.name}</span>
-      </span>
-    </>
-  );
-}
-
-function DestinationTile({ item, onSelect }: { item: CityTile; onSelect: AllDestinationsProps["onSelect"] }) {
-  const { t } = useLanguage();
-  const [flipped, setFlipped] = useState(false);
-  const [visited, setVisited] = useState(false);
-  const [active, setActive] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const restoreFocus = useRef(false);
-  const label = format(t.destinations.flip, { city: item.name });
-
-  useEffect(() => {
-    if (active) return;
-    const node = rootRef.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setActive(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setActive(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [active]);
-
-  useEffect(() => {
-    if (!active || !restoreFocus.current) return;
-    restoreFocus.current = false;
-    rootRef.current?.querySelector<HTMLElement>(".flip-card")?.focus();
-  }, [active]);
-
-  const activate = (restore = false) => {
-    if (restore) restoreFocus.current = true;
-    setActive(true);
-  };
-
-  return (
-    <div
-      ref={rootRef}
-      className="destination-card"
-      style={{ "--tile-accent": item.accent } as CSSProperties}
-    >
-      {active ? (
-        <>
-          <FlipCard
-            ariaLabel={label}
-            front={<DestinationFace item={item} photo />}
-            back={visited && <DestinationFace item={item} />}
-            onFlipChange={(next) => {
-              setVisited(true);
-              setFlipped(next);
-            }}
-            shadow={false}
-            hoverScale={1}
-            tiltMax={5}
-            radius={18}
-          />
-          {flipped && (
-            <button type="button" className="destination-card__open" onClick={() => onSelect(item.id)}>
-              {item.title} <ArrowUpRight size={15} className="shrink-0 rtl:-scale-x-100" />
-            </button>
-          )}
-        </>
-      ) : (
+    <div role="list" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {tiles.map((item) => (
         <div
-          role="button"
-          tabIndex={0}
-          aria-label={label}
-          className="flip-card__face destination-card__preview"
-          onFocus={() => activate(true)}
-          onPointerEnter={() => activate()}
-          onClick={() => activate()}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              activate(true);
-            }
-          }}
-        >
-          <DestinationFace item={item} photo />
-        </div>
-      )}
+          key={item.id}
+          data-id={item.id}
+          data-item-id={item.id}
+          role="listitem"
+          aria-label={item.title}
+          className="aspect-[4/5] rounded-[18px] border border-border/60 bg-muted/70"
+          style={{ "--tile-accent": item.accent } as CSSProperties}
+        />
+      ))}
     </div>
   );
 }
@@ -189,13 +48,15 @@ export function AllDestinations({
   const { language, t } = useLanguage();
   const isDesktop = useIsDesktop();
   const [query, setQuery] = useState("");
+  const [showGrid, setShowGrid] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(
     () => cities.filter((city) => cityMatches(city, query)),
     [cities, query],
   );
 
-  const tiles = useMemo<CityTile[]>(
+  const tiles = useMemo<DestinationTileData[]>(
     () =>
       filtered.map((city) => {
         const name = city.names[language];
@@ -210,6 +71,27 @@ export function AllDestinations({
       }),
     [filtered, language, t.destinations.open, isDesktop],
   );
+
+  useEffect(() => {
+    if (showGrid) return;
+    const node = gridRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShowGrid(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShowGrid(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showGrid, loading]);
 
   return (
     <section id="cities" className="relative border-y border-border/60 bg-muted/60 py-12 md:py-16 lg:py-20">
@@ -271,53 +153,44 @@ export function AllDestinations({
           </div>
         ) : null}
 
-        {loading ? (
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <div
-                key={index}
-                className="animate-pulse rounded-[1.15rem] border border-border bg-muted/50"
-                style={{ height: index % 4 === 0 ? 220 : index % 3 === 0 ? 150 : 180 }}
-              />
-            ))}
-          </div>
-        ) : filtered.length > 0 ? (
-          <Masonry
-            items={tiles}
-            columns="auto"
-            columnWidth={isDesktop ? 200 : 138}
-            gap={isDesktop ? 16 : 12}
-            radius={18}
-            animateFrom="bottom"
-            stagger={0.03}
-            duration={0.45}
-            bounce={0.18}
-            blurToFocus={false}
-            revealOnScroll
-            hoverEffect="lift"
-            focusOnHover={false}
-            captions="none"
-            parallax={0}
-            lightbox={false}
-            draggable={false}
-            renderItem={(item) => <DestinationTile key={item.id} item={item} onSelect={onSelect} />}
-            ariaLabel={t.destinations.title}
-            className="mt-8"
-          />
-        ) : (
-          <div className="mt-8 rounded-2xl border border-dashed border-border p-8 text-center">
-            <p className="text-sm text-muted-foreground">{t.destinations.noResults}</p>
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="mt-3 font-sans text-xs font-bold uppercase tracking-[0.12em] text-terracotta underline underline-offset-4"
-            >
-              {t.destinations.all}
-            </button>
-          </div>
-        )}
+        <div ref={gridRef} className="mt-8">
+          {loading ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {Array.from({ length: 10 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="animate-pulse rounded-[1.15rem] border border-border bg-muted/50"
+                  style={{ height: index % 4 === 0 ? 220 : index % 3 === 0 ? 150 : 180 }}
+                />
+              ))}
+            </div>
+          ) : filtered.length > 0 ? (
+            showGrid ? (
+              <Suspense fallback={<TilePlaceholders tiles={tiles} />}>
+                <DestinationsGrid
+                  tiles={tiles}
+                  isDesktop={isDesktop}
+                  ariaLabel={t.destinations.title}
+                  onSelect={onSelect}
+                />
+              </Suspense>
+            ) : (
+              <TilePlaceholders tiles={tiles} />
+            )
+          ) : (
+            <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+              <p className="text-sm text-muted-foreground">{t.destinations.noResults}</p>
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="mt-3 font-sans text-xs font-bold uppercase tracking-[0.12em] text-terracotta underline underline-offset-4"
+              >
+                {t.destinations.all}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
 }
-

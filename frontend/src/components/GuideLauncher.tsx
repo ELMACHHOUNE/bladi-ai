@@ -1,5 +1,4 @@
 import { ArrowUpRight, MessageCircle, X } from "lucide-react";
-import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
@@ -21,18 +20,21 @@ interface GuideLauncherProps {
   onOpenExperience?: (cityId: string) => void;
 }
 
-const SWING = { type: "spring", stiffness: 260, damping: 16, mass: 0.7 } as const;
-
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
 function useHangingSwing(springBack: boolean) {
-  const rotate = useMotionValue(0);
-  const stretch = useMotionValue(1);
   const [dragging, setDragging] = useState(false);
   const session = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
+  const swingRef = useRef<HTMLSpanElement>(null);
+  const strapRef = useRef<HTMLSpanElement>(null);
+
+  function paint(rotate: number, stretch: number) {
+    if (swingRef.current) swingRef.current.style.transform = `rotate(${rotate}deg)`;
+    if (strapRef.current) strapRef.current.style.transform = `scaleY(${stretch})`;
+  }
 
   function onPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -57,8 +59,9 @@ function useHangingSwing(springBack: boolean) {
     }
     if (!current.moved) return;
     event.preventDefault();
-    rotate.set(clamp(dx * 0.24 + dy * 0.05, -34, 34));
-    stretch.set(1 + clamp(dy, 0, 170) / 300);
+    if (swingRef.current) swingRef.current.style.transition = "none";
+    if (strapRef.current) strapRef.current.style.transition = "none";
+    paint(clamp(dx * 0.24 + dy * 0.05, -34, 34), 1 + clamp(dy, 0, 170) / 300);
   }
 
   function release(event: ReactPointerEvent<HTMLElement>) {
@@ -67,14 +70,17 @@ function useHangingSwing(springBack: boolean) {
     session.current = null;
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
-    }    setDragging(false);
+    }
+    setDragging(false);
     if (!current.moved) return;
-    if (springBack) {
-      animate(rotate, 0, SWING);
-      animate(stretch, 1, SWING);
-    } else {
-      rotate.set(0);
-      stretch.set(1);
+    const transition = springBack ? "transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1)" : "none";
+    if (swingRef.current) {
+      swingRef.current.style.transition = transition;
+      swingRef.current.style.transform = "rotate(0deg)";
+    }
+    if (strapRef.current) {
+      strapRef.current.style.transition = transition;
+      strapRef.current.style.transform = "scaleY(1)";
     }
     window.setTimeout(() => {
       dragged.current = false;
@@ -89,8 +95,8 @@ function useHangingSwing(springBack: boolean) {
   }
 
   return {
-    rotate,
-    stretch,
+    swingRef,
+    strapRef,
     dragging,
     guardClick,
     handlers: {
@@ -110,6 +116,8 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
   const panel = useRef<HTMLDivElement>(null);
   const vrSwing = useHangingSwing(!reduced);
   const guideSwing = useHangingSwing(!reduced);
+  const { swingRef: vrSwingRef, strapRef: vrStrapRef, dragging: vrDragging, guardClick: vrGuardClick, handlers: vrHandlers } = vrSwing;
+  const { swingRef: guideSwingRef, strapRef: guideStrapRef, dragging: guideDragging, guardClick: guideGuardClick, handlers: guideHandlers } = guideSwing;
 
   function closePanel() {
     setOpen(false);
@@ -143,21 +151,21 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
     <>
       {experienceCityId && (
         <a
-          className={`guide-pass guide-pass--vr${vrSwing.dragging ? " is-dragging" : ""}`}
+          className={`guide-pass guide-pass--vr${vrDragging ? " is-dragging" : ""}`}
           href={`/experience/${experienceCityId}`}
           aria-label={t.experience.start}
           title={t.experience.start}
           draggable={false}
-          {...vrSwing.handlers}
+          {...vrHandlers}
           onClick={(event) => {
-            if (vrSwing.guardClick(event)) return;
+            if (vrGuardClick(event)) return;
             if (!onOpenExperience || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             onOpenExperience(experienceCityId);
           }}
         >
-          <motion.span className="guide-pass__swing" style={{ rotate: vrSwing.rotate }}>
-            <motion.span className="guide-pass__strap" aria-hidden="true" style={{ scaleY: vrSwing.stretch }} />
+          <span ref={vrSwingRef} className="guide-pass__swing">
+            <span ref={vrStrapRef} className="guide-pass__strap" aria-hidden="true" />
             <span className="guide-pass__card">
               <ZellijRosette tile={34} className="text-[#006233]" opacity={0.25} />
               <span className="guide-pass__visor" aria-hidden="true">
@@ -171,25 +179,25 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
               <span className="guide-pass__label text-center" dir="ltr">VR · 360°</span>
               <span className="guide-pass__icon"><ArrowUpRight /></span>
             </span>
-          </motion.span>
+          </span>
         </a>
       )}
       <button
         ref={trigger}
         type="button"
         onClick={(event) => {
-          if (guideSwing.guardClick(event)) return;
+          if (guideGuardClick(event)) return;
           setOpen((value) => !value);
         }}
         aria-expanded={open}
         aria-controls={open ? "hero-guide-panel" : undefined}
         aria-label={t.hero.guideHead}
         title={t.hero.guideHead}
-        className={`guide-pass${guideSwing.dragging ? " is-dragging" : ""}`}
-        {...guideSwing.handlers}
+        className={`guide-pass${guideDragging ? " is-dragging" : ""}`}
+        {...guideHandlers}
       >
-        <motion.span className="guide-pass__swing" style={{ rotate: guideSwing.rotate }}>
-          <motion.span className="guide-pass__strap" aria-hidden="true" style={{ scaleY: guideSwing.stretch }} />
+        <span ref={guideSwingRef} className="guide-pass__swing">
+          <span ref={guideStrapRef} className="guide-pass__strap" aria-hidden="true" />
           <span className="guide-pass__card">
             <ZellijRosette tile={34} className="text-[#006233]" opacity={0.25} />
             <picture>
@@ -210,20 +218,14 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
             <span className="guide-pass__label">{t.hero.guideHead}</span>
             <span className="guide-pass__icon">{open ? <X /> : <MessageCircle />}</span>
           </span>
-        </motion.span>
+        </span>
       </button>
-      <AnimatePresence>
-        {open ? (
-          <motion.div
+      {open ? (
+          <div
             ref={panel}
-            key="guide-launcher-panel"
             id="hero-guide-panel"
-            initial={reduced ? false : { opacity: 0, y: 72, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.96 }}
-            transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
             style={{ transformOrigin: "bottom right" }}
-            className="guide-preview fixed bottom-4 right-4 z-40 w-[min(19rem,calc(100vw-2rem))] sm:bottom-6 sm:right-6"
+            className="guide-preview guide-preview-enter fixed bottom-4 right-4 z-40 w-[min(19rem,calc(100vw-2rem))] sm:bottom-6 sm:right-6"
           >
             <div className="relative">
               <button
@@ -247,20 +249,13 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
 
                 <span className="relative block aspect-[3/4] max-h-[48dvh] overflow-hidden rounded-t-[9rem] rounded-b-[1.6rem] border border-border bg-ink-solid shadow-xl transition-transform duration-500 group-hover:-translate-y-1">
                   <span className="block size-full transition-transform duration-700 group-hover:scale-[1.04]">
-                    <motion.img
+                    <img
                       src={heroGuideArtwork}
                       alt=""
                       draggable={false}
                       loading="eager"
                       decoding="async"
-                      initial={reduced ? false : { y: "16%" }}
-                      animate={{ y: "0%" }}
-                      transition={{
-                        duration: 0.6,
-                        ease: [0.22, 1, 0.36, 1],
-                        delay: 0.06,
-                      }}
-                      className="size-full select-none object-cover object-[50%_8%]"
+                      className="guide-preview-img size-full select-none object-cover object-[50%_8%]"
                     />
                   </span>
                   <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.6),transparent_42%)]" />
@@ -279,9 +274,8 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
                 <X className="size-3.5" />
               </button>
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
 
     </>
   );

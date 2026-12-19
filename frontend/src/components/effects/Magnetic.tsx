@@ -1,5 +1,4 @@
-import { motion, useReducedMotion, useSpring } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,34 +12,34 @@ export function Magnetic({
   strength?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const x = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 });
-  const y = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 });
 
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (reduced || event.pointerType === "touch" || !ref.current) return;
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch" || !ref.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = ref.current.getBoundingClientRect();
     const relativeX = event.clientX - rect.left - rect.width / 2;
     const relativeY = event.clientY - rect.top - rect.height / 2;
-    x.set((relativeX / rect.width) * strength * 2);
-    y.set((relativeY / rect.height) * strength * 2);
+    const x = (relativeX / rect.width) * strength * 2;
+    const y = (relativeY / rect.height) * strength * 2;
+    ref.current.style.transition = "transform 120ms linear";
+    ref.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   }
 
   function reset() {
-    x.set(0);
-    y.set(0);
+    if (!ref.current) return;
+    ref.current.style.transition = "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)";
+    ref.current.style.transform = "translate3d(0, 0, 0)";
   }
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      style={{ x, y }}
       onPointerMove={handlePointerMove}
       onPointerLeave={reset}
       onBlur={reset}
       className={cn("inline-flex", className)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

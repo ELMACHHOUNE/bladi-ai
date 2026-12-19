@@ -44,11 +44,15 @@ const CITY_360_NAMES: Record<string, string> = {
   dakhla: "dakhla",
   errachidia: "errachidia",
   merzouga: "merzouga",
-  beni_mellal: "beni_mellal",
+  beni_mellal: "beni-mellal",
   taza: "taza",
   al_hoceima: "al-hoceima",
   nador: "nador",
   kenitra: "kenitra",
+  el_jadida: "el-jadida",
+  safi: "safi",
+  ifrane: "ifrane",
+  tiznit: "tiznit",
 };
 
 /**

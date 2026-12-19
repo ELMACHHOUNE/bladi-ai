@@ -6,10 +6,11 @@ import {
   Languages,
   MapPin,
 } from "lucide-react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef } from "react";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ParticleAgent } from "@/components/ui/particle-agent";
 
 export interface AboutCard {
   art: string;
@@ -585,7 +586,7 @@ const STILE = `
 .arrival-palace-scroll [data-aps] { opacity: 0; }
 
 .arrival-palace-scroll .aps-house {
-  padding: clamp(104px, 11vw, 168px) 6vw clamp(136px, 15vw, 232px);
+  padding: clamp(104px, 11vw, 168px) 6vw 0;
   text-align: center;
 }
 .arrival-palace-scroll .aps-label {
@@ -844,26 +845,6 @@ const STILE = `
 }
 `;
 
-const SOFT = [0.22, 1, 0.36, 1] as const;
-
-const LEVEL: Variants = {
-  exit: { opacity: 0, y: 18 },
-  enter: { opacity: 1, y: 0, transition: { duration: 0.9, ease: SOFT } },
-};
-
-const sequence = (calm: boolean, lag = 0) =>
-  calm
-    ? {}
-    : {
-        initial: "exit",
-        whileInView: "enter",
-        viewport: { once: true, margin: "0px 0px -12% 0px" },
-        variants: {
-          exit: {},
-          enter: { transition: { staggerChildren: 0.14, delayChildren: lag } },
-        },
-      };
-
 const GRAIN = { bright: 0.034, dark: 0.056, tile: 256 };
 
 const grainTile = () => {
@@ -886,15 +867,6 @@ const grainTile = () => {
   return c.toDataURL("image/png");
 };
 
-function Row({ title }: { title: { before: string; italic: string } }) {
-  return (
-    <>
-      {title.before}
-      <em className="aps-italic">{title.italic}</em>
-    </>
-  );
-}
-
 export function ArrivalPalaceScroll({
   copy,
   rtl = false,
@@ -904,7 +876,6 @@ export function ArrivalPalaceScroll({
 }: ArrivalPalaceScrollProps) {
   const reduce = useReducedMotion();
   const calm = !!reduce;
-  const level = calm ? undefined : LEVEL;
   const segment = useRef<HTMLDivElement>(null);
   const frameBox = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -1232,47 +1203,55 @@ export function ArrivalPalaceScroll({
       </div>
 
       <div className="aps-house">
-        <motion.div {...sequence(calm)}>
-          <motion.p className="aps-label" variants={level}>
-            {copy.houseKicker}
-          </motion.p>
-          <motion.h2 className="aps-house-title" variants={level}>
-            <Row title={{ before: copy.houseTitleBefore, italic: copy.houseTitleItalic }} />
-          </motion.h2>
-          <motion.p className="aps-house-text" variants={level}>
-            {copy.houseText}
-          </motion.p>
-          <motion.p className="aps-scene-note" variants={level}>
-            {copy.sceneNote}
-          </motion.p>
-          <motion.dl className="aps-facts" variants={level}>
-            {copy.facts.map((fact, i) => {
-              const Icon = FACT_ICONS[i] ?? MapPin;
-              return (
-                <div key={fact.title}>
-                  <dt className="aps-fact-title">
-                    <Icon strokeWidth={1.25} aria-hidden />
-                    {fact.title}
-                  </dt>
-                  <dd className="aps-fact-value">{fact.value}</dd>
-                </div>
-              );
-            })}
-          </motion.dl>
-          <motion.div className="mt-12" variants={level}>
-            <button
-              type="button"
-              onClick={onOpenMap}
-              className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-terracotta hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-[#141312]"
-            >
-              {copy.roomsCta}
-              <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
-            </button>
-          </motion.div>
-        </motion.div>
+        <footer>
+          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:flex-row">
+            <div className="lg:w-1/3">
+              <p className="aps-house-title text-center text-2xl">Contact</p>
+              <p className="aps-house-text">
+                <a href="mailto:business.elmachhoune@gmail.com">business.elmachhoune@gmail.com</a>
+              </p>
+            </div>
+            <div className="lg:w-2/3 flex flex-col">
+              <p className="aps-house-text">{copy.houseText}</p>
+              <div className="relative flex flex-col items-center gap-3 border-t border-white/10 px-6 py-8 text-center">
+                <span aria-hidden="true" className="h-px w-10 bg-[#c9a468]/60" />
+                <p
+                  dir="ltr"
+                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.58rem] text-white/55"
+                >
+                  <span>© 2026 Elmachhoune</span>
+                  <span aria-hidden="true" className="text-[#c9a468]/70">
+                    ·
+                  </span>
+                  <a
+                    href="https://elmachhoune.me"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white/70 underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#f3ebe0]"
+                  >
+                    elmachhoune.me
+                  </a>
+                </p>
+              </div>
+              <p className="aps-disclaimer">{copy.disclaimer}</p>
+              <ParticleAgent
+                state="idle"
+                className="relative h-[440px] w-full sm:h-[540px] lg:h-[600px]"
+              />
+              <div>
+                <button
+                  type="button"
+                  onClick={onOpenMap}
+                  className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-terracotta hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-[#141312]"
+                >
+                  {copy.roomsCta}
+                  <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
+                </button>
+              </div>
+            </div>
+          </div>
+        </footer>
       </div>
-
-      <p className="aps-disclaimer">{copy.disclaimer}</p>
 
       <div className="aps-grain-track" aria-hidden>
         <div className="aps-grain" ref={grain} />

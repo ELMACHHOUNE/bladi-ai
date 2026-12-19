@@ -882,3 +882,67 @@
   .destination-card__meta { padding: 10px; }
 }
 
+
+/* ----------------------------------- landing motion (CSS) ---------------- */
+@keyframes text-reveal-word {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes fade-in-up {
+  from {
+    transform: translateY(var(--fade-y, 12px));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes guide-preview-in {
+  from {
+    transform: translateY(72px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes guide-img-in {
+  from {
+    transform: translateY(16%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.text-reveal__word {
+  animation: text-reveal-word 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+.fade-in {
+  animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--fade-delay, 0s);
+}
+.guide-preview-enter {
+  animation: guide-preview-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guide-preview-img {
+  animation: guide-img-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-reveal__word,
+  .fade-in,
+  .guide-preview-enter,
+  .guide-preview-img {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
