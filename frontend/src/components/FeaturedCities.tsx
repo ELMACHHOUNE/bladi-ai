@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Headset, Sparkles } from "lucide-react";
 
 import { ZellijRosette } from "@/components/ZellijPattern";
-import { getPortraitAsset } from "@/data/characters";
+import { characterSrcSet, getPortraitAsset } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { format } from "@/lib/utils";
 import type { CityEntry } from "@/types";
@@ -73,13 +73,23 @@ function CityCard({
       <div className="relative h-48 overflow-hidden rounded-t-[1.45rem] rounded-b-[2.5rem] bg-cream-deep sm:h-52">
         <div className="absolute inset-x-0 bottom-0 top-0 bg-[radial-gradient(ellipse_at_50%_88%,color-mix(in_srgb,var(--saffron)_18%,transparent),transparent_62%)]" />
         {asset ? (
-          <img
-            src={asset.svg ?? asset.png}
-            alt={format(t.featured.imageAlt, { name: persona, city: name })}
-            className="absolute inset-x-0 bottom-0 mx-auto h-[104%] w-auto max-w-none object-contain object-bottom transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]"
-            loading="lazy"
-            draggable={false}
-          />
+          <picture className="contents">
+            <source
+              srcSet={characterSrcSet(asset, [160, 320, 480])}
+              sizes="(min-width: 1280px) 210px, (min-width: 640px) 30vw, 44vw"
+              type="image/webp"
+            />
+            <img
+              src={asset.png}
+              alt={format(t.featured.imageAlt, { name: persona, city: name })}
+              width={480}
+              height={720}
+              className="absolute inset-x-0 bottom-0 mx-auto h-[104%] w-auto max-w-none object-contain object-bottom transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]"
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          </picture>
         ) : (
           <Sparkles className="absolute inset-0 m-auto size-16 text-terracotta/20" />
         )}
@@ -204,7 +214,7 @@ export function FeaturedCities({
                       }
                     >
                       <Lanyard
-                        frontImage={activePortrait.png}
+                        frontImage={activePortrait.webpCard ?? activePortrait.webp ?? activePortrait.png}
                         imageFit="contain"
                         cardColor="#f4ecdd"
                         orientation="portrait"
@@ -286,16 +296,26 @@ export function FeaturedCities({
                               : "border-border/80 hover:border-terracotta/40"
                           }`}
                         >
-                          <img
-                            src={asset.png}
-                            alt={format(t.featured.imageAlt, {
-                              name: city.persona.name[language],
-                              city: name,
-                            })}
-                            className="absolute inset-x-0 top-1 h-[140%] w-full object-cover object-top transition duration-300 group-hover:-translate-y-0.5"
-                            loading="lazy"
-                            draggable={false}
-                          />
+                          <picture className="contents">
+                            <source
+                              srcSet={characterSrcSet(asset, [160, 320])}
+                              sizes="(min-width: 640px) 66px, 17vw"
+                              type="image/webp"
+                            />
+                            <img
+                              src={asset.png}
+                              alt={format(t.featured.imageAlt, {
+                                name: city.persona.name[language],
+                                city: name,
+                              })}
+                              width={160}
+                              height={240}
+                              className="absolute inset-x-0 top-1 h-[140%] w-full object-cover object-top transition duration-300 group-hover:-translate-y-0.5"
+                              loading="lazy"
+                              decoding="async"
+                              draggable={false}
+                            />
+                          </picture>
                         </button>
                       );
                     })}

@@ -49,7 +49,7 @@ export function LanguageMenu({
         aria-label={t.language.label}
         title={t.language.label}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 font-sans text-[0.66rem] font-bold text-foreground outline-none transition-colors hover:border-terracotta/35 focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex h-12 items-center gap-1.5 rounded-full border border-border bg-card px-3 font-sans text-[0.66rem] font-bold text-foreground outline-none transition-colors hover:border-terracotta/35 focus-visible:ring-2 focus-visible:ring-ring",
           triggerClassName,
         )}
       >

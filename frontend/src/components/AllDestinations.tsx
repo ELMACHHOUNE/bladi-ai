@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import FlipCard from "@/components/FlipCard";
 import Masonry, { type MasonryItem } from "@/components/Masonry";
 import { ZellijRosette, ZellijStar } from "@/components/ZellijPattern";
-import { getPortraitAsset } from "@/data/characters";
+import { characterSrcSet, getPortraitAsset } from "@/data/characters";
 import { cityPhotoSrcSet, getCityPhoto } from "@/data/cityPhotos";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -37,7 +37,7 @@ function DestinationFace({ item, photo = false }: { item: CityTile; photo?: bool
         <picture className="destination-card__picture">
           <source
             srcSet={cityPhotoSrcSet(cityPhoto)}
-            sizes="(min-width: 1024px) 240px, (min-width: 640px) 28vw, 46vw"
+            sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 44vw"
             type="image/webp"
           />
           <img
@@ -53,7 +53,13 @@ function DestinationFace({ item, photo = false }: { item: CityTile; photo?: bool
         </picture>
       ) : hasPortrait && portrait ? (
         <picture className="destination-card__picture">
-          {portrait.webpSmall ? (
+          {portrait.webpTiny ? (
+            <source
+              srcSet={characterSrcSet(portrait, [160, 320, 480])}
+              sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 44vw"
+              type="image/webp"
+            />
+          ) : portrait.webpSmall ? (
             <source srcSet={portrait.webpSmall} type="image/webp" />
           ) : null}
           <img
@@ -220,11 +226,11 @@ export function AllDestinations({
             gap={isDesktop ? 16 : 12}
             radius={18}
             animateFrom="bottom"
-            stagger={0.04}
-            duration={0.55}
+            stagger={0.03}
+            duration={0.45}
             bounce={0.18}
-            blurToFocus
-            revealOnScroll={false}
+            blurToFocus={false}
+            revealOnScroll
             hoverEffect="lift"
             focusOnHover={false}
             captions="none"

@@ -108,7 +108,11 @@ export function CitySearch({ open, onOpenChange, catalog, onSelect }: CitySearch
                     )}
                   >
                     <picture>
-                      <source srcSet={photo.webpSmall} type="image/webp" />
+                      <source
+                        srcSet={`${photo.webpTiny} 320w, ${photo.webpSmall} 480w`}
+                        sizes="36px"
+                        type="image/webp"
+                      />
                       <img
                         src={photo.png}
                         alt=""

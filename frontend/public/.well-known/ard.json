@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:bladi-ai.vercel.app:cities:catalog",
+      "displayName": "BLADI AI Moroccan City Catalog",
+      "type": "application/json",
+      "url": "https://bladi-ai-backend.vercel.app/api/cities",
+      "description": "Catalog of 25 Moroccan destinations with multilingual city names, taglines, local guide personas, accents, knowledge status, and portrait flags.",
+      "representativeQueries": [
+        "Which Moroccan cities are covered by BLADI AI?",
+        "Get the BLADI AI catalog of city guides and destinations",
+        "Find a local guide for Marrakech, Fes, or Chefchaouen",
+        "What cities in Morocco have immersive 360 experiences?"
+      ]
+    }
+  ]
+}

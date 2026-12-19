@@ -1,7 +1,9 @@
 export interface CityPhotoAsset {
   id: string;
   webp: string;
+  webpMedium: string;
   webpSmall: string;
+  webpTiny: string;
   png: string;
   width: number;
   height: number;
@@ -45,7 +47,9 @@ export function getCityPhoto(cityId: string): CityPhotoAsset | null {
   return {
     id: cityId,
     webp: `/cities/${file}.webp`,
+    webpMedium: `/cities/${file}-768.webp`,
     webpSmall: `/cities/${file}-480.webp`,
+    webpTiny: `/cities/${file}-320.webp`,
     png: `/cities/${file}.png`,
     width: 1024,
     height: 1536,
@@ -53,5 +57,5 @@ export function getCityPhoto(cityId: string): CityPhotoAsset | null {
 }
 
 export function cityPhotoSrcSet(asset: CityPhotoAsset) {
-  return `${asset.webpSmall} 480w, ${asset.webp} 1024w`;
+  return `${asset.webpTiny} 320w, ${asset.webpSmall} 480w, ${asset.webpMedium} 768w, ${asset.webp} 1024w`;
 }

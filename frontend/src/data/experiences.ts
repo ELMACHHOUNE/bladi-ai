@@ -40,6 +40,13 @@ const CITY_360_NAMES: Record<string, string> = {
   essaouira: "essaouira",
   ouarzazate: "ouarzazate",
   oujda: "oujda",
+  laayoune: "laayoune",
+  dakhla: "dakhla",
+  errachidia: "errachidia",
+  merzouga: "merzouga",
+  beni_mellal: "beni_mellal",
+  taza: "taza",
+  al_hoceima: "al-hoceima",
 };
 
 /**

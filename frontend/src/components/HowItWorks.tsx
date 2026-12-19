@@ -1,12 +1,14 @@
 import { ArrowDown } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { TextReveal } from "@/components/effects/TextReveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import FolderFloat from "@/components/FolderFloat";
 import { ZellijRosette } from "@/components/ZellijPattern";
 import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import type { CityEntry } from "@/types";
 import "./HowItWorks.css";
+
+const FolderFloat = lazy(() => import("@/components/FolderFloat"));
 
 interface HowItWorksProps {
   cities: CityEntry[];
@@ -18,8 +20,31 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
   const compact = useMediaQuery("(max-width: 480px)");
   const hover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const reduce = usePrefersReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [showFolder, setShowFolder] = useState(false);
   const items = cities.filter((city) => city.featured).slice(0, 5)
     .map((city) => ({ label: city.names[language], value: city.id }));
+
+  useEffect(() => {
+    if (showFolder) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShowFolder(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShowFolder(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px" },
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [showFolder]);
 
   return (
     <section
@@ -54,27 +79,29 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
               ))}
             </div>
           </div>
-          <div className="atlas-stage">
-            {items.length > 0 && (
-              <FolderFloat
-                key={`${language}-${compact}`}
-                items={items}
-                label={t.hero.folder}
-                sublabel={t.hero.folderHint}
-                trigger={hover ? "hover" : "click"}
-                onSelect={onSelect}
-                physics={!reduce}
-                width={compact ? 208 : 260}
-                height={compact ? 146 : 182}
-                spread={compact ? 137 : 178}
-                lift={58}
-                folderColor="#8f1d22"
-                frontColor="#c1272d"
-                paperColor="#fff4dc"
-                labelColor="#fff4dc"
-                itemColor="#fff4dc"
-                itemTextColor="#7a1a1e"
-              />
+          <div ref={stageRef} className="atlas-stage">
+            {showFolder && items.length > 0 && (
+              <Suspense fallback={null}>
+                <FolderFloat
+                  key={`${language}-${compact}`}
+                  items={items}
+                  label={t.hero.folder}
+                  sublabel={t.hero.folderHint}
+                  trigger={hover ? "hover" : "click"}
+                  onSelect={onSelect}
+                  physics={!reduce}
+                  width={compact ? 208 : 260}
+                  height={compact ? 146 : 182}
+                  spread={compact ? 137 : 178}
+                  lift={58}
+                  folderColor="#8f1d22"
+                  frontColor="#c1272d"
+                  paperColor="#fff4dc"
+                  labelColor="#fff4dc"
+                  itemColor="#fff4dc"
+                  itemTextColor="#7a1a1e"
+                />
+              </Suspense>
             )}
             <a href="#cities" className="relative mt-9 inline-flex items-center gap-2 border-b border-cream/40 pb-1 text-sm hover:text-[#ffca78]">
               {t.featured.seeAll} <ArrowDown size={15} />

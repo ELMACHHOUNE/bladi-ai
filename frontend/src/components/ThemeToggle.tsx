@@ -17,7 +17,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggleTheme}
       aria-label={isDark ? t.theme.toggleToLight : t.theme.toggleToDark}
       title={isDark ? t.theme.toggleToLight : t.theme.toggleToDark}
-      className={cn("rounded-full", className)}
+      className={cn("size-12 rounded-full", className)}
     >
       {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </Button>

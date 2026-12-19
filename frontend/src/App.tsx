@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { AllDestinations } from "@/components/AllDestinations";
-import { CitySearch } from "@/components/CitySearch";
 import { FeaturedCities } from "@/components/FeaturedCities";
 import { Footer } from "@/components/Footer";
 import { GuideLauncher } from "@/components/GuideLauncher";
@@ -35,6 +34,12 @@ const AboutPage = lazy(() =>
   })),
 );
 
+const CitySearch = lazy(() =>
+  import("@/components/CitySearch").then((module) => ({
+    default: module.CitySearch,
+  })),
+);
+
 export default function App() {
   const { t } = useLanguage();
   const { catalog, loading, error, reload } = useCatalog();
@@ -46,7 +51,12 @@ export default function App() {
   } = useExperienceRoute();
   const { about: aboutOpen, open: openAboutRoute, close: closeAboutRoute } = useAboutRoute();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoaded, setSearchLoaded] = useState(false);
   const [chatContextId, setChatContextId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (searchOpen) setSearchLoaded(true);
+  }, [searchOpen]);
 
   const entry = useMemo<CatalogEntry | null>(() => {
     if (!chatContextId || !catalog) return null;
@@ -177,12 +187,16 @@ export default function App() {
 
       {guide}
 
-      <CitySearch
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        catalog={catalog}
-        onSelect={openContext}
-      />
+      {searchLoaded ? (
+        <Suspense fallback={null}>
+          <CitySearch
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            catalog={catalog}
+            onSelect={openContext}
+          />
+        </Suspense>
+      ) : null}
 
       {experienceCityId ? (
         <Suspense fallback={<LoadingScreen label={t.experience.loading} />}>

@@ -22,13 +22,13 @@ export function Wordmark({
       href={href}
       aria-label={t.nav.home}
       className={cn(
-        "group flex items-center gap-3 text-foreground",
+        "group flex min-h-12 items-center gap-3 text-foreground",
         inverse && "text-cream",
         className,
       )}
     >
       <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-primary/15 bg-cream-deep shadow-[0_6px_18px_-12px_rgba(27,27,47,0.55)] transition-transform duration-300 group-hover:scale-[1.05]">
-        <Logo variant="icon" className="size-full scale-[1.12]" />
+        <Logo variant="icon" className="size-full scale-[1.12]" loading="eager" />
       </span>
       <span className={cn("flex flex-col leading-none", compact && "gap-0.5")}>
         <span className="font-display text-[1.22rem] font-semibold tracking-[0.24em]">

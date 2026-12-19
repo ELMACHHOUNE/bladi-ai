@@ -3,7 +3,13 @@ import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
-import { heroGuideArtwork, heroGuideHeadArtwork, heroGuideHeadArtworkPng } from "@/data/characters";
+import {
+  heroGuideArtwork,
+  heroGuideHeadArtwork,
+  heroGuideHeadArtworkPng,
+  heroGuideHeadArtworkSmall,
+  heroGuideHeadArtworkTiny,
+} from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { MoroccanStar, ZellijRosette } from "./ZellijPattern";
@@ -187,8 +193,19 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
           <span className="guide-pass__card">
             <ZellijRosette tile={34} className="text-[#006233]" opacity={0.25} />
             <picture>
-              <source srcSet={heroGuideHeadArtwork} type="image/webp" />
-              <img src={heroGuideHeadArtworkPng} alt="" draggable={false} width={512} height={512} />
+              <source
+                srcSet={`${heroGuideHeadArtworkTiny} 96w, ${heroGuideHeadArtworkSmall} 192w, ${heroGuideHeadArtwork} 512w`}
+                sizes="(min-width: 1024px) 63px, (min-width: 640px) 51px, 41px"
+                type="image/webp"
+              />
+              <img
+                src={heroGuideHeadArtworkPng}
+                alt=""
+                draggable={false}
+                width={96}
+                height={96}
+                decoding="async"
+              />
             </picture>
             <span className="guide-pass__label">{t.hero.guideHead}</span>
             <span className="guide-pass__icon">{open ? <X /> : <MessageCircle />}</span>

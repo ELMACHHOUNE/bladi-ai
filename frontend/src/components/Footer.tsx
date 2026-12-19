@@ -44,7 +44,7 @@ export function Footer({ onOpenMorocco, onSearch, onOpenAbout }: FooterProps) {
               href="#top"
               aria-label={t.footer.backToTop}
               title={t.footer.backToTop}
-              className="grid size-11 place-items-center rounded-full border border-border bg-background/70 text-foreground/70 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-foreground/40 hover:text-foreground"
+              className="grid size-12 place-items-center rounded-full border border-border bg-background/70 text-foreground/70 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-foreground/40 hover:text-foreground"
             >
               <ArrowUp className="size-4" />
             </a>

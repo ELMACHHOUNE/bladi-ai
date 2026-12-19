@@ -4,13 +4,15 @@ import { Logo } from "./Logo";
 import { ZellijMedallion, ZellijRosette } from "./ZellijPattern";
 import "./BrandScreens.css";
 
-function BrandSeal() {
+function BrandSeal({ showIcon = true }: { showIcon?: boolean }) {
   return (
     <div className="brand-seal" aria-hidden="true">
       <ZellijMedallion />
-      <span className="relative grid size-[48%] place-items-center">
-        <Logo variant="icon" className="size-full" />
-      </span>
+      {showIcon ? (
+        <span className="relative grid size-[48%] place-items-center">
+          <Logo variant="icon" className="size-full" loading="eager" />
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -20,7 +22,7 @@ export function LoadingScreen({ label }: { label?: string }) {
   return (
     <div role="status" className="brand-screen fixed inset-0 z-[80]">
       <ZellijRosette className="landing-zellige text-zellij" opacity={0.12} />
-      <BrandSeal />
+      <BrandSeal showIcon={false} />
       <span dir="ltr" className="brand-wordmark mt-8">BLADI</span>
       <span className="mt-2 text-sm text-muted-foreground">{label ?? t.common.loading}</span>
     </div>

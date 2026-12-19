@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import mapSvgUrl from "@/assets/map-maroc.svg";
 import mapSvgRaw from "@/assets/map-maroc.svg?raw";
 import { RosetteTile } from "@/components/ZellijPattern";
-import { getPortraitAsset } from "@/data/characters";
+import { characterSrcSet, getPortraitAsset } from "@/data/characters";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   MAP_VIEWBOX,
@@ -46,13 +46,19 @@ function PortraitMarker({
           type="button"
           onClick={() => onSelect(city.id)}
           aria-label={format(t.chat.openAria, { city: name })}
-          className="group absolute z-30 -translate-x-1/2 -translate-y-full rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          className="group absolute z-30 grid min-h-12 min-w-12 -translate-x-1/2 -translate-y-full place-items-end justify-items-center rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           style={{ left: `${point.x}%`, top: `${point.y}%` }}
         >
           <span className="block origin-bottom motion-safe:animate-float">
             <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[1.4deg] group-hover:scale-[1.025]">
               <picture>
-                {asset.webpSmall ? (
+                {asset.webpTiny ? (
+                  <source
+                    srcSet={characterSrcSet(asset, [160, 320, 480])}
+                    sizes="72px"
+                    type="image/webp"
+                  />
+                ) : asset.webpSmall ? (
                   <source srcSet={asset.webpSmall} type="image/webp" />
                 ) : asset.webp ? (
                   <source srcSet={asset.webp} type="image/webp" />
@@ -61,10 +67,11 @@ function PortraitMarker({
                   src={asset.png}
                   alt={format(t.featured.imageAlt, { name: persona, city: name })}
                   draggable={false}
-                  width={480}
-                  height={720}
+                  width={160}
+                  height={240}
                   className="h-[clamp(48px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
                   loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                 />
               </picture>
@@ -111,7 +118,7 @@ function DotMarker({
           type="button"
           onClick={() => onSelect(city.id)}
           aria-label={format(t.chat.openAria, { city: name })}
-          className="group absolute z-20 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group absolute z-20 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           style={{ left: `${presentation.mapX}%`, top: `${presentation.mapY}%` }}
         >
           <span

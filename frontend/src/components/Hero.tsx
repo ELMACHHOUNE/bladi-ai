@@ -41,6 +41,13 @@ export function Hero({
   const [threadsReady, setThreadsReady] = useState(false);
 
   useEffect(() => {
+    if (
+      !window.matchMedia("(min-width: 768px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    ) {
+      return;
+    }
     let idleId: number | null = null;
     let timerId: number | null = null;
     const start = () => setThreadsReady(true);
