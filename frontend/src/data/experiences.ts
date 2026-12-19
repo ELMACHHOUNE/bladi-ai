@@ -47,6 +47,8 @@ const CITY_360_NAMES: Record<string, string> = {
   beni_mellal: "beni_mellal",
   taza: "taza",
   al_hoceima: "al-hoceima",
+  nador: "nador",
+  kenitra: "kenitra",
 };
 
 /**

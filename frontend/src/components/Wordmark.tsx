@@ -37,7 +37,7 @@ export function Wordmark({
         {!compact ? (
           <span
             className={cn(
-              "mt-1 font-arabic text-[0.88rem] text-emerald-ma",
+              "mt-1 font-wordmark-arabic text-[0.88rem] text-emerald-ma",
               inverse && "text-saffron",
             )}
             dir="rtl"

@@ -1,5 +1,5 @@
 import { ArrowUpRight, RotateCw, Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 import FlipCard from "@/components/FlipCard";
@@ -92,25 +92,88 @@ function DestinationTile({ item, onSelect }: { item: CityTile; onSelect: AllDest
   const { t } = useLanguage();
   const [flipped, setFlipped] = useState(false);
   const [visited, setVisited] = useState(false);
+  const [active, setActive] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef(false);
+  const label = format(t.destinations.flip, { city: item.name });
+
+  useEffect(() => {
+    if (active) return;
+    const node = rootRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setActive(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    rootRef.current?.querySelector<HTMLElement>(".flip-card")?.focus();
+  }, [active]);
+
+  const activate = (restore = false) => {
+    if (restore) restoreFocus.current = true;
+    setActive(true);
+  };
+
   return (
-    <div className="destination-card" style={{ "--tile-accent": item.accent } as CSSProperties}>
-      <FlipCard
-        ariaLabel={format(t.destinations.flip, { city: item.name })}
-        front={<DestinationFace item={item} photo />}
-        back={visited && <DestinationFace item={item} />}
-        onFlipChange={(next) => {
-          setVisited(true);
-          setFlipped(next);
-        }}
-        shadow={false}
-        hoverScale={1}
-        tiltMax={5}
-        radius={18}
-      />
-      {flipped && (
-        <button type="button" className="destination-card__open" onClick={() => onSelect(item.id)}>
-          {item.title} <ArrowUpRight size={15} className="shrink-0 rtl:-scale-x-100" />
-        </button>
+    <div
+      ref={rootRef}
+      className="destination-card"
+      style={{ "--tile-accent": item.accent } as CSSProperties}
+    >
+      {active ? (
+        <>
+          <FlipCard
+            ariaLabel={label}
+            front={<DestinationFace item={item} photo />}
+            back={visited && <DestinationFace item={item} />}
+            onFlipChange={(next) => {
+              setVisited(true);
+              setFlipped(next);
+            }}
+            shadow={false}
+            hoverScale={1}
+            tiltMax={5}
+            radius={18}
+          />
+          {flipped && (
+            <button type="button" className="destination-card__open" onClick={() => onSelect(item.id)}>
+              {item.title} <ArrowUpRight size={15} className="shrink-0 rtl:-scale-x-100" />
+            </button>
+          )}
+        </>
+      ) : (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          className="flip-card__face destination-card__preview"
+          onFocus={() => activate(true)}
+          onPointerEnter={() => activate()}
+          onClick={() => activate()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              activate(true);
+            }
+          }}
+        >
+          <DestinationFace item={item} photo />
+        </div>
       )}
     </div>
   );

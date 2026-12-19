@@ -3,6 +3,7 @@ export interface CharacterAsset {
   label: string;
   svg: string | null;
   webp: string | null;
+  webpMicro?: string | null;
   webpTiny: string | null;
   webpHalf: string | null;
   webpCard: string | null;
@@ -34,6 +35,7 @@ const character = (
   label,
   svg: svg ? `/characters/${file}.svg` : null,
   webp: `/characters/${file}.webp`,
+  webpMicro: `/characters/${file}-96.webp`,
   webpTiny: `/characters/${file}-160.webp`,
   webpHalf: `/characters/${file}-320.webp`,
   webpCard: `/characters/${file}-640.webp`,
@@ -42,13 +44,14 @@ const character = (
   hasArtwork: true,
 });
 
-export type CharacterWidth = 160 | 320 | 480 | 640 | 1024;
+export type CharacterWidth = 96 | 160 | 320 | 480 | 640 | 1024;
 
 export function characterSrcSet(
   asset: CharacterAsset,
   widths: readonly CharacterWidth[] = [160, 320, 480],
 ) {
   const sources: Record<CharacterWidth, string | null> = {
+    96: asset.webpMicro ?? null,
     160: asset.webpTiny,
     320: asset.webpHalf,
     480: asset.webpSmall,
