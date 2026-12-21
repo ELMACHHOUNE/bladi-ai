@@ -106,6 +106,29 @@ async def test_upstream_429_is_sanitized() -> None:
 
 
 @pytest.mark.asyncio
+async def test_upstream_429_free_daily_quota_is_sanitized() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        message = (
+            "Rate limit exceeded: free-models-per-day. "
+            "Add 10 credits to unlock 1000 free model requests per day."
+        )
+        return httpx.Response(
+            429,
+            content=json.dumps({"error": {"message": message, "code": 429}}).encode(),
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    service = OpenRouterService(client, _settings())
+    with pytest.raises(UpstreamError) as exc_info:
+        await service.start_stream([{"role": "user", "content": "hi"}])
+    await client.aclose()
+    assert exc_info.value.code == "upstream_quota_exhausted"
+    assert exc_info.value.status_code == 429
+    assert exc_info.value.retryable is False
+    assert "free-models-per-day" not in exc_info.value.message
+
+
+@pytest.mark.asyncio
 async def test_upstream_authentication_error() -> None:
     def handler(_: httpx.Request) -> httpx.Response:
         return httpx.Response(401, content=b"{}")

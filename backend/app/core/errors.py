@@ -51,7 +51,14 @@ class UpstreamError(AppError):
         )
 
 
-def upstream_error_from_status(status_code: int) -> UpstreamError:
+def _is_free_daily_quota(detail: str) -> bool:
+    lowered = detail.lower()
+    return "free-models-per-day" in lowered or (
+        "free" in lowered and ("per day" in lowered or "daily" in lowered)
+    )
+
+
+def upstream_error_from_status(status_code: int, detail: str = "") -> UpstreamError:
     """Map an OpenRouter HTTP status to a friendly, credential-free error."""
 
     if status_code == 401:
@@ -75,6 +82,13 @@ def upstream_error_from_status(status_code: int) -> UpstreamError:
             "The configured AI model is unavailable. Choose another model in OpenRouter.",
         )
     if status_code == 429:
+        if _is_free_daily_quota(detail):
+            return UpstreamError(
+                "upstream_quota_exhausted",
+                "The AI provider's free daily quota is used up. It resets at 00:00 UTC, "
+                "or add credits to the OpenRouter account.",
+                status_code=429,
+            )
         return UpstreamError(
             "rate_limited",
             "Too many requests reached the AI provider. Please wait a moment and retry.",

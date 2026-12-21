@@ -181,10 +181,10 @@ class OpenRouterService(LLMService):
             ) from exc
 
         if response.status_code >= 400:
-            await response.aread()
+            detail = (await response.aread()).decode("utf-8", "replace")
             await response.aclose()
             logger.warning("OpenRouter returned HTTP %s", response.status_code)
-            raise upstream_error_from_status(response.status_code)
+            raise upstream_error_from_status(response.status_code, detail)
 
         return OpenRouterStream(response, started_at)
 
@@ -218,7 +218,7 @@ class OpenRouterService(LLMService):
 
         if response.status_code >= 400:
             logger.warning("OpenRouter returned HTTP %s", response.status_code)
-            raise upstream_error_from_status(response.status_code)
+            raise upstream_error_from_status(response.status_code, response.text)
 
         try:
             data = response.json()

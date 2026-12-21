@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, useSpring } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 
 import { GuideAvatar } from "@/components/GuideAvatar";
@@ -20,14 +20,14 @@ interface CharacterStageProps {
 
 const animations: Record<
   CharacterState,
-  { y?: number[]; rotate?: number[]; scale?: number[]; opacity?: number }
+  { y?: number[]; rotate?: number[]; scale?: number[] } | undefined
 > = {
   idle: { y: [0, -4, 0], rotate: [0, 0.45, 0] },
   greeting: { y: [0, -8, 0], scale: [1, 1.035, 1] },
   listening: { rotate: [-1.1, 1.1, -1.1], y: [0, -1, 0] },
   thinking: { y: [0, -2, 0], rotate: [-0.7, 0.7, -0.7] },
   talking: { y: [0, -3, 0], scale: [1, 1.012, 1] },
-  error: { opacity: 0.82 },
+  error: undefined,
 };
 
 const durations: Record<CharacterState, number> = {
@@ -51,8 +51,7 @@ export function CharacterStage({
   const { language, t } = useLanguage();
   const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
-  const rotateX = useSpring(0, { stiffness: 150, damping: 20 });
-  const rotateY = useSpring(0, { stiffness: 150, damping: 20 });
+  const tiltRef = useRef<HTMLDivElement>(null);
 
   const portrait = getPortraitAsset(entry.id);
   const isMorocco = entry.id === "morocco";
@@ -69,17 +68,15 @@ export function CharacterStage({
         : entry.greetings[language];
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (reduced || event.pointerType === "touch" || !stageRef.current) return;
+    if (reduced || event.pointerType === "touch" || !stageRef.current || !tiltRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    rotateY.set(x * 4);
-    rotateX.set(y * -3);
+    tiltRef.current.style.transform = `perspective(900px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg)`;
   }
 
   function resetTilt() {
-    rotateX.set(0);
-    rotateY.set(0);
+    if (tiltRef.current) tiltRef.current.style.transform = "";
   }
 
   const activeAnimation = reduced ? undefined : animations[characterState];
@@ -118,65 +115,69 @@ export function CharacterStage({
         >
           <span className="pointer-events-none absolute bottom-0 left-1/2 size-[72%] -translate-x-1/2 rounded-full bg-terracotta/10 blur-2xl" />
           <motion.div
-            style={{ rotateX, rotateY, transformPerspective: 900 }}
+            style={{ opacity: characterState === "error" ? 0.82 : 1 }}
             animate={activeAnimation}
             transition={
               activeAnimation
                 ? {
                     duration: durations[characterState],
-                    repeat:
-                      characterState === "greeting" || characterState === "error" ? 0 : Infinity,
+                    repeat: Infinity,
                     ease: "easeInOut",
                   }
                 : undefined
             }
             className="relative flex h-full w-full origin-bottom items-end justify-center"
           >
-            {portrait?.hasArtwork ? (
-              <picture className="flex h-full w-full items-end justify-center">
-                {portrait.webp ? <source srcSet={portrait.webp} type="image/webp" /> : null}
-                <img
-                  src={portrait.png}
-                  alt={format(t.featured.imageAlt, { name: persona, city })}
-                  draggable={false}
-                  width={1024}
-                  height={1536}
-                  loading="eager"
-                  decoding="async"
-                  className="h-full max-h-full w-auto max-w-full select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
-                />
-              </picture>
-            ) : showMainArtwork ? (
-              <span className="relative h-full w-full overflow-hidden rounded-t-full rounded-b-[1.5rem] border border-terracotta/25 bg-ink shadow-[0_22px_34px_-18px_rgba(27,27,47,0.6)] ring-1 ring-cream/30">
-                <img
-                  src={mainGuide.webp ?? mainGuide.png}
-                  alt={t.character.mainLabel}
-                  draggable={false}
-                  loading="eager"
-                  decoding="async"
-                  width={1024}
-                  height={1536}
-                  className="size-full select-none object-cover object-[50%_10%]"
-                />
-                <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.62),transparent_46%)]" />
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
-                  <span className="rounded-full border border-cream/25 bg-ink/72 px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur-sm">
-                    {persona}
+            <div
+              ref={tiltRef}
+              className="relative flex h-full w-full origin-bottom items-end justify-center transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none [transform:perspective(900px)_rotateX(0deg)_rotateY(0deg)]"
+            >
+              {portrait?.hasArtwork ? (
+                <picture className="flex h-full w-full items-end justify-center">
+                  {portrait.webp ? <source srcSet={portrait.webp} type="image/webp" /> : null}
+                  <img
+                    src={portrait.png}
+                    alt={format(t.featured.imageAlt, { name: persona, city })}
+                    draggable={false}
+                    width={1024}
+                    height={1536}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full max-h-full w-auto max-w-full select-none object-contain object-bottom drop-shadow-[0_18px_20px_rgba(27,27,47,0.2)]"
+                  />
+                </picture>
+              ) : showMainArtwork ? (
+                <span className="relative h-full w-full overflow-hidden rounded-t-full rounded-b-[1.5rem] border border-terracotta/25 bg-ink shadow-[0_22px_34px_-18px_rgba(27,27,47,0.6)] ring-1 ring-cream/30">
+                  <img
+                    src={mainGuide.webp ?? mainGuide.png}
+                    alt={t.character.mainLabel}
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    width={1024}
+                    height={1536}
+                    className="size-full select-none object-cover object-[50%_10%]"
+                  />
+                  <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.62),transparent_46%)]" />
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
+                    <span className="rounded-full border border-cream/25 bg-ink/72 px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur-sm">
+                      {persona}
+                    </span>
                   </span>
                 </span>
-              </span>
-            ) : (
-              <GuideAvatar
-                name={persona}
-                city={city}
-                cityId={entry.id}
-                accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
-                variant={isMorocco ? "main" : "city"}
-                size="xl"
-                decorative
-                className="h-[88%] w-auto min-w-[88px] max-w-[148px] rounded-t-full rounded-b-[1.6rem] border-terracotta/20 bg-background/55"
-              />
-            )}
+              ) : (
+                <GuideAvatar
+                  name={persona}
+                  city={city}
+                  cityId={entry.id}
+                  accent={entry.id === "morocco" ? "var(--terracotta)" : undefined}
+                  variant={isMorocco ? "main" : "city"}
+                  size="xl"
+                  decorative
+                  className="h-[88%] w-auto min-w-[88px] max-w-[148px] rounded-t-full rounded-b-[1.6rem] border-terracotta/20 bg-background/55"
+                />
+              )}
+            </div>
           </motion.div>
         </button>
 

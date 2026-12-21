@@ -248,6 +248,7 @@ const en = {
       "The server's OpenRouter key was rejected. Check the backend configuration.",
     upstream_forbidden: "OpenRouter refused this request. Check the configured model.",
     insufficient_credits: "The OpenRouter account needs credits before live answers can continue.",
+    upstream_quota_exhausted: "The guide's free daily AI quota is used up. It resets at 00:00 UTC",
     model_unavailable: "The configured model is unavailable. Choose another model in OpenRouter.",
     timeout: "The guide took too long to answer. Please retry.",
     upstream_unavailable: "The guide service had a problem. Please retry.",
@@ -575,6 +576,8 @@ const fr: Dictionary = {
     upstream_forbidden: "OpenRouter a refusé cette requête. Vérifiez le modèle configuré.",
     insufficient_credits:
       "Le compte OpenRouter a besoin de crédits pour continuer les réponses en direct.",
+    upstream_quota_exhausted:
+      "Le quota gratuit quotidien de l'IA est épuisé. Il se réinitialise à 00:00 UTC.",
     model_unavailable:
       "Le modèle configuré est indisponible. Choisissez un autre modèle dans OpenRouter.",
     timeout: "Le guide a mis trop de temps à répondre. Réessayez.",
@@ -887,6 +890,8 @@ const ar: Dictionary = {
     upstream_auth_failed: "رُفض مفتاح OpenRouter على الخادم. تحقق من إعدادات الواجهة الخلفية.",
     upstream_forbidden: "رفض OpenRouter هذا الطلب. تحقق من النموذج المهيأ.",
     insufficient_credits: "يحتاج حساب OpenRouter إلى رصيد لمتابعة الإجابات المباشرة.",
+    upstream_quota_exhausted:
+      "تم استهلاك الحصة المجانية اليومية للذكاء الاصطناعي. تُعاد تعيينها عند الساعة 00:00 UTC",
     model_unavailable: "النموذج المهيأ غير متاح. اختر نموذجًا آخر في OpenRouter.",
     timeout: "استغرق المرشد وقتًا طويلًا للإجابة. أعد المحاولة.",
     upstream_unavailable: "حدثت مشكلة في خدمة المرشد. أعد المحاولة.",
@@ -1201,6 +1206,7 @@ const darija: Dictionary = {
       "Mfta7 OpenRouter dyal server trefed. T2akked men configuration dyal backend.",
     upstream_forbidden: "OpenRouter refed had talab. T2akked men model.",
     insufficient_credits: "Compte OpenRouter m7taj credits bach ykemmel live.",
+    upstream_quota_exhausted: "L9ota lfree lyoumiya dyal AI tsalat. Kat3awd tconta f 00:00 UTC.",
     model_unavailable: "Model mconfiguri ma kaynch. Khtar model akhor f OpenRouter.",
     timeout: "Dlik t6el bzaf f jawab. 3awd.",
     upstream_unavailable: "Service dyal dlik 3ando mochkil. 3awd.",
