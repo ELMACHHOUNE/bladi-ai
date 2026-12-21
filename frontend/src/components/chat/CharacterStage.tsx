@@ -112,7 +112,7 @@ export function CharacterStage({
           onClick={onReact}
           aria-label={t.character.reactAria}
           className={cn(
-            "group relative z-10 flex h-full w-[34%] min-w-[104px] max-w-[172px] shrink-0 items-end justify-center rounded-t-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cream-deep",
+            "group relative z-10 flex h-full w-[34%] min-w-[104px] max-w-[172px] shrink-0 items-end justify-center rounded-t-full transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cream-deep motion-safe:active:scale-[0.97]",
             showMainArtwork && "w-[42%] min-w-[132px] max-w-[214px]",
           )}
         >
@@ -130,7 +130,6 @@ export function CharacterStage({
                   }
                 : undefined
             }
-            whileTap={reduced ? undefined : { scale: 0.97 }}
             className="relative flex h-full w-full origin-bottom items-end justify-center"
           >
             {portrait?.hasArtwork ? (

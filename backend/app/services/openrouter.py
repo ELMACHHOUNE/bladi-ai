@@ -141,6 +141,7 @@ class OpenRouterService(LLMService):
             "max_tokens": self._settings.max_output_tokens,
             "temperature": 0.3,
             "top_p": 0.95,
+            "reasoning": {"enabled": False},
         }
         if self._settings.web_search_enabled:
             payload["tools"] = [
