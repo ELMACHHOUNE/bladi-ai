@@ -92,12 +92,45 @@ async def test_start_stream_parses_tokens_and_done() -> None:
 
 
 @pytest.mark.asyncio
+async def test_daily_failover_shared_across_modes_and_resets(monkeypatch) -> None:
+    settings = _settings()
+    settings.openrouter_fallback_keys = "second, second, ,third,fourth"
+    now = 86399
+    monkeypatch.setattr("app.services.openrouter.time.time", lambda: now)
+    attempts = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        attempts.append(request.headers["authorization"])
+        if now < 86400 and attempts[-1] != "Bearer fourth":
+            return httpx.Response(429, text="free-models-per-day")
+        if json.loads(request.content)["stream"]:
+            return httpx.Response(200, content=_sse_body())
+        return httpx.Response(200, json={"choices": [{"message": {"content": "OK"}}]})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        service = OpenRouterService(client, settings)
+        stream = await service.start_stream([])
+        assert [event.type async for event in stream.events()][-1] == "done"
+        assert (await service.complete([])).text == "OK"
+        now = 86400
+        await service.complete([])
+    assert attempts == [
+        "Bearer test-key-not-real", "Bearer second", "Bearer third", "Bearer fourth",
+        "Bearer fourth", "Bearer test-key-not-real",
+    ]
+
+
+@pytest.mark.asyncio
 async def test_upstream_429_is_sanitized() -> None:
-    def handler(_: httpx.Request) -> httpx.Response:
+    settings = _settings()
+    settings.openrouter_fallback_keys = "backup"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["authorization"] == "Bearer test-key-not-real"
         return httpx.Response(429, content=b'{"error":{"message":"secret upstream text"}}')
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    service = OpenRouterService(client, _settings())
+    service = OpenRouterService(client, settings)
     with pytest.raises(UpstreamError) as exc_info:
         await service.start_stream([{"role": "user", "content": "hi"}])
     await client.aclose()

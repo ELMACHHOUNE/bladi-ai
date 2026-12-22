@@ -68,9 +68,7 @@ class OpenRouterStream:
                     continue
 
                 if isinstance(payload, dict) and payload.get("error"):
-                    error = payload["error"]
-                    message = error.get("message") if isinstance(error, dict) else None
-                    logger.warning("OpenRouter stream error: %s", message)
+                    logger.warning("OpenRouter stream error")
                     raise UpstreamError(
                         "upstream_stream_error",
                         "The AI provider stopped the response unexpectedly. Please retry.",
@@ -121,10 +119,12 @@ class OpenRouterService(LLMService):
     def __init__(self, client: httpx.AsyncClient, settings: Settings) -> None:
         self._client = client
         self._settings = settings
+        self._keys = settings.openrouter_keys
+        self._exhausted_day: dict[str, int] = {}
 
-    def _headers(self) -> dict[str, str]:
+    def _headers(self, key: str) -> dict[str, str]:
         headers = {
-            "Authorization": f"Bearer {self._settings.openrouter_api_key}",
+            "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
             "Accept": "text/event-stream",
             "X-Title": self._settings.app_name,
@@ -152,13 +152,27 @@ class OpenRouterService(LLMService):
             ]
         return payload
 
-    async def start_stream(self, messages: list[dict[str, str]]) -> OpenRouterStream:
-        started_at = time.perf_counter()
+    async def _request(self, messages: list[dict[str, str]], *, stream: bool) -> httpx.Response:
+        # UTC day number. Only retry before any response tokens reach the caller.
+        day = int(time.time() // 86400)
+        payload = self._payload(messages, stream=stream)
+        for key in self._keys:
+            if self._exhausted_day.get(key) == day:
+                continue
+            try:
+                return await self._send(key, payload, stream=stream)
+            except UpstreamError as exc:
+                if exc.code != "upstream_quota_exhausted":
+                    raise
+                self._exhausted_day[key] = day
+        raise upstream_error_from_status(429, "free-models-per-day")
+
+    async def _send(self, key: str, payload: dict[str, object], *, stream: bool) -> httpx.Response:
         request = self._client.build_request(
             "POST",
             f"{self._settings.openrouter_base_url}/chat/completions",
-            headers=self._headers(),
-            json=self._payload(messages, stream=True),
+            headers=self._headers(key),
+            json=payload,
             timeout=httpx.Timeout(
                 self._settings.request_timeout_seconds,
                 connect=10.0,
@@ -166,7 +180,15 @@ class OpenRouterService(LLMService):
             ),
         )
         try:
-            response = await self._client.send(request, stream=True)
+            response = await self._client.send(request, stream=stream)
+            if response.status_code >= 400:
+                try:
+                    detail = (await response.aread()).decode("utf-8", "replace")
+                finally:
+                    await response.aclose()
+                logger.warning("OpenRouter returned HTTP %s", response.status_code)
+                raise upstream_error_from_status(response.status_code, detail)
+            return response
         except httpx.ConnectTimeout as exc:
             raise UpstreamError(
                 "upstream_timeout", "Could not reach the AI provider. Please retry."
@@ -180,45 +202,16 @@ class OpenRouterService(LLMService):
                 "upstream_unavailable", "The AI provider is unreachable. Please retry."
             ) from exc
 
-        if response.status_code >= 400:
-            detail = (await response.aread()).decode("utf-8", "replace")
-            await response.aclose()
-            logger.warning("OpenRouter returned HTTP %s", response.status_code)
-            raise upstream_error_from_status(response.status_code, detail)
-
+    async def start_stream(self, messages: list[dict[str, str]]) -> OpenRouterStream:
+        started_at = time.perf_counter()
+        response = await self._request(messages, stream=True)
         return OpenRouterStream(response, started_at)
 
     async def complete(self, messages: list[dict[str, str]]) -> Any:
         from app.services.llm_types import Completion
 
         started_at = time.perf_counter()
-        try:
-            response = await self._client.post(
-                f"{self._settings.openrouter_base_url}/chat/completions",
-                headers=self._headers(),
-                json=self._payload(messages, stream=False),
-                timeout=httpx.Timeout(
-                    self._settings.request_timeout_seconds,
-                    connect=10.0,
-                    read=self._settings.request_timeout_seconds,
-                ),
-            )
-        except httpx.ConnectTimeout as exc:
-            raise UpstreamError(
-                "upstream_timeout", "Could not reach the AI provider. Please retry."
-            ) from exc
-        except httpx.TimeoutException as exc:
-            raise UpstreamError(
-                "timeout", "The AI provider took too long to respond. Please retry."
-            ) from exc
-        except httpx.RequestError as exc:
-            raise UpstreamError(
-                "upstream_unavailable", "The AI provider is unreachable. Please retry."
-            ) from exc
-
-        if response.status_code >= 400:
-            logger.warning("OpenRouter returned HTTP %s", response.status_code)
-            raise upstream_error_from_status(response.status_code, response.text)
+        response = await self._request(messages, stream=False)
 
         try:
             data = response.json()

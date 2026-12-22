@@ -19,6 +19,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.ratelimit import limiter
 from app.routers import chat, cities, health, speech
+from app.services.openrouter import OpenRouterService
 from app.services.places import get_places
 
 logging.basicConfig(
@@ -41,6 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     timeout = httpx.Timeout(settings.request_timeout_seconds, connect=10.0)
     async with httpx.AsyncClient(limits=limits, timeout=timeout, follow_redirects=False) as client:
         app.state.http_client = client
+        app.state.openrouter = OpenRouterService(client, settings)
         app.state.settings = settings
         logger.info(
             "BLADI %s started in %s mode (model configured: %s)",
@@ -50,6 +52,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         )
         yield
         app.state.http_client = None
+        app.state.openrouter = None
 
 
 def create_app() -> FastAPI:

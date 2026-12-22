@@ -25,7 +25,8 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    openrouter_api_key: str = ""
+    openrouter_api_key: str = Field(default="", repr=False)
+    openrouter_fallback_keys: str = Field(default="", repr=False)
     openrouter_model: str = ""
     web_search_enabled: bool = True
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
@@ -72,8 +73,13 @@ class Settings(BaseSettings):
         return pattern or None
 
     @property
+    def openrouter_keys(self) -> tuple[str, ...]:
+        keys = [self.openrouter_api_key, *self.openrouter_fallback_keys.split(",")]
+        return tuple(dict.fromkeys(key.strip() for key in keys if key.strip()))
+
+    @property
     def has_openrouter_credentials(self) -> bool:
-        return bool(self.openrouter_api_key.strip() and self.openrouter_model.strip())
+        return bool(self.openrouter_keys and self.openrouter_model.strip())
 
     @property
     def runtime_mode(self) -> str:

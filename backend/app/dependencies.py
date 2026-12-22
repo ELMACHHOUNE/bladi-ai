@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import httpx
 from fastapi import Request
 
 from app.core.config import get_settings
@@ -18,7 +17,7 @@ def get_llm_service(request: Request) -> LLMService:
         return MockLLMService(delay=0.012)
     if not settings.has_openrouter_credentials:
         raise MissingConfigurationError()
-    client: httpx.AsyncClient | None = getattr(request.app.state, "http_client", None)
-    if client is None:
+    service: OpenRouterService | None = getattr(request.app.state, "openrouter", None)
+    if service is None:
         raise MissingConfigurationError()
-    return OpenRouterService(client, settings)
+    return service

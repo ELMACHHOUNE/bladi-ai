@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 os.environ.setdefault("MOCK_LLM", "false")
 os.environ.setdefault("OPENROUTER_API_KEY", "")
+os.environ["OPENROUTER_FALLBACK_KEYS"] = ""
 os.environ.setdefault("OPENROUTER_MODEL", "")
 
 from app.core.config import get_settings
