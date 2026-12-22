@@ -23,6 +23,15 @@ def cors_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., TestC
     get_settings.cache_clear()
 
 
+@pytest.mark.parametrize("origin", ["https://iabladi.ma", "https://www.iabladi.ma", VERCEL_ORIGIN])
+def test_default_frontend_origins(cors_client: Callable[..., TestClient], origin: str) -> None:
+    with cors_client(Settings.model_fields["allowed_origins"].default) as client:
+        response = client.options(
+            "/api/chat", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
+        )
+    assert response.headers["access-control-allow-origin"] == origin
+
+
 def test_settings_normalize_origins_and_app_url() -> None:
     settings = Settings(
         allowed_origins=f" {VERCEL_ORIGIN}/ , http://localhost:5173 , {VERCEL_ORIGIN} ",

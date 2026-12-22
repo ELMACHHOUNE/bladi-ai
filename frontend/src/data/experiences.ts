@@ -17,7 +17,7 @@ export interface ExperienceAsset {
 }
 
 const DEMO_PANORAMA_CREDIT: ExperienceCredit = {
-  label: "BLADI generated demo panorama from city artwork",
+  label: "IA BLADI generated demo panorama from city artwork",
   url: "https://github.com/ELMACHHOUNE/bladi-ai",
   license: "Project demo asset",
 };

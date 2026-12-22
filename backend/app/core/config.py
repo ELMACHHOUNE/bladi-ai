@@ -12,7 +12,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    """Runtime settings for BLADI.
+    """Runtime settings for IA BLADI.
 
     Values come from ``backend/.env`` (or real process environment variables,
     which take precedence). No secret is ever sent to the browser.
@@ -30,9 +30,12 @@ class Settings(BaseSettings):
     openrouter_model: str = ""
     web_search_enabled: bool = True
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    app_name: str = "Bladi"
-    app_url: str = "http://localhost:5173"
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    app_name: str = "IA BLADI"
+    app_url: str = "https://iabladi.ma"
+    allowed_origins: str = (
+        "https://iabladi.ma,https://www.iabladi.ma,https://bladi-ai.vercel.app,"
+        "http://localhost:5173,http://127.0.0.1:5173"
+    )
     allowed_origin_regex: str = ""
 
     max_output_tokens: int = Field(default=700, ge=64, le=4000)

@@ -81,11 +81,11 @@ test.describe("landing", () => {
 test.describe("chat", () => {
   test("streams a preview answer and preserves the conversation", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Start with Bladi", exact: true }).click();
+    await page.getByRole("button", { name: "Start with IA BLADI", exact: true }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Bladi").first()).toBeVisible();
+    await expect(dialog.getByText("IA BLADI").first()).toBeVisible();
 
     const suggestion = dialog.getByRole("button", { name: /\?$/ }).first();
     const question = (await suggestion.innerText()).trim();
@@ -116,7 +116,7 @@ test.describe("mobile", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    await page.getByRole("button", { name: "Start with Bladi", exact: true }).click();
+    await page.getByRole("button", { name: "Start with IA BLADI", exact: true }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

@@ -1,4 +1,4 @@
-"""BLADI FastAPI application entry point."""
+"""IA BLADI FastAPI application entry point."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.openrouter = OpenRouterService(client, settings)
         app.state.settings = settings
         logger.info(
-            "BLADI %s started in %s mode (model configured: %s)",
+            "IA BLADI %s started in %s mode (model configured: %s)",
             __version__,
             settings.runtime_mode,
             settings.has_openrouter_credentials,
@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="BLADI API",
+        title=f"{settings.app_name} API",
         version=__version__,
         description="Moroccan city AI guides with streamed OpenRouter answers.",
         lifespan=lifespan,

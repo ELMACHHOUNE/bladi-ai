@@ -1,7 +1,7 @@
 [project]
-name = "bladi-backend"
+name = "ia-bladi-backend"
 version = "1.0.0"
-description = "BLADI — Moroccan city AI guide backend"
+description = "IA BLADI — Moroccan city AI guide backend"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<1.0",

@@ -23,7 +23,7 @@ export function LoadingScreen({ label }: { label?: string }) {
     <div role="status" className="brand-screen fixed inset-0 z-[80]">
       <ZellijRosette className="landing-zellige text-zellij" opacity={0.12} />
       <BrandSeal showIcon={false} />
-      <span dir="ltr" className="brand-wordmark mt-8">BLADI</span>
+      <span className="brand-wordmark mt-8">{t.about.brand}</span>
       <span className="mt-2 text-sm text-muted-foreground">{label ?? t.common.loading}</span>
     </div>
   );
@@ -33,9 +33,8 @@ export function NotFound() {
   const { t } = useLanguage();
   return (
     <main className="brand-screen relative min-h-dvh">
-      <title>{`404 · ${t.common.notFound} — BLADI`}</title>
       <ZellijRosette className="landing-zellige text-zellij" opacity={0.14} />
-      <a href="/" dir="ltr" className="brand-wordmark relative mb-10">BLADI</a>
+      <a href="/" className="brand-wordmark relative mb-10">{t.about.brand}</a>
       <div className="brand-code" dir="ltr" aria-hidden="true">
         <span className="text-primary">4</span><BrandSeal /><span className="text-zellij">4</span>
       </div>

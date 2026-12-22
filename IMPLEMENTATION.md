@@ -1,4 +1,4 @@
-# BLADI implementation plan
+# IA BLADI implementation plan
 
 This file tracks the build against `prompt.md`. It is intentionally short: the README is the user-facing guide, this is the working checklist.
 

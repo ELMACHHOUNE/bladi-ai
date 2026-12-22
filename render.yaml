@@ -17,11 +17,11 @@ services:
       - key: WEB_SEARCH_ENABLED
         value: "true"
       - key: APP_NAME
-        value: Bladi
+        value: IA BLADI
       - key: APP_URL
-        value: https://bladi-ai.vercel.app
+        value: https://iabladi.ma
       - key: ALLOWED_ORIGINS
-        value: https://bladi-ai.vercel.app
+        value: https://iabladi.ma,https://www.iabladi.ma,https://bladi-ai.vercel.app
       - key: ALLOWED_ORIGIN_REGEX
         value: https://bladi-ai-[a-z0-9-]+\.vercel\.app
       - key: TRUST_PROXY_HEADERS

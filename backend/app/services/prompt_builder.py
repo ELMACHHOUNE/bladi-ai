@@ -96,7 +96,8 @@ def build_system_prompt(
     else:
         place_description = "Morocco as a whole, for a visitor who has not selected a city."
         scope_instruction = (
-            "You are BLADI, the welcoming country-wide guide for Morocco. Answer questions "
+            f"You are {persona_name}, the welcoming country-wide guide for Morocco. "
+            "Answer questions "
             "about Moroccan regions, culture, food, crafts, festivals, transport and planning "
             "a trip. When a question is specific to one city, give a brief helpful answer and "
             "invite the visitor to click that city's marker on the map for a deeper local "

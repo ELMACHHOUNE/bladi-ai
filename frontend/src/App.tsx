@@ -41,7 +41,7 @@ const CitySearch = lazy(() =>
 );
 
 export default function App() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { catalog, loading, error, reload } = useCatalog();
   const health = useHealth();
   const {
@@ -99,7 +99,26 @@ export default function App() {
     [openExperienceRoute],
   );
 
-  if (!aboutOpen && !experienceCityId && !["/", "/index.html"].includes(window.location.pathname)) {
+  const missing = !aboutOpen && !experienceCityId && !["/", "/index.html"].includes(window.location.pathname);
+  useEffect(() => {
+    const path = aboutOpen ? "/about" : experienceEntry ? `/experience/${experienceEntry.id}` : "/";
+    const url = `https://iabladi.ma${path}`;
+    const page = missing ? `404 · ${t.common.notFound}` : aboutOpen ? t.nav.about : experienceEntry?.names[language];
+    const title = page ? `${page} — ${t.about.brand}` : t.nav.pageTitle;
+    const description = aboutOpen ? t.about.noteText : t.hero.description;
+    document.title = title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
+    document.querySelector('meta[property="og:site_name"]')?.setAttribute("content", t.about.brand);
+    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(
+      (tag) => tag.setAttribute("content", title),
+    );
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(
+      (tag) => tag.setAttribute("content", description),
+    );
+  }, [aboutOpen, experienceEntry, language, missing, t]);
+
+  if (missing) {
     return <NotFound />;
   }
 

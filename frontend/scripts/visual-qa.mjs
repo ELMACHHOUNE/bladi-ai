@@ -50,7 +50,7 @@ for (const [name, viewport] of [
 {
   const { context, page } = await newPage({ width: 1440, height: 900 });
   await settle(page);
-  await page.getByRole("button", { name: "Start with Bladi" }).click();
+  await page.getByRole("button", { name: "Start with IA BLADI" }).click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(outDir, "chat-1440-idle.png") });
@@ -66,7 +66,7 @@ for (const [name, viewport] of [
 {
   const { context, page } = await newPage({ width: 390, height: 844 });
   await settle(page);
-  await page.getByRole("button", { name: "Start with Bladi" }).click();
+  await page.getByRole("button", { name: "Start with IA BLADI" }).click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(outDir, "chat-390-idle.png") });

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -7,6 +8,7 @@ interface LogoProps {
 }
 
 export function Logo({ variant = "full", className, loading = "lazy" }: LogoProps) {
+  const { t, rtl } = useLanguage();
   if (variant === "icon") {
     return (
       <picture className="contents">
@@ -31,23 +33,13 @@ export function Logo({ variant = "full", className, loading = "lazy" }: LogoProp
   }
 
   return (
-    <picture className="contents">
-      <source
-        srcSet="/logo/bladi-logo-480.webp 480w, /logo/bladi-logo-720.webp 720w, /logo/bladi-logo-1280.webp 1280w, /logo/bladi-logo.webp 2172w"
-        sizes="(min-width: 1024px) 56rem, (min-width: 640px) 36rem, 92vw"
-        type="image/webp"
-      />
-      <img
-        src="/logo/bladi-logo.png"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        width={2172}
-        height={724}
-        loading={loading}
-        decoding="async"
-        className={cn("select-none object-contain", className)}
-      />
-    </picture>
+    <span className={cn("flex items-center justify-center gap-[4%] @container", className)}>
+      <Logo variant="icon" className="w-1/4" loading={loading} />
+      <span className={cn("whitespace-nowrap font-semibold leading-tight", rtl
+        ? "font-wordmark-arabic text-[20cqw]"
+        : "font-display text-[13cqw]")}>
+        {t.about.brand}
+      </span>
+    </span>
   );
 }

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bladi-ai.vercel.app/sitemap.xml
+Sitemap: https://iabladi.ma/sitemap.xml

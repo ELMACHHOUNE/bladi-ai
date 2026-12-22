@@ -115,7 +115,7 @@ export const heroGuideHeadArtworkSvg = "/characters/head.svg";
 
 export const mainGuide: CharacterAsset = {
   id: "bladi-guide",
-  label: "Bladi",
+  label: "IA BLADI",
   svg: null,
   webp: heroGuideArtwork,
   webpTiny: heroGuideArtwork,
@@ -128,7 +128,7 @@ export const mainGuide: CharacterAsset = {
 
 export const mainGuideHead: CharacterAsset = {
   id: "bladi-guide-head",
-  label: "Bladi",
+  label: "IA BLADI",
   svg: heroGuideHeadArtworkSvg,
   webp: heroGuideHeadArtwork,
   webpTiny: heroGuideHeadArtworkTiny,

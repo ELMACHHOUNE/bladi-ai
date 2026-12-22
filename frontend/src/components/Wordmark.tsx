@@ -15,7 +15,7 @@ export function Wordmark({
   inverse = false,
   className,
 }: WordmarkProps) {
-  const { t } = useLanguage();
+  const { t, rtl } = useLanguage();
 
   return (
     <a
@@ -31,10 +31,10 @@ export function Wordmark({
         <Logo variant="icon" className="size-full scale-[1.12]" loading="eager" />
       </span>
       <span className={cn("flex flex-col leading-none", compact && "gap-0.5")}>
-        <span className="font-display text-[1.22rem] font-semibold tracking-[0.24em]">
-          BLADI
+        <span className={cn("whitespace-nowrap text-[1.22rem] font-semibold", rtl ? "font-wordmark-arabic" : "font-display tracking-[0.1em]")}>
+          {t.about.brand}
         </span>
-        {!compact ? (
+        {!compact && !rtl ? (
           <span
             className={cn(
               "mt-1 font-wordmark-arabic text-[0.88rem] text-emerald-ma",

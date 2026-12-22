@@ -35,7 +35,7 @@ class UnknownContextError(AppError):
         super().__init__(
             status_code=404,
             code="unknown_city",
-            message="That city is not in the BLADI catalog.",
+            message="That city is not in the IA BLADI catalog.",
         )
 
 

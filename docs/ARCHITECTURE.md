@@ -1,6 +1,6 @@
-# BLADI architecture
+# IA BLADI architecture
 
-This document explains how the BLADI prototype is put together. Setup commands, API examples, and operational limits live in the root [README](../README.md).
+This document explains how IA BLADI is put together. Setup commands, API examples, and operational limits live in the root [README](../README.md).
 
 ## System shape
 

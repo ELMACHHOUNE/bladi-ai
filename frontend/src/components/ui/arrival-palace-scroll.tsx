@@ -1226,7 +1226,7 @@ export function ArrivalPalaceScroll({
                   dir="ltr"
                   className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.62rem] tracking-[0.08em] text-white/55"
                 >
-                  <span>© 2026 Bladi AI</span>
+                  <span>© 2026 {copy.brand}</span>
                   <span aria-hidden="true" className="text-[#c9a468]/70">·</span>
                   <a
                     href="https://elmachhoune.me"
@@ -1256,7 +1256,7 @@ export function ArrivalPalaceScroll({
               <div>
                 <p className="aps-label">WhatsApp</p>
                 <a
-                  href="https://wa.me/212649455082?text=Hi%20BLADI%2C%20any%20recommendations%3F"
+                  href={`https://wa.me/212649455082?text=Hi%20${encodeURIComponent(copy.brand)}%2C%20any%20recommendations%3F`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-block font-sans text-sm tracking-[0.02em] text-[#f3ebe0] underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#c9a468]"

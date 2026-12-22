@@ -1,17 +1,17 @@
-# BLADI AI
+# IA BLADI (بلادي)
 
-> BLADI AI is a free multilingual Moroccan city guide covering 25 destinations in English, French, Arabic, and Moroccan Darija, with illustrated local guides, culture, food, travel tips, and immersive 360 degree demo experiences.
+> IA BLADI is a free multilingual Moroccan city guide covering 25 destinations in English, French, Arabic, and Moroccan Darija, with illustrated local guides, culture, food, travel tips, and immersive 360 degree demo experiences.
 
 ## Main pages
 
-- [BLADI AI home](https://bladi-ai.vercel.app/): Interactive Morocco map, featured city guides, destination wall, and multilingual AI chat.
-- [About BLADI AI](https://bladi-ai.vercel.app/about): Project background, editorial approach, and how the city guides work.
+- [IA BLADI home](https://iabladi.ma/): Interactive Morocco map, featured city guides, destination wall, and multilingual AI chat.
+- [About IA BLADI](https://iabladi.ma/about): Project background, editorial approach, and how the city guides work.
 
 ## API and structured resources
 
 - [City catalog API](https://bladi-ai-backend.vercel.app/api/cities): JSON catalog of Moroccan destinations, local guides, accents, and knowledge status.
-- [Agentic Resource Discovery manifest](https://bladi-ai.vercel.app/.well-known/ard.json): Machine-readable ARD manifest for the city catalog API.
-- [Sitemap](https://bladi-ai.vercel.app/sitemap.xml): XML sitemap of public pages.
+- [Agentic Resource Discovery manifest](https://iabladi.ma/.well-known/ard.json): Machine-readable ARD manifest for the city catalog API.
+- [Sitemap](https://iabladi.ma/sitemap.xml): XML sitemap of public pages.
 
 ## Languages
 

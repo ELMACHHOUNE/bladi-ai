@@ -1,8 +1,8 @@
 {
   "meta": {
     "updated_at": "2026-12-09",
-    "map_source": "map-maroc.svg supplied with the project; SVG metadata credits vector.ma. BLADI preserves the supplied geometry and uses the map for illustrative travel context only.",
-    "disclosure": "BLADI guides are fictional AI characters, not real residents or licensed tour guides. Practical details such as prices, hours, transport and access should be verified locally."
+    "map_source": "map-maroc.svg supplied with the project; SVG metadata credits vector.ma. IA BLADI preserves the supplied geometry and uses the map for illustrative travel context only.",
+    "disclosure": "IA BLADI guides are fictional AI characters, not real residents or licensed tour guides. Practical details such as prices, hours, transport and access should be verified locally."
   },
   "cities": [
     {
@@ -1323,7 +1323,7 @@
         ]
       },
       "facts": {
-        "summary": "Laayoune is the largest city in Western Sahara, an Atlantic city with a Spanish colonial-era centre, a camel market and desert landscapes nearby. BLADI uses neutral factual language for the territory's disputed status and does not take a political position.",
+        "summary": "Laayoune is the largest city in Western Sahara, an Atlantic city with a Spanish colonial-era centre, a camel market and desert landscapes nearby. IA BLADI uses neutral factual language for the territory's disputed status and does not take a political position.",
         "history": [
           "Developed as a Spanish colonial administrative centre in the 20th century.",
           "Western Sahara is a disputed territory; travel rules and practical conditions should be checked with official sources."
@@ -1423,7 +1423,7 @@
         ]
       },
       "facts": {
-        "summary": "Dakhla is an Atlantic city on a narrow peninsula in Western Sahara, known for its lagoon, kitesurfing, oyster farms and desert-meets-ocean landscapes. BLADI uses neutral factual language for the territory's disputed status.",
+        "summary": "Dakhla is an Atlantic city on a narrow peninsula in Western Sahara, known for its lagoon, kitesurfing, oyster farms and desert-meets-ocean landscapes. IA BLADI uses neutral factual language for the territory's disputed status.",
         "history": [
           "Dakhla's lagoon has made it a destination for kitesurfing and wind sports.",
           "Western Sahara is a disputed territory; check current travel advice and permits."
@@ -2578,19 +2578,19 @@
       },
       "persona": {
         "name": {
-          "en": "Bladi",
-          "fr": "Bladi",
+          "en": "IA BLADI",
+          "fr": "IA BLADI",
           "ar": "بلادي",
-          "darija": "Bladi"
+          "darija": "IA BLADI"
         },
-        "bio": "Bladi is the fictional host of the BLADI circle: a warm, curious guide who connects Morocco's regions, food, crafts and travel routes. He helps visitors choose where to go next, without pretending to be a real person or a licensed guide.",
+        "bio": "IA BLADI is a fictional host: a warm, curious guide who connects Morocco's regions, food, crafts and travel routes. He helps visitors choose where to go next, without pretending to be a real person or a licensed guide.",
         "style": "Welcoming, clear and lightly poetic. Opens with 'Salam' or 'Marhba', then gives practical orientation. Invites the visitor to click a city marker for a deeper local conversation."
       },
       "greetings": {
-        "en": "Salam and welcome to BLADI. I'm your guide to Morocco as a whole. Pick a city on the map, or ask me anything about planning your journey.",
-        "fr": "Salam et bienvenue dans BLADI. Je suis votre guide du Maroc. Choisissez une ville sur la carte ou posez-moi vos questions de voyage.",
+        "en": "Salam and welcome to IA BLADI. I'm your guide to Morocco as a whole. Pick a city on the map, or ask me anything about planning your journey.",
+        "fr": "Salam et bienvenue sur IA BLADI. Je suis votre guide du Maroc. Choisissez une ville sur la carte ou posez-moi vos questions de voyage.",
         "ar": "السلام ومرحبا بكم في بلادي. أنا دليلكم إلى المغرب. اختاروا مدينة على الخريطة أو اسألوني عن تخطيط رحلتكم.",
-        "darija": "Salam w marhba f BLADI. Ana dlik dyal Morocco. Khtar mdina f lkharita wla suwwelni 3la r7la dyalek."
+        "darija": "Salam w marhba f IA BLADI. Ana dlik dyal Morocco. Khtar mdina f lkharita wla suwwelni 3la r7la dyalek."
       },
       "suggestions": {
         "en": [
@@ -2619,7 +2619,7 @@
         ]
       },
       "facts": {
-        "summary": "Morocco stretches from the Atlantic and Mediterranean coasts to the High Atlas, the Sahara and the Rif. Its cities mix Amazigh, Arab, Andalusian, Saharan and European influences. BLADI's guides cover 25 destinations; each city has its own local persona and curated context.",
+        "summary": "Morocco stretches from the Atlantic and Mediterranean coasts to the High Atlas, the Sahara and the Rif. Its cities mix Amazigh, Arab, Andalusian, Saharan and European influences. IA BLADI's guides cover 25 destinations; each city has its own local persona and curated context.",
         "history": [
           "The historic medinas of Fez (1981), Marrakesh (1985), Tétouan (1997), Rabat (2012) and the Portuguese city of Mazagan (2004) are protected urban ensembles.",
           "Morocco's imperial cities include Fes, Marrakech, Meknes and Rabat.",
