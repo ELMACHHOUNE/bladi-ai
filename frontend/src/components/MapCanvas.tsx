@@ -44,47 +44,47 @@ function PortraitMarker({
       onClick={() => onSelect(city.id)}
       aria-label={format(t.chat.openAria, { city: name })}
       data-tip={`${name}\n${persona} · ${city.tagline[language]}`}
-      className="map-marker group absolute z-30 grid min-h-12 min-w-12 -translate-x-1/2 -translate-y-full place-items-end justify-items-center rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+      className="map-marker group absolute z-30 grid min-h-12 min-w-12 -translate-x-1/2 -translate-y-full place-items-end justify-items-center rounded-[2rem] focus-visible:z-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background hover:z-50"
       style={{ left: `${point.x}%`, top: `${point.y}%` }}
     >
-          <span className="block origin-bottom motion-safe:animate-float">
-            <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[1.4deg] group-hover:scale-[1.025]">
-              <picture>
-                {asset.webpTiny ? (
-                  <source
-                    srcSet={characterSrcSet(asset, [96, 160, 320, 480])}
-                    sizes="72px"
-                    type="image/webp"
-                  />
-                ) : asset.webpSmall ? (
-                  <source srcSet={asset.webpSmall} type="image/webp" />
-                ) : asset.webp ? (
-                  <source srcSet={asset.webp} type="image/webp" />
-                ) : null}
-                <img
-                  src={asset.png}
-                  alt={format(t.featured.imageAlt, { name: persona, city: name })}
-                  draggable={false}
-                  width={160}
-                  height={240}
-                  className="h-[clamp(48px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </picture>
-            </span>
-          </span>
-          <span
-            className="absolute bottom-0 left-1/2 z-10 grid size-4 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full border-2 border-background shadow-sm"
-            style={{ backgroundColor: city.accent }}
-            aria-hidden="true"
-          >
-            <span className="size-1 rounded-full bg-white/80" />
-          </span>
-          <span className="map-marker-label pointer-events-none absolute left-1/2 top-[calc(100%+0.3rem)] -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-1 font-sans text-[0.6rem] font-semibold leading-none tracking-[0.03em]">
-            {name}
-          </span>
+      <span className="block origin-bottom motion-safe:animate-float">
+        <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[1.4deg] group-hover:scale-[1.025]">
+          <picture>
+            {asset.webpTiny ? (
+              <source
+                srcSet={characterSrcSet(asset, [96, 160, 320, 480])}
+                sizes="72px"
+                type="image/webp"
+              />
+            ) : asset.webpSmall ? (
+              <source srcSet={asset.webpSmall} type="image/webp" />
+            ) : asset.webp ? (
+              <source srcSet={asset.webp} type="image/webp" />
+            ) : null}
+            <img
+              src={asset.png}
+              alt={format(t.featured.imageAlt, { name: persona, city: name })}
+              draggable={false}
+              width={160}
+              height={240}
+              className="h-[clamp(48px,13.2cqw,108px)] w-auto max-w-none select-none object-contain drop-shadow-[0_12px_14px_rgba(27,27,47,0.18)]"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
+        </span>
+      </span>
+      <span
+        className="absolute bottom-0 left-1/2 z-10 grid size-4 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full border-2 border-background shadow-sm"
+        style={{ backgroundColor: city.accent }}
+        aria-hidden="true"
+      >
+        <span className="size-1 rounded-full bg-white/80" />
+      </span>
+      <span className="map-marker-label pointer-events-none absolute left-1/2 top-[calc(100%+0.3rem)] -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-1 font-sans text-[0.6rem] font-semibold leading-none tracking-[0.03em]">
+        {name}
+      </span>
     </button>
   );
 }
@@ -107,20 +107,20 @@ function DotMarker({
       onClick={() => onSelect(city.id)}
       aria-label={format(t.chat.openAria, { city: name })}
       data-tip={`${name}\n${city.tagline[language]}`}
-      className="map-marker group absolute z-20 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="map-marker group absolute z-20 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:z-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:z-40"
       style={{ left: `${presentation.mapX}%`, top: `${presentation.mapY}%` }}
     >
-          <span
-            className="relative grid size-3 place-items-center rounded-full border border-background/90 shadow-[0_2px_7px_rgba(27,27,47,0.25)] transition-transform duration-200 group-hover:scale-125"
-            style={{ backgroundColor: city.accent }}
-          >
-            <span
-              className="absolute inset-0 rounded-full border border-current motion-safe:animate-marker-pulse"
-              style={{ color: city.accent }}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="sr-only">{name}</span>
+      <span
+        className="relative grid size-3 place-items-center rounded-full border border-background/90 shadow-[0_2px_7px_rgba(27,27,47,0.25)] transition-transform duration-200 group-hover:scale-125"
+        style={{ backgroundColor: city.accent }}
+      >
+        <span
+          className="absolute inset-0 rounded-full border border-current motion-safe:animate-marker-pulse"
+          style={{ color: city.accent }}
+          aria-hidden="true"
+        />
+      </span>
+      <span className="sr-only">{name}</span>
     </button>
   );
 }
@@ -280,12 +280,7 @@ export function MapCanvas({
           const presentation = presentations[city.id];
           if (!presentation) return null;
           return (
-            <DotMarker
-              key={city.id}
-              city={city}
-              presentation={presentation}
-              onSelect={onSelect}
-            />
+            <DotMarker key={city.id} city={city} presentation={presentation} onSelect={onSelect} />
           );
         })}
         {portraitCities.map((city) => {

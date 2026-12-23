@@ -1,3 +1,4 @@
+import { Link } from "@/components/Link";
 import { strings, languageNames } from "@/i18n/strings";
 import { guides, href, languages, site, type Page } from "./pages";
 
@@ -19,52 +20,34 @@ export function Directory({ p }: { p: Page }) {
       className="container-page scroll-mt-24 py-10 text-sm"
       aria-label={t.hero.folder}
     >
-      <h2
-        className={
-          p.city
-            ? "border-t border-border pt-8 font-display text-3xl font-semibold"
-            : "font-display text-2xl"
-        }
-      >
+      <h2 className="border-t border-border pt-8 font-display text-3xl font-semibold">
         {t.hero.folder}
       </h2>
-      <div
-        className={
-          p.city
-            ? "mt-5 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10"
-            : "my-5 flex flex-wrap gap-x-5 gap-y-3"
-        }
-      >
+      <div className="mt-5 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10">
         {guides
           .filter((c) => c.slug !== slug)
           .map((c) => (
-            <a
+            <Link
               key={c.id}
-              className={
-                p.city
-                  ? "flex items-center justify-between gap-2 border-b border-border/60 py-3.5 font-medium transition-colors hover:text-primary"
-                  : "hover:underline"
-              }
-              href={href(l, c.slug)}
+              className="flex items-center justify-between gap-2 border-b border-border/60 py-3.5 font-medium transition-colors hover:text-primary"
+              to={href(l, c.slug)}
             >
               {c.names[l]}
-              {p.city && (
-                <span aria-hidden="true" className="text-muted-foreground rtl:-scale-x-100">
-                  ↗
-                </span>
-              )}
-            </a>
+              <span aria-hidden="true" className="text-muted-foreground rtl:-scale-x-100">
+                ↗
+              </span>
+            </Link>
           ))}
       </div>
       <div className="mt-5 flex flex-wrap gap-4 font-semibold">
-        <a href={href(l)}>{site.brand}</a>
-        <a href={href(l, "about")}>{t.nav.about}</a>
+        <Link to={href(l)}>{site.brand}</Link>
+        <Link to={href(l, "about")}>{t.nav.about}</Link>
         {languages
           .filter((lang) => lang !== l)
           .map((lang) => (
-            <a key={lang} href={href(lang, slug)}>
+            <Link key={lang} to={href(lang, slug)}>
               {languageNames[lang]}
-            </a>
+            </Link>
           ))}
       </div>
     </nav>
@@ -89,9 +72,9 @@ export function Guide({
     >
       <div className={city ? "container-page" : undefined}>
         <div className={city ? "max-w-xl md:w-1/2" : undefined}>
-          <a className="editorial-kicker" href={href(l)}>
+          <Link className="editorial-kicker" to={href(l)}>
             {site.brand}
-          </a>
+          </Link>
           <h1 className="my-6 font-display text-4xl font-semibold lg:text-6xl">{h1}</h1>
           <p className="max-w-xl leading-7">{slug ? description : t.hero.description}</p>
           {city && (
@@ -105,9 +88,9 @@ export function Guide({
                     {t.hero.start}
                   </button>
                 )}
-                <a
+                <Link
                   className="rounded-full border border-border bg-background/80 px-5 py-3 transition-colors hover:border-foreground/50"
-                  href={href(l, "experience/" + city.id)}
+                  to={href(l, "experience/" + city.id)}
                   onClick={(e) => {
                     if (tour && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
                       e.preventDefault();
@@ -116,7 +99,7 @@ export function Guide({
                   }}
                 >
                   360° · {p.name}
-                </a>
+                </Link>
               </div>
               <p className="mt-4 text-xs leading-5 text-muted-foreground">{t.hero.disclosure}</p>
             </>

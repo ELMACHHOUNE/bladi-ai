@@ -14,6 +14,7 @@ import { useCatalog } from "@/hooks/useCatalog";
 import { useExperienceRoute } from "@/hooks/useExperienceRoute";
 import { useHealth } from "@/hooks/useHealth";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { usePathname } from "@/lib/navigation";
 import type { CatalogEntry, CityEntry } from "@/types";
 import { Directory, Guide } from "@/seo/Guide";
 import { guides, href, page, route } from "@/seo/pages";
@@ -45,6 +46,7 @@ const CitySearch = lazy(() =>
 
 export default function App() {
   const { t, language } = useLanguage();
+  const pathname = usePathname();
   const { catalog, loading, error, reload } = useCatalog();
   const health = useHealth();
   const {
@@ -104,7 +106,7 @@ export default function App() {
 
   const slug = experienceCityId
     ? (guides.find((c) => c.id === experienceCityId)?.slug ?? "404")
-    : route(location.pathname).slug;
+    : route(pathname).slug;
   const current = useMemo(() => page(language, slug), [language, slug]);
   useEffect(() => {
     updateHead(document, current, !!experienceCityId);

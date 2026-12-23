@@ -11,6 +11,7 @@ import {
 } from "@/data/characters";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import { Link } from "@/components/Link";
 import { MoroccanStar, ZellijRosette } from "./ZellijPattern";
 import "./GuideLauncher.css";
 
@@ -108,7 +109,11 @@ function useHangingSwing(springBack: boolean) {
   };
 }
 
-export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperience }: GuideLauncherProps) {
+export function GuideLauncher({
+  onOpenMorocco,
+  experienceCityId,
+  onOpenExperience,
+}: GuideLauncherProps) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const reduced = usePrefersReducedMotion();
@@ -116,8 +121,20 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
   const panel = useRef<HTMLDivElement>(null);
   const vrSwing = useHangingSwing(!reduced);
   const guideSwing = useHangingSwing(!reduced);
-  const { swingRef: vrSwingRef, strapRef: vrStrapRef, dragging: vrDragging, guardClick: vrGuardClick, handlers: vrHandlers } = vrSwing;
-  const { swingRef: guideSwingRef, strapRef: guideStrapRef, dragging: guideDragging, guardClick: guideGuardClick, handlers: guideHandlers } = guideSwing;
+  const {
+    swingRef: vrSwingRef,
+    strapRef: vrStrapRef,
+    dragging: vrDragging,
+    guardClick: vrGuardClick,
+    handlers: vrHandlers,
+  } = vrSwing;
+  const {
+    swingRef: guideSwingRef,
+    strapRef: guideStrapRef,
+    dragging: guideDragging,
+    guardClick: guideGuardClick,
+    handlers: guideHandlers,
+  } = guideSwing;
 
   function closePanel() {
     setOpen(false);
@@ -127,7 +144,11 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
   useEffect(() => {
     if (!open) return;
     function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !trigger.current?.contains(event.target) && !panel.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !trigger.current?.contains(event.target) &&
+        !panel.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     }
@@ -150,16 +171,23 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
   return (
     <>
       {experienceCityId && (
-        <a
+        <Link
           className={`guide-pass guide-pass--vr${vrDragging ? " is-dragging" : ""}`}
-          href={`/experience/${experienceCityId}`}
+          to={`/experience/${experienceCityId}`}
           aria-label={t.experience.start}
           title={t.experience.start}
           draggable={false}
           {...vrHandlers}
           onClick={(event) => {
             if (vrGuardClick(event)) return;
-            if (!onOpenExperience || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (
+              !onOpenExperience ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
             event.preventDefault();
             onOpenExperience(experienceCityId);
           }}
@@ -171,16 +199,30 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
               <span className="guide-pass__visor" aria-hidden="true">
                 <svg viewBox="0 0 64 64" fill="none" strokeLinejoin="round">
                   <path d="M13 28 20 14Q32 9 44 14L51 28" stroke="#104538" strokeWidth="4" />
-                  <path d="M5 28Q6 21 14 21H50Q58 21 59 28L60 42Q60 49 53 49H42L35 42Q32 39 29 42L22 49H11Q4 49 4 42Z" fill="#173c32" stroke="#dca961" strokeWidth="2" />
-                  <path d="M12 34V30Q12 28 16 28H34" stroke="#fff5de" strokeWidth="3" strokeLinecap="round" />
+                  <path
+                    d="M5 28Q6 21 14 21H50Q58 21 59 28L60 42Q60 49 53 49H42L35 42Q32 39 29 42L22 49H11Q4 49 4 42Z"
+                    fill="#173c32"
+                    stroke="#dca961"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M12 34V30Q12 28 16 28H34"
+                    stroke="#fff5de"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
                   <circle cx="49" cy="31" r="3" fill="#ff6363" />
                 </svg>
               </span>
-              <span className="guide-pass__label text-center" dir="ltr">VR · 360°</span>
-              <span className="guide-pass__icon"><ArrowUpRight /></span>
+              <span className="guide-pass__label text-center" dir="ltr">
+                VR · 360°
+              </span>
+              <span className="guide-pass__icon">
+                <ArrowUpRight />
+              </span>
             </span>
           </span>
-        </a>
+        </Link>
       )}
       <button
         ref={trigger}
@@ -221,62 +263,61 @@ export function GuideLauncher({ onOpenMorocco, experienceCityId, onOpenExperienc
         </span>
       </button>
       {open ? (
-          <div
-            ref={panel}
-            id="hero-guide-panel"
-            style={{ transformOrigin: "bottom right" }}
-            className="guide-preview guide-preview-enter fixed bottom-4 right-4 z-40 w-[min(19rem,calc(100vw-2rem))] sm:bottom-6 sm:right-6"
-          >
-            <div className="relative">
-              <button
-                type="button"
-                onClick={openChat}
-                aria-label={t.hero.guideCta}
-                className="group block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-              >
-                  <span className="relative z-10 block rounded-[1.3rem] rounded-es-md border border-border bg-card p-4 pr-12 shadow-lg transition group-hover:border-terracotta/35">
-                  <span className="flex items-center gap-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-terracotta">
-                    <MoroccanStar className="size-3" strokeWidth={2.2} />
-                    {t.hero.guideEyebrow}
-                  </span>
-                  <span className="mt-1 block font-display text-xl font-semibold leading-tight">
-                    {t.hero.guideTitle}
-                  </span>
-                  <span className="mt-1.5 block text-xs leading-5 text-muted-foreground">
-                    {t.hero.guideBody}
-                  </span>
+        <div
+          ref={panel}
+          id="hero-guide-panel"
+          style={{ transformOrigin: "bottom right" }}
+          className="guide-preview guide-preview-enter fixed bottom-4 right-4 z-40 w-[min(19rem,calc(100vw-2rem))] sm:bottom-6 sm:right-6"
+        >
+          <div className="relative">
+            <button
+              type="button"
+              onClick={openChat}
+              aria-label={t.hero.guideCta}
+              className="group block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            >
+              <span className="relative z-10 block rounded-[1.3rem] rounded-es-md border border-border bg-card p-4 pr-12 shadow-lg transition group-hover:border-terracotta/35">
+                <span className="flex items-center gap-1.5 font-sans text-[0.55rem] font-bold uppercase tracking-[0.16em] text-terracotta">
+                  <MoroccanStar className="size-3" strokeWidth={2.2} />
+                  {t.hero.guideEyebrow}
                 </span>
+                <span className="mt-1 block font-display text-xl font-semibold leading-tight">
+                  {t.hero.guideTitle}
+                </span>
+                <span className="mt-1.5 block text-xs leading-5 text-muted-foreground">
+                  {t.hero.guideBody}
+                </span>
+              </span>
 
-                <span className="relative block aspect-[3/4] max-h-[48dvh] overflow-hidden rounded-t-[9rem] rounded-b-[1.6rem] border border-border bg-ink-solid shadow-xl transition-transform duration-500 group-hover:-translate-y-1">
-                  <span className="block size-full transition-transform duration-700 group-hover:scale-[1.04]">
-                    <img
-                      src={heroGuideArtwork}
-                      alt=""
-                      draggable={false}
-                      loading="eager"
-                      decoding="async"
-                      className="guide-preview-img size-full select-none object-cover object-[50%_8%]"
-                    />
-                  </span>
-                  <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.6),transparent_42%)]" />
-                  <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-full bg-cream px-4 py-3 text-xs font-bold text-ink-solid shadow-sm">
-                    {t.hero.guideCta}
-                    <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-                  </span>
+              <span className="relative block aspect-[3/4] max-h-[48dvh] overflow-hidden rounded-t-[9rem] rounded-b-[1.6rem] border border-border bg-ink-solid shadow-xl transition-transform duration-500 group-hover:-translate-y-1">
+                <span className="block size-full transition-transform duration-700 group-hover:scale-[1.04]">
+                  <img
+                    src={heroGuideArtwork}
+                    alt=""
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    className="guide-preview-img size-full select-none object-cover object-[50%_8%]"
+                  />
                 </span>
-              </button>
-              <button
-                type="button"
-                onClick={closePanel}
-                aria-label={t.common.close}
-                className="absolute right-3 top-3 z-20 grid size-7 place-items-center rounded-full border border-border bg-card/90 text-muted-foreground shadow-sm backdrop-blur transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="size-3.5" />
-              </button>
-            </div>
+                <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(15,13,12,0.6),transparent_42%)]" />
+                <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-full bg-cream px-4 py-3 text-xs font-bold text-ink-solid shadow-sm">
+                  {t.hero.guideCta}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={closePanel}
+              aria-label={t.common.close}
+              className="absolute right-3 top-3 z-20 grid size-7 place-items-center rounded-full border border-border bg-card/90 text-muted-foreground shadow-sm backdrop-blur transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-3.5" />
+            </button>
           </div>
-        ) : null}
-
+        </div>
+      ) : null}
     </>
   );
 }

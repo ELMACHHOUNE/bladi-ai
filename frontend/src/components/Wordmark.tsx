@@ -1,3 +1,4 @@
+import { Link } from "@/components/Link";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -18,8 +19,8 @@ export function Wordmark({
   const { t, rtl } = useLanguage();
 
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       aria-label={t.nav.home}
       className={cn(
         "group flex min-h-12 items-center gap-3 text-foreground",
@@ -31,7 +32,12 @@ export function Wordmark({
         <Logo variant="icon" className="size-full scale-[1.12]" loading="eager" />
       </span>
       <span className={cn("flex flex-col leading-none", compact && "gap-0.5")}>
-        <span className={cn("whitespace-nowrap text-[1.22rem] font-semibold", rtl ? "font-wordmark-arabic" : "font-display tracking-[0.1em]")}>
+        <span
+          className={cn(
+            "whitespace-nowrap text-[1.22rem] font-semibold",
+            rtl ? "font-wordmark-arabic" : "font-display tracking-[0.1em]",
+          )}
+        >
           {t.about.brand}
         </span>
         {!compact && !rtl ? (
@@ -46,6 +52,6 @@ export function Wordmark({
           </span>
         ) : null}
       </span>
-    </a>
+    </Link>
   );
 }

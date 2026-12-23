@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { notifyLocationChange } from "@/lib/navigation";
 import { href, route } from "@/seo/pages";
 const EXPERIENCE_PATH = /^\/(?:(?:fr|ar|ary)\/)?experience\/([a-z0-9_-]+)\/?$/i;
 
@@ -45,6 +46,7 @@ export function useExperienceRoute() {
       } else {
         window.history.pushState({ bladiExperience: nextCityId }, "", path);
       }
+      notifyLocationChange();
     }
     setCityId(nextCityId);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -66,6 +68,7 @@ export function useExperienceRoute() {
     }
 
     window.history.replaceState({}, "", href(route(location.pathname).language));
+    notifyLocationChange();
     setCityId(null);
   }, []);
 

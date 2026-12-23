@@ -3,6 +3,7 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef } from "react";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Link } from "@/components/Link";
 import { ParticleAgent } from "@/components/ui/particle-agent";
 
 export interface AboutCard {
@@ -1072,15 +1073,15 @@ export function ArrivalPalaceScroll({
 
           <nav className="aps-nav" data-aps data-aps-name="nav">
             <span className="aps-nav-brand">
-              <a
-                href="/"
+              <Link
+                to="/"
                 onClick={(event) => {
                   event.preventDefault();
                   onOpenHome();
                 }}
               >
                 {copy.brand}
-              </a>
+              </Link>
               <i>/ 01</i>
             </span>
             <span className="aps-nav-place">
@@ -1097,10 +1098,7 @@ export function ArrivalPalaceScroll({
             <div className="aps-nav-end">
               <span className="aps-lang">
                 <Languages size={13} strokeWidth={1.5} aria-hidden />
-                <LanguageSwitcher
-                  className="aps-lang-group"
-                  selectClassName="aps-lang-select"
-                />
+                <LanguageSwitcher className="aps-lang-group" selectClassName="aps-lang-select" />
               </span>
               <button type="button" className="aps-nav-back" onClick={onOpenMap}>
                 {copy.back}
@@ -1198,11 +1196,17 @@ export function ArrivalPalaceScroll({
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_minmax(320px,1.15fr)_1fr]">
             <div className="flex flex-col items-center justify-center text-center">
               <p className="aps-label">Contact</p>
-              <p className="aps-house-title text-center text-3xl sm:text-4xl" style={{ marginTop: "1.25rem", maxWidth: "none" }}>
+              <p
+                className="aps-house-title text-center text-3xl sm:text-4xl"
+                style={{ marginTop: "1.25rem", maxWidth: "none" }}
+              >
                 {copy.houseTitleBefore}
                 <em className="aps-italic">{copy.houseTitleItalic}</em>
               </p>
-              <p className="aps-house-text mx-auto text-center" style={{ marginTop: "1.5rem", maxWidth: "34rem" }}>
+              <p
+                className="aps-house-text mx-auto text-center"
+                style={{ marginTop: "1.5rem", maxWidth: "34rem" }}
+              >
                 {copy.houseText}
               </p>
             </div>
@@ -1227,7 +1231,9 @@ export function ArrivalPalaceScroll({
                   className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.62rem] tracking-[0.08em] text-white/55"
                 >
                   <span>© 2026 {copy.brand}</span>
-                  <span aria-hidden="true" className="text-[#c9a468]/70">·</span>
+                  <span aria-hidden="true" className="text-[#c9a468]/70">
+                    ·
+                  </span>
                   <a
                     href="https://elmachhoune.me"
                     target="_blank"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { notifyLocationChange } from "@/lib/navigation";
 import { href, route } from "@/seo/pages";
 const ABOUT_PATH = /^\/(?:(?:fr|ar|ary)\/)?about\/?$/i;
 
@@ -37,6 +38,7 @@ export function useAboutRoute() {
         "",
         href(route(location.pathname).language, "about"),
       );
+      notifyLocationChange();
     }
     setAbout(true);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -58,6 +60,7 @@ export function useAboutRoute() {
     }
 
     window.history.replaceState({}, "", href(route(location.pathname).language));
+    notifyLocationChange();
     setAbout(false);
   }, []);
 

@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { isRtl, strings } from "@/i18n/strings";
+import { notifyLocationChange } from "@/lib/navigation";
 import type { Language } from "@/types";
 import { route, href } from "@/seo/pages";
 
@@ -52,6 +53,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (slug === "about" || slug.startsWith("experience/"))
         history.replaceState(history.state, "", url);
       else history.pushState(history.state, "", url);
+      notifyLocationChange();
     }
     setLanguageState(next);
   }, []);
@@ -66,8 +68,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (location.pathname === "/" && language !== "en")
+    if (location.pathname === "/" && language !== "en") {
       history.replaceState(history.state, "", href(language) + location.search + location.hash);
+      notifyLocationChange();
+    }
     root.lang = language === "darija" ? "ary" : language;
     root.dir = isRtl(language) ? "rtl" : "ltr";
     root.dataset.language = language;
