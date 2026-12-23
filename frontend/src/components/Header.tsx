@@ -20,11 +20,11 @@ export function Header({ onSearch, onOpenAbout, className, homeHref }: HeaderPro
   return (
     <header
       className={cn(
-        "fixed left-3 right-[72px] top-3 z-40 mx-auto max-w-[1248px] rounded-full border border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(27,27,47,0.65)] backdrop-blur-md sm:inset-x-24 lg:inset-x-32",
+        "fixed left-3 right-5 top-3 z-40 mx-auto max-w-[1248px] rounded-full border border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(27,27,47,0.65)] backdrop-blur-md sm:inset-x-24 lg:inset-x-32",
         className,
       )}
     >
-      <div className="flex h-14 items-center justify-between gap-1 px-2 sm:h-[3.75rem] sm:px-4 lg:px-5">
+      <div className="flex h-14 items-center justify-between gap-1 pl-2 pr-[52px] sm:h-[3.75rem] sm:px-4 lg:px-5">
         <Wordmark href={homeHref} className="shrink-0 max-md:[&>span:last-child]:hidden" />
 
         <nav aria-label="Primary" className="flex items-center gap-1">
