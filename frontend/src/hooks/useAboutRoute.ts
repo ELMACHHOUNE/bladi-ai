@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-const ABOUT_PATH = /^\/about\/?$/i;
+import { href, route } from "@/seo/pages";
+const ABOUT_PATH = /^\/(?:(?:fr|ar|ary)\/)?about\/?$/i;
 
 export function isAboutPath(pathname: string): boolean {
   return ABOUT_PATH.test(pathname);
@@ -30,8 +31,12 @@ export function useAboutRoute() {
 
   const open = useCallback(() => {
     if (typeof window === "undefined") return;
-    if (window.location.pathname !== "/about") {
-      window.history.pushState({ bladiAbout: true }, "", "/about");
+    if (!readAbout()) {
+      window.history.pushState(
+        { bladiAbout: true },
+        "",
+        href(route(location.pathname).language, "about"),
+      );
     }
     setAbout(true);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -52,7 +57,7 @@ export function useAboutRoute() {
       return;
     }
 
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", href(route(location.pathname).language));
     setAbout(false);
   }, []);
 

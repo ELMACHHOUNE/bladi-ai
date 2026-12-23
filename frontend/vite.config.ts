@@ -1,10 +1,19 @@
 import path from "node:path";
+import catalog from "../backend/app/data/cities.json" with { type: "json" };
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  define: {
+    __PREVIEW__: process.env.VERCEL_ENV === "preview",
+    __GUIDES__: JSON.stringify(
+      catalog.cities.map(({ id, names, tagline }) => ({ id, names, tagline })),
+    ),
+  },
+  appType: process.argv.includes("preview") ? "mpa" : "spa",
+  build: { copyPublicDir: !process.argv.includes("--ssr") },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -12,6 +21,7 @@ export default defineConfig({
     },
   },
   server: {
+    headers: { "X-Robots-Tag": "noindex" },
     port: 5173,
     strictPort: true,
     proxy: {

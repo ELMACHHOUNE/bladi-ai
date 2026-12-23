@@ -15,6 +15,9 @@ import { useExperienceRoute } from "@/hooks/useExperienceRoute";
 import { useHealth } from "@/hooks/useHealth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CatalogEntry, CityEntry } from "@/types";
+import { Directory, Guide } from "@/seo/Guide";
+import { guides, page, route } from "@/seo/pages";
+import { updateHead } from "@/seo/head";
 
 const ChatDrawer = lazy(() =>
   import("@/components/chat/ChatDrawer").then((module) => ({
@@ -99,26 +102,15 @@ export default function App() {
     [openExperienceRoute],
   );
 
-  const missing = !aboutOpen && !experienceCityId && !["/", "/index.html"].includes(window.location.pathname);
+  const slug = experienceCityId
+    ? (guides.find((c) => c.id === experienceCityId)?.slug ?? "404")
+    : route(location.pathname).slug;
+  const current = useMemo(() => page(language, slug), [language, slug]);
   useEffect(() => {
-    const path = aboutOpen ? "/about" : experienceEntry ? `/experience/${experienceEntry.id}` : "/";
-    const url = `https://iabladi.ma${path}`;
-    const page = missing ? `404 · ${t.common.notFound}` : aboutOpen ? t.nav.about : experienceEntry?.names[language];
-    const title = page ? `${page} — ${t.about.brand}` : t.nav.pageTitle;
-    const description = aboutOpen ? t.about.noteText : t.hero.description;
-    document.title = title;
-    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
-    document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
-    document.querySelector('meta[property="og:site_name"]')?.setAttribute("content", t.about.brand);
-    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(
-      (tag) => tag.setAttribute("content", title),
-    );
-    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(
-      (tag) => tag.setAttribute("content", description),
-    );
-  }, [aboutOpen, experienceEntry, language, missing, t]);
+    updateHead(document, current, !!experienceCityId);
+  }, [current, experienceCityId]);
 
-  if (missing) {
+  if (current.missing && !experienceCityId) {
     return <NotFound />;
   }
 
@@ -157,7 +149,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background">
-      {loading && !catalog && !experienceCityId && <LoadingScreen />}
+      {loading && !catalog && !experienceCityId && !current.city && <LoadingScreen />}
       <a
         href="#top"
         className="fixed start-4 top-4 z-[60] -translate-y-24 rounded-full bg-ink px-4 py-2 font-sans text-xs font-bold text-cream transition focus:translate-y-0"
@@ -168,6 +160,9 @@ export default function App() {
       <Header onSearch={() => setSearchOpen(true)} onOpenAbout={openAboutRoute} />
 
       <main>
+        {current.city && !experienceCityId && (
+          <Guide p={current} chat={openContext} tour={openExperience} />
+        )}
         <Hero
           cities={catalog?.cities ?? []}
           loading={loading}
@@ -179,7 +174,11 @@ export default function App() {
           onOpenExperience={openExperience}
         />
 
-        <HowItWorks cities={catalog?.cities ?? []} onSelect={openContext} />
+        <HowItWorks
+          secondary={!!current.city}
+          cities={catalog?.cities ?? []}
+          onSelect={openContext}
+        />
 
         <FeaturedCities
           cities={catalog?.cities ?? []}
@@ -196,6 +195,7 @@ export default function App() {
           onRetry={reload}
           onSelect={openContext}
         />
+        <Directory p={current} />
       </main>
 
       <Footer

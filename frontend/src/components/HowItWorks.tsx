@@ -11,11 +11,13 @@ import "./HowItWorks.css";
 const FolderFloat = lazy(() => import("@/components/FolderFloat"));
 
 interface HowItWorksProps {
+  secondary?: boolean;
   cities: CityEntry[];
   onSelect: (id: string) => void;
 }
 
-export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
+export function HowItWorks({ cities, onSelect, secondary }: HowItWorksProps) {
+  const Heading=secondary?'h2':'h1';
   const { t, language } = useLanguage();
   const compact = useMediaQuery("(max-width: 480px)");
   const hover = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -55,7 +57,7 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
       <div className="container-page atlas-layout relative">
           <div>
             <p className="editorial-kicker">{t.hero.eyebrow}</p>
-            <h1 className="mt-5 font-display text-[clamp(2.7rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.04em] rtl:tracking-normal rtl:leading-tight">
+            <Heading className="mt-5 font-display text-[clamp(2.7rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.04em] rtl:tracking-normal rtl:leading-tight">
               <TextReveal as="span" text={t.hero.titleLead} className="block" />
               <TextReveal as="span" text={t.hero.titleMiddle} className="block" delay={0.08} />
               <TextReveal
@@ -64,7 +66,7 @@ export function HowItWorks({ cities, onSelect }: HowItWorksProps) {
                 className="block italic text-[#e0393f]"
                 delay={0.16}
               />
-            </h1>
+            </Heading>
             <p className="mt-6 max-w-xl text-sm leading-7 text-cream/85 sm:text-base">
               {t.hero.description}
             </p>

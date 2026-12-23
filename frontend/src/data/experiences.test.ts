@@ -42,18 +42,18 @@ describe("experience manifest", () => {
   });
 
   it("returns null for cities without a 360 image", () => {
-    expect(getExperienceAsset("merzouga")).toBeNull();
+    expect(getExperienceAsset("unknown-city")).toBeNull();
     expect(getExperienceAsset(null)).toBeNull();
     expect(getExperienceAsset(undefined)).toBeNull();
     expect(hasExperience("marrakech")).toBe(true);
-    expect(hasExperience("merzouga")).toBe(false);
+    expect(hasExperience("unknown-city")).toBe(false);
   });
 
   it("picks the first city that has an immersive scene", () => {
-    const cities = [{ id: "merzouga" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
+    const cities = [{ id: "unknown-city" }, { id: "rabat" }, { id: "tanger" }] as CityEntry[];
 
     expect(firstExperienceCity(cities)?.id).toBe("rabat");
-    expect(firstExperienceCity([{ id: "merzouga" }] as CityEntry[])).toBeNull();
+    expect(firstExperienceCity([{ id: "unknown-city" }] as CityEntry[])).toBeNull();
     expect(firstExperienceCity([])).toBeNull();
   });
 
@@ -77,15 +77,12 @@ describe("experience manifest", () => {
     expect(resolveExperienceAsset("unknown-city")).toBeNull();
   });
 
-  it("uses Wikimedia Commons credits for mapped cities without a 360 image", () => {
-    const merzouga = resolveExperienceAsset("merzouga");
-    expect(merzouga?.demo).toBe(false);
-    expect(merzouga?.credits.panorama.license).toBe("CC BY-SA 2.5");
-
-    const laayoune = resolveExperienceAsset("laayoune");
-    expect(laayoune?.credits.panorama.license).toBe("CC BY-SA 3.0");
-
-    const errachidia = resolveExperienceAsset("errachidia");
-    expect(errachidia?.credits.panorama.license).toBe("CC BY 4.0");
+  it("prefers the published demo credits over Commons fallback credits", () => {
+    for (const id of ["merzouga", "laayoune", "errachidia"]) {
+      const asset = resolveExperienceAsset(id);
+      expect(asset?.demo).toBe(true);
+      expect(asset?.panorama).toBe(`/360/${id}-360.jpg`);
+      expect(asset?.credits.panorama.license).toBe("Project demo asset");
+    }
   });
 });

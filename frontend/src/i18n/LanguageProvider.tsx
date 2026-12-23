@@ -10,6 +10,7 @@ import {
 
 import { isRtl, strings } from "@/i18n/strings";
 import type { Language } from "@/types";
+import { route, href } from "@/seo/pages";
 
 const LANGUAGE_KEY = "bladi.language";
 const LANGUAGES: Language[] = ["en", "fr", "ar", "darija"];
@@ -29,15 +30,14 @@ function isLanguage(value: string | null): value is Language {
 
 function readLanguage(): Language {
   if (typeof window === "undefined") return "en";
+  if (location.pathname !== "/" || document.referrer.startsWith(location.origin + "/"))
+    return route(location.pathname).language;
   try {
     const stored = window.localStorage.getItem(LANGUAGE_KEY);
     if (isLanguage(stored)) return stored;
   } catch {
     /* storage can be unavailable */
   }
-  const browser = window.navigator.language.toLowerCase();
-  if (browser.startsWith("ar")) return "ar";
-  if (browser.startsWith("fr")) return "fr";
   return "en";
 }
 
@@ -45,11 +45,29 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(readLanguage);
 
   const setLanguage = useCallback((next: Language) => {
+    const { slug, language: current } = route(location.pathname);
+    if (next !== current) {
+      const url = href(next, slug) + location.search + location.hash;
+      // Overlay close uses history.back(); keep that entry adjacent to its caller.
+      if (slug === "about" || slug.startsWith("experience/"))
+        history.replaceState(history.state, "", url);
+      else history.pushState(history.state, "", url);
+    }
     setLanguageState(next);
   }, []);
 
   useEffect(() => {
+    function sync() {
+      setLanguageState(route(location.pathname).language);
+    }
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
+    if (location.pathname === "/" && language !== "en")
+      history.replaceState(history.state, "", href(language) + location.search + location.hash);
     root.lang = language === "darija" ? "ary" : language;
     root.dir = isRtl(language) ? "rtl" : "ltr";
     root.dataset.language = language;

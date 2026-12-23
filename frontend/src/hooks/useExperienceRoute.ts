@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-const EXPERIENCE_PATH = /^\/experience\/([a-z0-9_-]+)\/?$/i;
+import { href, route } from "@/seo/pages";
+const EXPERIENCE_PATH = /^\/(?:(?:fr|ar|ary)\/)?experience\/([a-z0-9_-]+)\/?$/i;
 
 export function parseExperiencePath(pathname: string): string | null {
   const match = EXPERIENCE_PATH.exec(pathname);
@@ -32,7 +33,7 @@ export function useExperienceRoute() {
 
   const open = useCallback((nextCityId: string) => {
     if (typeof window === "undefined") return;
-    const path = `/experience/${nextCityId}`;
+    const path = href(route(location.pathname).language, `experience/${nextCityId}`);
     if (window.location.pathname !== path) {
       const alreadyInExperience =
         parseExperiencePath(window.location.pathname) !== null &&
@@ -64,7 +65,7 @@ export function useExperienceRoute() {
       return;
     }
 
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", href(route(location.pathname).language));
     setCityId(null);
   }, []);
 
