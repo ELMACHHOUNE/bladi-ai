@@ -207,6 +207,35 @@
 }
 
 @layer components {
+  .city-cover {
+    padding-block: clamp(9rem, 12vw, 13rem) 4rem;
+  }
+
+  .city-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(transparent 58%, var(--background)),
+      linear-gradient(90deg, var(--background) 3%, color-mix(in srgb, var(--background) 92%, transparent) 32%, transparent 78%);
+  }
+
+  .city-cover:dir(rtl)::before {
+    transform: scaleX(-1);
+  }
+
+  @media (width < 48rem) {
+    .city-cover {
+      padding-block: 15rem 1.5rem;
+    }
+
+    .city-cover::before {
+      background: linear-gradient(transparent 6rem, color-mix(in srgb, var(--background) 90%, transparent) 16rem, var(--background) 95%);
+    }
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10;
   }

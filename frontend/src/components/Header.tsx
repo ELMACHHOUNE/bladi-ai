@@ -8,12 +8,13 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
+  homeHref?: string;
   onSearch: () => void;
   onOpenAbout: () => void;
   className?: string;
 }
 
-export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
+export function Header({ onSearch, onOpenAbout, className, homeHref }: HeaderProps) {
   const { t } = useLanguage();
 
   return (
@@ -24,7 +25,7 @@ export function Header({ onSearch, onOpenAbout, className }: HeaderProps) {
       )}
     >
       <div className="flex h-14 items-center justify-between gap-1 px-2 sm:h-[3.75rem] sm:px-4 lg:px-5">
-        <Wordmark className="shrink-0 max-[460px]:[&>span:last-child]:hidden" />
+        <Wordmark href={homeHref} className="shrink-0 max-[460px]:[&>span:last-child]:hidden" />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <a

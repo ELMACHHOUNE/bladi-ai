@@ -16,7 +16,7 @@ import { useHealth } from "@/hooks/useHealth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CatalogEntry, CityEntry } from "@/types";
 import { Directory, Guide } from "@/seo/Guide";
-import { guides, page, route } from "@/seo/pages";
+import { guides, href, page, route } from "@/seo/pages";
 import { updateHead } from "@/seo/head";
 
 const ChatDrawer = lazy(() =>
@@ -147,6 +147,7 @@ export default function App() {
     );
   }
 
+  const cityPage = current.city && !experienceCityId;
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background">
       {loading && !catalog && !experienceCityId && !current.city && <LoadingScreen />}
@@ -154,48 +155,55 @@ export default function App() {
         href="#top"
         className="fixed start-4 top-4 z-[60] -translate-y-24 rounded-full bg-ink px-4 py-2 font-sans text-xs font-bold text-cream transition focus:translate-y-0"
       >
-        {t.nav.skip}
+        {cityPage ? current.h1 : t.nav.skip}
       </a>
 
-      <Header onSearch={() => setSearchOpen(true)} onOpenAbout={openAboutRoute} />
+      <Header
+        homeHref={cityPage ? href(language) : undefined}
+        onSearch={() => setSearchOpen(true)}
+        onOpenAbout={openAboutRoute}
+      />
 
       <main>
-        {current.city && !experienceCityId && (
+        {cityPage ? (
           <Guide p={current} chat={openContext} tour={openExperience} />
+        ) : (
+          <>
+            <Hero
+              cities={catalog?.cities ?? []}
+              loading={loading}
+              error={error}
+              onRetry={reload}
+              onSelectCity={openContext}
+              onOpenMorocco={() => openContext("morocco")}
+              experienceCityId={experienceDemoCity?.id ?? null}
+              onOpenExperience={openExperience}
+            />
+
+            <HowItWorks
+              secondary={!!current.city}
+              cities={catalog?.cities ?? []}
+              onSelect={openContext}
+            />
+
+            <FeaturedCities
+              cities={catalog?.cities ?? []}
+              loading={loading}
+              onSelect={openContext}
+              experienceCityId={experienceDemoCity?.id ?? null}
+              onOpenExperience={openExperience}
+            />
+
+            <AllDestinations
+              cities={catalog?.cities ?? []}
+              loading={loading}
+              error={error}
+              onRetry={reload}
+              onSelect={openContext}
+            />
+          </>
         )}
-        <Hero
-          cities={catalog?.cities ?? []}
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          onSelectCity={openContext}
-          onOpenMorocco={() => openContext("morocco")}
-          experienceCityId={experienceDemoCity?.id ?? null}
-          onOpenExperience={openExperience}
-        />
-
-        <HowItWorks
-          secondary={!!current.city}
-          cities={catalog?.cities ?? []}
-          onSelect={openContext}
-        />
-
-        <FeaturedCities
-          cities={catalog?.cities ?? []}
-          loading={loading}
-          onSelect={openContext}
-          experienceCityId={experienceDemoCity?.id ?? null}
-          onOpenExperience={openExperience}
-        />
-
-        <AllDestinations
-          cities={catalog?.cities ?? []}
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          onSelect={openContext}
-        />
-        <Directory p={current} />
+        {!experienceCityId && <Directory p={current} />}
       </main>
 
       <Footer
