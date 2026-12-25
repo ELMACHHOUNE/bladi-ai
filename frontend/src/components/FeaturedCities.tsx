@@ -295,7 +295,7 @@ export function FeaturedCities({
                             aria-pressed={isActive}
                             aria-label={format(t.featured.open, { city: name })}
                             title={name}
-                            className={`group relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl border bg-cream-deep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            className={`group relative aspect-[4/5] min-w-0 overflow-hidden rounded-lg border bg-cream-deep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                               isActive
                                 ? "border-terracotta ring-2 ring-terracotta ring-offset-2 ring-offset-card"
                                 : "border-border/80 hover:border-terracotta/40"

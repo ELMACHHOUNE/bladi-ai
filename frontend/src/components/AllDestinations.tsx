@@ -94,7 +94,7 @@ export function AllDestinations({
   }, [showGrid, loading]);
 
   return (
-    <section id="cities" className="relative border-y border-border/60 bg-muted/60 py-12 md:py-16 lg:py-20">
+    <section id="cities" className="relative scroll-mt-20 border-y border-border/60 bg-muted/60 py-12 md:py-16 lg:py-20">
       <ZellijRosette className="landing-zellige text-zellij" tile={112} opacity={0.1} />
       <div className="container-page relative max-w-[1200px]">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
