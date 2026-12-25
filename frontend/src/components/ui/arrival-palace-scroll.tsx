@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LanguageFlag } from "@/components/LanguageFlags";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Link } from "@/components/Link";
-import { ParticleAgent } from "@/components/ui/particle-agent";
+import { ContactFooter } from "@/components/ContactFooter";
 import { languageOptions } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { languageNames } from "@/i18n/strings";
@@ -594,42 +594,6 @@ const STILE = `
 }
 .arrival-palace-scroll [data-aps] { opacity: 0; }
 
-.arrival-palace-scroll .aps-house {
-  padding: 0 6vw 0;
-  text-align: center;
-}
-.arrival-palace-scroll .aps-label {
-  display: block;
-  margin: 0;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--aps-gold);
-}
-.arrival-palace-scroll .aps-house-title {
-  max-width: 15ch;
-  margin: 30px auto 0;
-  font-family: var(--aps-serif);
-  font-weight: 400;
-  font-size: clamp(40px, 5.4vw, 80px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  color: var(--aps-elfenbein);
-  text-wrap: balance;
-}
-.arrival-palace-scroll .aps-italic {
-  font-family: var(--aps-serif);
-  font-style: italic;
-  font-weight: 400;
-}
-.arrival-palace-scroll .aps-house-text {
-  max-width: 34rem;
-  margin: 40px auto 0;
-  font-size: clamp(16px, 1.2vw, 18px);
-  line-height: 1.75;
-  color: var(--aps-text-soft);
-}
 .arrival-palace-scroll .aps-scene-note {
   max-width: 34rem;
   margin: 22px auto 0;
@@ -820,9 +784,6 @@ const STILE = `
   .arrival-palace-scroll .aps-fact-value { margin-top: 10px; font-size: 22px; }
   .arrival-palace-scroll .aps-cta-wrap { margin-top: 30px; }
   .arrival-palace-scroll .aps-cta { width: 108px; height: 108px; }
-  .arrival-palace-scroll .aps-house { padding-left: 7vw; padding-right: 7vw; }
-  .arrival-palace-scroll .aps-house-title { margin-top: 24px; }
-  .arrival-palace-scroll .aps-house-text { margin-top: 32px; }
   .arrival-palace-scroll .aps-rooms { padding-left: 7vw; padding-right: 7vw; }
   .arrival-palace-scroll .aps-rooms-title { margin-top: 20px; }
   .arrival-palace-scroll .aps-raster { grid-template-columns: 1fr; gap: 72px; }
@@ -1488,90 +1449,7 @@ export function ArrivalPalaceScroll({
         <div className="aps-outro" aria-hidden />
       </div>
 
-      <div className="aps-house">
-        <footer>
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_minmax(320px,1.15fr)_1fr]">
-            <div className="flex flex-col items-center justify-center text-center">
-              <p className="aps-label">Contact</p>
-              <p
-                className="aps-house-title text-center text-3xl sm:text-4xl"
-                style={{ marginTop: "1.25rem", maxWidth: "none" }}
-              >
-                {copy.houseTitleBefore}
-                <em className="aps-italic">{copy.houseTitleItalic}</em>
-              </p>
-              <p
-                className="aps-house-text mx-auto text-center"
-                style={{ marginTop: "1.5rem", maxWidth: "34rem" }}
-              >
-                {copy.houseText}
-              </p>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <ParticleAgent
-                state="idle"
-                className="relative h-[420px] w-full sm:h-[500px] lg:h-[560px]"
-              />
-              <div className="mt-2 flex py-8 flex-col items-center gap-3 px-4 text-center">
-                <button
-                  type="button"
-                  onClick={onOpenMap}
-                  className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-terracotta hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-[#141312]"
-                >
-                  {copy.roomsCta}
-                  <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
-                </button>
-                <span aria-hidden="true" className="h-px w-10 bg-[#c9a468]/60" />
-                <p
-                  dir="ltr"
-                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.62rem] tracking-[0.08em] text-white/55"
-                >
-                  <span>© 2026 {copy.brand}</span>
-                  <span aria-hidden="true" className="text-[#c9a468]/70">
-                    ·
-                  </span>
-                  <a
-                    href="https://elmachhoune.me"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white/75 underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#f3ebe0]"
-                  >
-                    elmachhoune.me
-                  </a>
-                </p>
-                <p className="max-w-sm text-[0.7rem] leading-relaxed text-white/40">
-                  {copy.disclaimer}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col py-8 items-center justify-center gap-6 text-center">
-              <div>
-                <p className="aps-label">Email</p>
-                <a
-                  href="mailto:business.elmachhoune@gmail.com"
-                  className="mt-4 inline-block font-sans text-sm tracking-[0.02em] text-[#f3ebe0] underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#c9a468]"
-                >
-                  business.elmachhoune@gmail.com
-                </a>
-              </div>
-              <div>
-                <p className="aps-label">WhatsApp</p>
-                <a
-                  href={`https://wa.me/212649455082?text=Hi%20${encodeURIComponent(copy.brand)}%2C%20any%20recommendations%3F`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-block font-sans text-sm tracking-[0.02em] text-[#f3ebe0] underline decoration-[#c9a468]/50 underline-offset-4 transition-colors hover:text-[#c9a468]"
-                  dir="ltr"
-                >
-                  +212 649-455082
-                </a>
-              </div>
-            </div>
-          </div>
-        </footer>
-      </div>
+      <ContactFooter page="about" onOpenMap={onOpenMap} />
 
       <div className="aps-grain-track" aria-hidden>
         <div className="aps-grain" ref={grain} />

@@ -7,9 +7,11 @@ import { cn } from "@/lib/utils";
 export function LanguageSwitcher({
   className,
   selectClassName,
+  iconsOnly = false,
 }: {
   className?: string;
   selectClassName?: string;
+  iconsOnly?: boolean;
 }) {
   const { language, setLanguage, t } = useLanguage();
 
@@ -17,7 +19,8 @@ export function LanguageSwitcher({
     <>
       <div
         className={cn(
-          "hidden items-center gap-1 rounded-full border border-border bg-card/70 p-1 sm:flex",
+          "items-center gap-1 rounded-full border border-border bg-card/70 p-1",
+          iconsOnly ? "flex" : "hidden sm:flex",
           className,
         )}
         role="group"
@@ -45,9 +48,11 @@ export function LanguageSwitcher({
           );
         })}
       </div>
-      <div className="sm:hidden">
-        <LanguageMenu triggerClassName={selectClassName} />
-      </div>
+      {!iconsOnly && (
+        <div className="sm:hidden">
+          <LanguageMenu triggerClassName={selectClassName} />
+        </div>
+      )}
     </>
   );
 }

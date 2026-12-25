@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 
 import { AllDestinations } from "@/components/AllDestinations";
 import { FeaturedCities } from "@/components/FeaturedCities";
-import { Footer } from "@/components/Footer";
+import { ContactFooter } from "@/components/ContactFooter";
 import { GuideLauncher } from "@/components/GuideLauncher";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
@@ -208,11 +208,7 @@ export default function App() {
         {!experienceCityId && <Directory p={current} />}
       </main>
 
-      <Footer
-        onOpenMorocco={() => openContext("morocco")}
-        onSearch={() => setSearchOpen(true)}
-        onOpenAbout={openAboutRoute}
-      />
+      <ContactFooter page={cityPage ? "city" : "home"} />
 
       {guide}
 
