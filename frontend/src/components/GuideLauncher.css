@@ -210,16 +210,13 @@
     --pass-edge: 14px;
     --pass-top: env(safe-area-inset-top, 0px);
     top: calc(var(--pass-top) + 12px);
+    left: var(--pass-edge);
+    right: auto;
     width: 48px;
   }
   .guide-pass--vr {
     top: calc(var(--pass-top) + 85px);
-    left: auto;
-    right: var(--pass-edge);
-  }
-  .guide-pass--vr .guide-pass__icon {
-    right: -7px;
-    left: auto;
+    right: auto;
   }
   .guide-pass__card {
     padding-bottom: 3px;

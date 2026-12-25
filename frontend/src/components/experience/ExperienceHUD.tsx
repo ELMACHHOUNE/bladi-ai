@@ -287,7 +287,7 @@ export function ExperienceHUD({
 
       <aside
         aria-label={t.experience.cities}
-        className="experience-cities pointer-events-auto absolute bottom-28 left-3 top-24 z-20 hidden w-56 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0b101ce6] shadow-2xl backdrop-blur-xl xl:flex"
+        className="experience-cities pointer-events-auto absolute bottom-28 left-3 top-24 z-20 hidden w-56 flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b101ce6] shadow-2xl backdrop-blur-xl xl:flex"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-3 py-2.5">
           <p className="font-sans text-[0.55rem] font-bold uppercase tracking-[0.2em] text-cream/55">

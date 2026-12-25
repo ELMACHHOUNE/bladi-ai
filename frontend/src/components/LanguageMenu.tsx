@@ -70,7 +70,7 @@ export function LanguageMenu({
           id={listId}
           role="listbox"
           aria-label={t.language.label}
-          className="absolute end-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-card p-1 shadow-[0_18px_40px_-20px_rgba(27,27,47,0.45)]"
+          className="absolute end-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-[0_18px_40px_-20px_rgba(27,27,47,0.45)]"
         >
           {languageOptions.map((option) => {
             const active = option === language;
@@ -86,7 +86,7 @@ export function LanguageMenu({
                   onSelect?.(option);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start font-sans text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start font-sans text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "bg-foreground/[0.06] text-foreground"
                     : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",

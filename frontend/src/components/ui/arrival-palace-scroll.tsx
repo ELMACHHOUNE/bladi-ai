@@ -1,10 +1,14 @@
-import { ArrowRight, ArrowUpRight, Languages } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Languages, Menu, X } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import { LanguageFlag } from "@/components/LanguageFlags";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Link } from "@/components/Link";
 import { ParticleAgent } from "@/components/ui/particle-agent";
+import { languageOptions } from "@/i18n/languages";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { languageNames } from "@/i18n/strings";
 
 export interface AboutCard {
   art: string;
@@ -332,6 +336,9 @@ const STILE = `
 }
 
 .arrival-palace-scroll .aps-nav {
+  --aps-pass-edge: max(32px, (100vw - 1440px) / 2);
+  --aps-pass-size: 74px;
+  --aps-nav-gutter: clamp(20px, 2vw, 28px);
   position: absolute;
   top: 0;
   left: 0;
@@ -341,15 +348,17 @@ const STILE = `
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 18px;
-  padding: 28px 6vw;
-  padding-inline: max(6vw, 124px);
+  padding: 28px calc(var(--aps-pass-edge) + var(--aps-pass-size) + var(--aps-nav-gutter));
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: rgba(243, 235, 224, 0.72);
 }
-.arrival-palace-scroll .aps-nav-brand { color: var(--aps-elfenbein); }
+.arrival-palace-scroll .aps-nav-brand {
+  color: var(--aps-elfenbein);
+  white-space: nowrap;
+}
 .arrival-palace-scroll .aps-nav a {
   color: inherit;
   text-decoration: none;
@@ -363,15 +372,17 @@ const STILE = `
 }
 .arrival-palace-scroll .aps-nav-brand i {
   font-style: normal;
-  margin-left: 1em;
+  margin-inline-start: 1em;
   color: rgba(243, 235, 224, 0.42);
 }
-.arrival-palace-scroll .aps-nav-place { text-align: center; }
+.arrival-palace-scroll .aps-nav-place { text-align: center; white-space: nowrap; }
 .arrival-palace-scroll .aps-nav-end {
   justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 18px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .arrival-palace-scroll .aps-lang {
   display: inline-flex;
@@ -421,12 +432,14 @@ const STILE = `
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
+  white-space: nowrap;
   cursor: pointer;
   transition: color 0.45s ease;
 }
 .arrival-palace-scroll .aps-nav-back:hover,
 .arrival-palace-scroll .aps-nav-back:focus-visible { color: var(--aps-elfenbein); }
 .arrival-palace-scroll .aps-nav-back:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.arrival-palace-scroll .aps-mobile-nav { display: none; }
 
 .arrival-palace-scroll .aps-nav > * { animation: aps-rein 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
 .arrival-palace-scroll .aps-rein {
@@ -436,6 +449,10 @@ const STILE = `
 .arrival-palace-scroll .aps-title .aps-rein { animation-delay: 0.65s; }
 @keyframes aps-rein {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aps-mobile-panel-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
@@ -761,16 +778,26 @@ const STILE = `
   color: rgba(243, 235, 224, 0.38);
 }
 
+@media (max-width: 1199.98px) {
+  .arrival-palace-scroll .aps-nav { grid-template-columns: 1fr auto; }
+  .arrival-palace-scroll .aps-nav-place { display: none; }
+}
+@media (max-width: 1023px) {
+  .arrival-palace-scroll .aps-nav {
+    --aps-pass-edge: 20px;
+    --aps-pass-size: 60px;
+    --aps-nav-gutter: 20px;
+  }
+}
+
 @media (max-width: 820px) {
   .arrival-palace-scroll .aps-segment { height: 490svh; }
   .arrival-palace-scroll .aps-outro { height: 46svh; }
   .arrival-palace-scroll .aps-nav {
-    grid-template-columns: 1fr auto;
-    padding: 22px 7vw;
-    padding-inline: 84px;
-    letter-spacing: 0.26em;
+    gap: 12px;
+    padding-block: 22px;
+    letter-spacing: 0.22em;
   }
-  .arrival-palace-scroll .aps-nav-place { display: none; }
   .arrival-palace-scroll .aps-opening { left: 7vw; right: 7vw; top: 50svh; }
   .arrival-palace-scroll .aps-title { font-size: clamp(42px, 13vw, 76px); }
   .arrival-palace-scroll .aps-note { left: 7vw; right: 7vw; bottom: 13svh; }
@@ -800,6 +827,168 @@ const STILE = `
   .arrival-palace-scroll .aps-rooms-title { margin-top: 20px; }
   .arrival-palace-scroll .aps-raster { grid-template-columns: 1fr; gap: 72px; }
   .arrival-palace-scroll .aps-room-art { margin-top: 24px; }
+}
+
+@media (max-width: 639.98px) {
+  .arrival-palace-scroll .aps-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 0;
+    letter-spacing: 0.22em;
+  }
+  .arrival-palace-scroll .aps-nav-brand a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+  .arrival-palace-scroll .aps-nav-brand i { display: none; }
+  .arrival-palace-scroll .aps-nav-end { display: none; }
+  .arrival-palace-scroll .aps-mobile-nav {
+    display: block;
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    right: 14px;
+  }
+  .arrival-palace-scroll .aps-mobile-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(243, 235, 224, 0.24);
+    border-radius: 999px;
+    background: rgba(20, 19, 18, 0.5);
+    color: var(--aps-elfenbein);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .arrival-palace-scroll .aps-mobile-toggle:hover,
+  .arrival-palace-scroll .aps-mobile-toggle:focus-visible {
+    border-color: rgba(243, 235, 224, 0.45);
+    background: rgba(20, 19, 18, 0.72);
+  }
+  .arrival-palace-scroll .aps-mobile-toggle:focus-visible {
+    outline: 2px solid var(--aps-gold);
+    outline-offset: 3px;
+  }
+  .arrival-palace-scroll .aps-mobile-toggle[aria-expanded="true"] {
+    border-color: var(--aps-gold);
+    background: var(--aps-gold);
+    color: var(--aps-base);
+  }
+  .arrival-palace-scroll .aps-mobile-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(236px, calc(100vw - 100px));
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+    padding: 12px 10px 10px;
+    border: 1px solid rgba(243, 235, 224, 0.16);
+    border-radius: 20px;
+    background: rgba(20, 19, 18, 0.94);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 26px 64px -28px rgba(0, 0, 0, 0.85);
+    color: var(--aps-elfenbein);
+    font-size: 12px;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: start;
+  }
+  .arrival-palace-scroll .aps-mobile-panel-heading {
+    margin: 2px 8px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(243, 235, 224, 0.48);
+  }
+  .arrival-palace-scroll .aps-mobile-langs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .arrival-palace-scroll .aps-mobile-lang {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: rgba(243, 235, 224, 0.7);
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+  .arrival-palace-scroll .aps-mobile-lang:hover,
+  .arrival-palace-scroll .aps-mobile-lang:focus-visible {
+    background: rgba(243, 235, 224, 0.07);
+    color: var(--aps-elfenbein);
+  }
+  .arrival-palace-scroll .aps-mobile-lang:focus-visible {
+    outline: 1px solid var(--aps-gold);
+    outline-offset: -1px;
+  }
+  .arrival-palace-scroll .aps-mobile-lang[aria-pressed="true"] {
+    background: rgba(201, 164, 104, 0.16);
+    color: var(--aps-elfenbein);
+  }
+  .arrival-palace-scroll .aps-mobile-lang-check {
+    margin-inline-start: auto;
+    color: var(--aps-gold);
+  }
+  .arrival-palace-scroll .aps-mobile-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--aps-gold);
+    color: var(--aps-base);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+  .arrival-palace-scroll .aps-mobile-back:hover { background: var(--aps-elfenbein); }
+  .arrival-palace-scroll .aps-mobile-back:focus-visible {
+    outline: 2px solid var(--aps-elfenbein);
+    outline-offset: 2px;
+  }
+  .arrival-palace-scroll[dir="rtl"] .aps-mobile-panel-heading,
+  .arrival-palace-scroll[dir="rtl"] .aps-mobile-back { letter-spacing: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-palace-scroll .aps-mobile-panel {
+    animation: aps-mobile-panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -868,12 +1057,18 @@ export function ArrivalPalaceScroll({
 }: ArrivalPalaceScrollProps) {
   const reduce = useReducedMotion();
   const calm = !!reduce;
+  const { t, language, setLanguage } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
   const segment = useRef<HTMLDivElement>(null);
   const frameBox = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const blende = useRef<HTMLDivElement>(null);
   const grain = useRef<HTMLDivElement>(null);
+  const mobileNav = useRef<HTMLDivElement>(null);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const mobilePanel = useRef<HTMLDivElement>(null);
   const lane = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const mobileMenuId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   useEffect(() => {
     const el = grain.current;
@@ -884,6 +1079,43 @@ export function ArrivalPalaceScroll({
     el.style.backgroundImage = `url(${tile})`;
     el.style.backgroundSize = `${side}px ${side}px`;
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnPointerDown = (event: PointerEvent) => {
+      if (!mobileNav.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const closeOnKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      mobileToggle.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 640px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnPointerDown);
+    document.addEventListener("keydown", closeOnKeyDown);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnPointerDown);
+      document.removeEventListener("keydown", closeOnKeyDown);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const panel = mobilePanel.current;
+      if (!panel) return;
+      const active =
+        panel.querySelector<HTMLButtonElement>('.aps-mobile-lang[aria-pressed="true"]') ??
+        panel.querySelector<HTMLButtonElement>("button");
+      active?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (calm) return;
@@ -1077,6 +1309,7 @@ export function ArrivalPalaceScroll({
                 to="/"
                 onClick={(event) => {
                   event.preventDefault();
+                  setMenuOpen(false);
                   onOpenHome();
                 }}
               >
@@ -1104,6 +1337,70 @@ export function ArrivalPalaceScroll({
                 {copy.back}
                 <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden />
               </button>
+            </div>
+            <div className="aps-mobile-nav" ref={mobileNav}>
+              <button
+                ref={mobileToggle}
+                type="button"
+                className="aps-mobile-toggle"
+                aria-label={t.nav.menu}
+                aria-expanded={menuOpen}
+                aria-controls={mobileMenuId}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? (
+                  <X size={18} strokeWidth={1.75} aria-hidden />
+                ) : (
+                  <Menu size={18} strokeWidth={1.75} aria-hidden />
+                )}
+              </button>
+              <div
+                id={mobileMenuId}
+                ref={mobilePanel}
+                className="aps-mobile-panel"
+                hidden={!menuOpen}
+              >
+                <p className="aps-mobile-panel-heading">{t.language.label}</p>
+                <div className="aps-mobile-langs" role="group" aria-label={t.language.label}>
+                  {languageOptions.map((option) => {
+                    const active = option === language;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className="aps-mobile-lang"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setLanguage(option);
+                        }}
+                      >
+                        <LanguageFlag language={option} />
+                        <span>{languageNames[option]}</span>
+                        {active ? (
+                          <Check
+                            size={14}
+                            strokeWidth={1.75}
+                            className="aps-mobile-lang-check"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="aps-mobile-back"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenMap();
+                  }}
+                >
+                  {copy.back}
+                  <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden />
+                </button>
+              </div>
             </div>
           </nav>
 
@@ -1216,7 +1513,7 @@ export function ArrivalPalaceScroll({
                 state="idle"
                 className="relative h-[420px] w-full sm:h-[500px] lg:h-[560px]"
               />
-              <div className="mt-2 flex flex-col items-center gap-3 px-4 text-center">
+              <div className="mt-2 flex py-8 flex-col items-center gap-3 px-4 text-center">
                 <button
                   type="button"
                   onClick={onOpenMap}
@@ -1249,7 +1546,7 @@ export function ArrivalPalaceScroll({
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-6 text-center">
+            <div className="flex flex-col py-8 items-center justify-center gap-6 text-center">
               <div>
                 <p className="aps-label">Email</p>
                 <a

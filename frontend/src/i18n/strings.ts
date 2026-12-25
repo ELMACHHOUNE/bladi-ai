@@ -27,6 +27,7 @@ const en = {
     about: "About",
     find: "Find a city",
     skip: "Skip to the map",
+    menu: "Menu",
   },
   theme: {
     toggleToLight: "Switch to light mode",
@@ -349,6 +350,7 @@ const fr: Dictionary = {
     about: "À propos",
     find: "Trouver une ville",
     skip: "Aller à la carte",
+    menu: "Menu",
   },
   theme: {
     toggleToLight: "Passer en mode clair",
@@ -678,6 +680,7 @@ const ar: Dictionary = {
     about: "حول",
     find: "ابحث عن مدينة",
     skip: "انتقل إلى الخريطة",
+    menu: "القائمة",
   },
   theme: {
     toggleToLight: "التبديل إلى الوضع الفاتح",
@@ -992,6 +995,7 @@ const darija: Dictionary = {
     about: "3lina",
     find: "Qelleb 3la mdina",
     skip: "Sir l lkharita",
+    menu: "Lqayma",
   },
   theme: {
     toggleToLight: "Dwez l mode nhar",
