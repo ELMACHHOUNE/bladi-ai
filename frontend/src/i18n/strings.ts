@@ -218,6 +218,8 @@ const en = {
     voiceFemale: "Female voice",
     suggestions: "Try asking",
     you: "You",
+    captionExpand: "Show answer",
+    captionCollapse: "Hide answer",
     transcriptHint:
       "Voice is transcribed in your browser. Only the final sentence is sent to the guide.",
     aiNote: "AI-generated answers. Verify practical details locally.",
@@ -545,6 +547,8 @@ const fr: Dictionary = {
     voiceFemale: "Voix féminine",
     suggestions: "Essayez de demander",
     you: "Vous",
+    captionExpand: "Afficher la réponse",
+    captionCollapse: "Masquer la réponse",
     transcriptHint:
       "La voix est transcrite dans votre navigateur. Seule la phrase finale est envoyée au guide.",
     aiNote: "Réponses générées par IA. Vérifiez les informations pratiques sur place.",
@@ -868,6 +872,8 @@ const ar: Dictionary = {
     voiceFemale: "صوت نسائي",
     suggestions: "جرّب أن تسأل",
     you: "أنت",
+    captionExpand: "إظهار الإجابة",
+    captionCollapse: "إخفاء الإجابة",
     transcriptHint: "يتم تحويل الصوت إلى نص في متصفحك. تُرسَل الجملة الأخيرة فقط إلى المرشد.",
     aiNote: "إجابات مولّدة بالذكاء الاصطناعي. تحقق من التفاصيل العملية محليًا.",
     micErrors: {
@@ -1185,6 +1191,8 @@ const darija: Dictionary = {
     voiceFemale: "Sout mra",
     suggestions: "Jerreb tsuwwel",
     you: "Nta",
+    captionExpand: "Wri l-jawab",
+    captionCollapse: "Khbbi l-jawab",
     transcriptHint:
       "Sawt kayt7wel l ktab f navigateur dyalek. Ghir l jomla l'akhira li katsift l dlik.",
     aiNote: "Ajwba mgeneré b AI. T2akked men tfasil l3amaliya f blasa.",

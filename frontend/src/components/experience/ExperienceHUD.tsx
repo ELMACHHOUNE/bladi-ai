@@ -1,4 +1,6 @@
 import {
+  ChevronDown,
+  ChevronUp,
   Headset,
   Info,
   Loader2,
@@ -14,7 +16,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import PromptBar from "@/components/PromptBar";
 import { getPortraitAsset } from "@/data/characters";
@@ -82,6 +84,54 @@ const HUD_SELECT =
   "pointer-events-auto cursor-pointer rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-sans text-[0.56rem] font-bold uppercase tracking-[0.12em] text-cream/85 outline-none transition hover:border-white/35 hover:text-cream focus-visible:ring-2 focus-visible:ring-cream/60 [color-scheme:dark]";
 
 type VoiceStatus = "idle" | "listening" | "thinking" | "speaking";
+
+function GuideHeader({ persona, image, children }: {
+  persona: string;
+  image?: string;
+  children: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const mobile = useMediaQuery("(max-width: 1023px)");
+  const panel = useRef<HTMLDialogElement>(null);
+  if (!mobile) {
+    return <header className="flex flex-wrap items-start justify-between gap-2">{children}</header>;
+  }
+
+  const label = `${t.nav.menu} · ${persona}`;
+  return (
+    <header className="experience-mobile-header">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={label}
+        onClick={() => panel.current?.showModal()}
+        className="pointer-events-auto grid size-14 place-items-center overflow-hidden rounded-full border-2 border-saffron bg-[#17232c] font-display text-xl shadow-lg focus-visible:ring-2 focus-visible:ring-white"
+      >
+        {image ? <img src={image} alt="" draggable={false} className="size-full object-cover object-top" /> : persona.slice(0, 1)}
+      </button>
+      <dialog
+        ref={panel}
+        aria-label={label}
+        className="experience-menu pointer-events-auto"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.stopPropagation();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget || (event.target instanceof Element && event.target.closest("button"))) {
+            panel.current?.close();
+          }
+        }}
+      >
+        <div className="relative p-3">
+          <button type="button" aria-label={t.common.close} className="absolute end-2 top-2 grid size-11 place-items-center rounded-full bg-white/10">
+            <X className="size-5" />
+          </button>
+          {children}
+        </div>
+      </dialog>
+    </header>
+  );
+}
 
 function CityRailList({
   cities,
@@ -201,6 +251,8 @@ export function ExperienceHUD({
   const { language, setLanguage, rtl, t } = useLanguage();
   const compact = useMediaQuery("(max-height: 640px)");
   const [cityPanelOpen, setCityPanelOpen] = useState(false);
+  const [captionOpen, setCaptionOpen] = useState(true);
+  const captionBodyRef = useRef<HTMLDivElement>(null);
 
   const persona = entry.persona.name[language];
   const city = entry.names[language];
@@ -209,6 +261,19 @@ export function ExperienceHUD({
 
   const lastUser = [...messages].reverse().find((message) => message.role === "user");
   const lastGuide = [...messages].reverse().find((message) => message.role === "assistant");
+  const lastGuideText = lastGuide ? markdownToPlainText(lastGuide.content) : "";
+  const lastGuideId = lastGuide?.id ?? null;
+
+  useEffect(() => {
+    const node = captionBodyRef.current;
+    if (node) node.scrollTop = 0;
+  }, [captionOpen, lastGuideId]);
+
+  useEffect(() => {
+    const node = captionBodyRef.current;
+    if (!node || !captionOpen || status !== "streaming") return;
+    node.scrollTop = node.scrollHeight;
+  }, [captionOpen, lastGuideText, status]);
 
   let voiceStatus: VoiceStatus = "idle";
   if (listening) voiceStatus = "listening";
@@ -343,8 +408,8 @@ export function ExperienceHUD({
         </div>
       ) : null}
 
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex max-w-[85%] flex-wrap items-start gap-2">
+      <GuideHeader persona={persona} image={portrait?.webpTiny ?? portrait?.png}>
+        <div className="experience-nav flex max-w-[85%] flex-wrap items-start gap-2">
           <button
             type="button"
             onClick={onReturnToChat}
@@ -366,7 +431,7 @@ export function ExperienceHUD({
             <span className="hidden sm:inline">{t.experience.cities}</span>
           </button>
 
-          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 backdrop-blur-md">
+          <div className="experience-identity pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 backdrop-blur-md">
             <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
               {portrait ? (
                 <picture className="contents">
@@ -424,7 +489,7 @@ export function ExperienceHUD({
           ) : null}
         </div>
 
-        <div className="pointer-events-auto order-first ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:order-none">
+        <div className="experience-actions pointer-events-auto order-first ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:order-none">
           <button
             type="button"
             onClick={inVR ? onExitVr : onEnterVr}
@@ -518,51 +583,88 @@ export function ExperienceHUD({
             </select>
           </div>
         </div>
-      </header>
+      </GuideHeader>
 
       <div className="experience-dock relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center gap-2">
-        <div className="experience-caption chat-scroll pointer-events-auto w-full overflow-y-auto rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-md">
+        <div className="experience-caption pointer-events-auto flex w-full flex-col overflow-hidden rounded-lg border border-white/15 bg-black/60 px-3 py-2 backdrop-blur-md sm:px-4 sm:py-3">
           {lastUser ? (
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <p className="min-w-0 flex-1 truncate font-sans text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream/45">
                 {t.experience.you} · {lastUser.content}
               </p>
-              <button
-                type="button"
-                onClick={onNewChat}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-saffron/35 px-3 py-2 text-xs font-semibold text-saffron transition hover:bg-saffron/15"
-              >
-                <RotateCcw aria-hidden="true" className="size-3.5" />
-                {t.chat.newChat}
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setCaptionOpen((open) => !open)}
+                  aria-expanded={captionOpen}
+                  aria-label={
+                    captionOpen ? t.experience.captionCollapse : t.experience.captionExpand
+                  }
+                  title={captionOpen ? t.experience.captionCollapse : t.experience.captionExpand}
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-cream/75 transition hover:border-white/35 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+                >
+                  {captionOpen ? (
+                    <ChevronDown aria-hidden="true" className="size-4" />
+                  ) : (
+                    <ChevronUp aria-hidden="true" className="size-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={onNewChat}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-saffron/35 px-3 py-2 text-xs font-semibold text-saffron transition hover:bg-saffron/15"
+                >
+                  <RotateCcw aria-hidden="true" className="size-3.5" />
+                  {t.chat.newChat}
+                </button>
+              </div>
             </div>
           ) : null}
 
-          {interimTranscript ? (
-            <p className="mb-1.5 text-sm italic text-cream/65">“{interimTranscript}”</p>
-          ) : null}
+          {captionOpen ? (
+            <div
+              ref={captionBodyRef}
+              className="chat-scroll experience-caption__body mt-1.5 overflow-y-auto overscroll-contain pe-1"
+              aria-live="polite"
+            >
+              {interimTranscript ? (
+                <p className="mb-1.5 text-sm italic text-cream/65">“{interimTranscript}”</p>
+              ) : null}
 
-          <p
-            key={lastGuide?.id ?? "welcome"}
-            dir="auto"
-            className="chat-scroll max-h-36 overflow-y-auto whitespace-pre-wrap text-balance text-[0.95rem] leading-relaxed text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:max-h-44 sm:text-base"
-          >
-            {lastGuide
-              ? markdownToPlainText(lastGuide.content)
-              : status === "thinking"
-                ? `${t.experience.statusThinking}…`
-                : welcome}
-            {status === "streaming" ? (
-              <span className="ms-0.5 inline-block h-4 w-[2px] animate-caret bg-saffron align-middle" />
-            ) : null}
-          </p>
+              <p
+                key={lastGuideId ?? "welcome"}
+                dir="auto"
+                className="whitespace-pre-wrap text-balance text-[0.95rem] leading-relaxed text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:text-base"
+              >
+                {lastGuide
+                  ? lastGuideText
+                  : status === "thinking"
+                    ? `${t.experience.statusThinking}…`
+                    : welcome}
+                {status === "streaming" ? (
+                  <span className="ms-0.5 inline-block h-4 w-[2px] animate-caret bg-saffron align-middle" />
+                ) : null}
+              </p>
 
-          {demo ? (
-            <p className="mt-2 flex items-start gap-1.5 border-t border-white/10 pt-2 font-sans text-[0.6rem] leading-relaxed text-cream/55">
-              <Info className="mt-0.5 size-3 shrink-0 text-saffron/80" />
-              {format(t.experience.demoNote, { city })}
+              {demo ? (
+                <p className="mt-2 flex items-start gap-1.5 border-t border-white/10 pt-2 font-sans text-[0.6rem] leading-relaxed text-cream/55">
+                  <Info className="mt-0.5 size-3 shrink-0 text-saffron/80" />
+                  {format(t.experience.demoNote, { city })}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p
+              dir="auto"
+              className="experience-caption__preview mt-0.5 truncate text-[0.78rem] leading-5 text-cream/75"
+            >
+              {lastGuide
+                ? lastGuideText
+                : status === "thinking"
+                  ? `${t.experience.statusThinking}…`
+                  : welcome}
             </p>
-          ) : null}
+          )}
         </div>
 
         {chatErrorMessage ? (

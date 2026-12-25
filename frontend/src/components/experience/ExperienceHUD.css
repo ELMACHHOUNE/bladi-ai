@@ -6,6 +6,108 @@
 .experience-dock {
   min-height: 0;
 }
+.experience-mobile-header {
+  flex: none;
+  margin-left: auto;
+  margin-top: env(safe-area-inset-top);
+  margin-right: env(safe-area-inset-right);
+}
+.experience-mobile-header > button img {
+  min-height: 0;
+  transform: scale(1.45);
+  transform-origin: center top;
+}
+.experience-menu {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  padding: 0;
+  width: min(21rem, calc(100vw - 24px - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #ffffff29;
+  border-radius: 1.5rem;
+  background: #101622f7;
+  color: var(--cream);
+  box-shadow: 0 14px 48px #0006;
+}
+.experience-menu::backdrop {
+  background: #04081266;
+}
+.experience-menu .experience-nav,
+.experience-menu .experience-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  gap: 4px;
+}
+.experience-menu .experience-identity {
+  order: -2;
+  margin-inline-end: 44px;
+  padding: 2px 0 8px;
+  background: none;
+  border: none;
+}
+.experience-menu .experience-nav > span {
+  order: -1;
+  justify-self: start;
+  margin-bottom: 8px;
+}
+.experience-menu :is(.experience-nav, .experience-actions) > button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 12px;
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  backdrop-filter: none;
+}
+.experience-menu button > span {
+  display: none;
+}
+.experience-menu button[aria-label]:not(.absolute)::after {
+  content: attr(aria-label);
+}
+.experience-menu button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.experience-menu .experience-nav > button {
+  background: #ffffff0d;
+  color: var(--saffron);
+}
+.experience-menu .experience-actions > button:last-of-type {
+  order: 1;
+  color: #ffb7ac;
+}
+.experience-menu .experience-actions > div {
+  background: none;
+  border: none;
+  padding: 8px 0;
+}
+.experience-menu select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
+  border-radius: 12px;
+}
+.experience-menu button:enabled:is(:hover, :active) {
+  background: #ffffff1c;
+}
 .experience-guide {
   position: absolute;
   right: 1rem;
@@ -39,7 +141,12 @@
 }
 .experience-caption {
   min-height: 0;
-  max-height: 24dvh;
+  max-height: min(42dvh, 28rem);
+}
+.experience-caption__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-wrap: anywhere;
 }
 .experience-prompt {
   flex: none;
@@ -123,14 +230,19 @@
     display: none;
   }
   .experience-caption {
-    max-height: 15dvh;
+    max-height: min(68vh, 36rem);
+    max-height: min(
+      68svh,
+      36rem,
+      calc(100svh - 14rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
     padding: 8px 12px;
   }
-  .experience-caption p {
-    font-size: 13px;
-    line-height: 1.45;
+  .experience-caption__body p {
+    font-size: 15px;
+    line-height: 1.5;
   }
-  .experience-caption p:last-child:not([dir]) {
+  .experience-caption__body p:last-child:not([dir]) {
     font-size: 10px;
   }
 }
@@ -149,7 +261,15 @@
     padding: 6px 10px;
     gap: 4px;
   }
+  .experience-mobile-header > button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
   .experience-caption {
-    max-height: 22dvh;
+    max-height: 52vh;
+    max-height: min(
+      52svh,
+      calc(100svh - 11.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
   }
 }

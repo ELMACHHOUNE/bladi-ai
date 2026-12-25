@@ -336,6 +336,18 @@
     border-radius: 999px 999px var(--radius-xl) var(--radius-xl);
   }
 
+  .chat-sheet {
+    height: 92svh;
+    height: 92dvh;
+  }
+
+  @media (min-width: 640px) {
+    .chat-sheet {
+      height: 100vh;
+      height: 100dvh;
+    }
+  }
+
   .chat-scroll {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;

@@ -163,9 +163,9 @@ export function ChatDrawer({
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            "fixed inset-x-0 bottom-0 top-auto z-50 flex h-[92svh] h-[92dvh] max-h-[920px] w-full flex-col overflow-hidden rounded-t-[2rem] border border-border border-b-0 bg-card p-0 text-card-foreground shadow-[0_-30px_100px_-40px_rgba(27,27,47,0.65)] outline-none",
+            "chat-sheet fixed inset-x-0 bottom-0 top-auto z-50 flex max-h-[920px] w-full flex-col overflow-hidden rounded-t-[2rem] border border-border border-b-0 bg-card p-0 text-card-foreground shadow-[0_-30px_100px_-40px_rgba(27,27,47,0.65)] outline-none",
             "data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
-            "sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-[100dvh] sm:max-h-none sm:w-[min(580px,94vw)] sm:translate-x-0 sm:translate-y-0 sm:rounded-l-[2rem] sm:rounded-r-none sm:border-y-0 sm:border-r-0 sm:shadow-[-40px_0_120px_-60px_rgba(27,27,47,0.75)] sm:data-[state=closed]:animate-drawer-out sm:data-[state=open]:animate-drawer-in",
+            "sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:max-h-none sm:w-[min(580px,94vw)] sm:translate-x-0 sm:translate-y-0 sm:rounded-l-[2rem] sm:rounded-r-none sm:border-y-0 sm:border-r-0 sm:shadow-[-40px_0_120px_-60px_rgba(27,27,47,0.75)] sm:data-[state=closed]:animate-drawer-out sm:data-[state=open]:animate-drawer-in",
           )}
         >
           <DialogTitle className="sr-only">{format(t.chat.cityContext, { city })}</DialogTitle>
@@ -304,6 +304,7 @@ export function ChatDrawer({
             reaction={reaction}
             isStreaming={chat.status === "streaming"}
             isThinking={chat.status === "thinking"}
+            compact={chat.messages.length > 0}
             onReact={handleReact}
           />
 
@@ -335,7 +336,7 @@ export function ChatDrawer({
                   ) : null}
 
                   {chat.messages.length === 0 ? (
-                    <div className="rounded-2xl border border-border bg-background/60 p-3">
+                    <div className="rounded-xl border border-border bg-background/60 p-3">
                       <p className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.16em] text-terracotta">
                         {t.chat.suggestions}
                       </p>

@@ -20,7 +20,7 @@ test.describe("immersive experience", () => {
     await input.fill("What should I see first in Marrakech?");
     await input.press("Enter");
 
-    await expect(page.getByText("What should I see first in Marrakech?")).toBeVisible();
+    await expect(page.getByText(/^You · What should I see first in Marrakech\?$/)).toBeVisible();
     await expect(page.getByText(/locally generated preview answer/i)).toBeVisible({
       timeout: 20_000,
     });

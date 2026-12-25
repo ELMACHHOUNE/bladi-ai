@@ -70,7 +70,7 @@ export function LanguageMenu({
           id={listId}
           role="listbox"
           aria-label={t.language.label}
-          className="absolute end-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-[0_18px_40px_-20px_rgba(27,27,47,0.45)]"
+          className="absolute end-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border border-border bg-card p-1 shadow-[0_18px_40px_-20px_rgba(27,27,47,0.45)]"
         >
           {languageOptions.map((option) => {
             const active = option === language;
