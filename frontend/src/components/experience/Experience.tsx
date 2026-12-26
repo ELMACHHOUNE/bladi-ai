@@ -398,7 +398,7 @@ function ExperienceView({
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[70] select-none overflow-hidden bg-[#0d0b09] text-cream"
+      className="fixed inset-0 z-[70] overflow-hidden bg-[#0d0b09] text-cream"
       role="region"
       aria-label={t.experience.guideAria.replace("{name}", persona).replace("{city}", city)}
     >

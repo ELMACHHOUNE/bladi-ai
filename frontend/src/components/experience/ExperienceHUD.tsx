@@ -5,6 +5,7 @@ import {
   Info,
   Loader2,
   MapPin,
+  Mars,
   Maximize,
   MessageCircle,
   Minimize,
@@ -12,12 +13,14 @@ import {
   Play,
   RotateCcw,
   Sparkles,
+  Venus,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { LanguageFlag } from "@/components/LanguageFlags";
 import PromptBar from "@/components/PromptBar";
 import { getPortraitAsset } from "@/data/characters";
 import { cityPhotoSrcSet, getCityPhoto } from "@/data/cityPhotos";
@@ -80,21 +83,33 @@ interface ExperienceHUDProps {
 
 const PILL =
   "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-2 font-sans text-[0.62rem] font-bold uppercase tracking-[0.12em] text-cream/85 backdrop-blur-md transition hover:border-white/35 hover:bg-black/55 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60 disabled:cursor-not-allowed disabled:opacity-40";
-const HUD_SELECT =
-  "pointer-events-auto cursor-pointer rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-sans text-[0.56rem] font-bold uppercase tracking-[0.12em] text-cream/85 outline-none transition hover:border-white/35 hover:text-cream focus-visible:ring-2 focus-visible:ring-cream/60 [color-scheme:dark]";
+const HUD_ROUND =
+  "grid size-9 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60";
 
 type VoiceStatus = "idle" | "listening" | "thinking" | "speaking";
 
-function GuideHeader({ persona, image, children }: {
+function GuideHeader({
+  persona,
+  image,
+  muted,
+  onToggleMute,
+  children,
+}: {
   persona: string;
   image?: string;
+  muted: boolean;
+  onToggleMute: () => void;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
   const mobile = useMediaQuery("(max-width: 1023px)");
   const panel = useRef<HTMLDialogElement>(null);
   if (!mobile) {
-    return <header className="flex flex-wrap items-start justify-between gap-2">{children}</header>;
+    return (
+      <header className="pointer-events-none grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:items-center">
+        {children}
+      </header>
+    );
   }
 
   const label = `${t.nav.menu} · ${persona}`;
@@ -102,10 +117,26 @@ function GuideHeader({ persona, image, children }: {
     <header className="experience-mobile-header">
       <button
         type="button"
+        onClick={onToggleMute}
+        aria-pressed={muted}
+        aria-label={muted ? t.experience.unmute : t.experience.mute}
+        title={muted ? t.experience.unmute : t.experience.mute}
+        className={cn(
+          "experience-mute-button pointer-events-auto inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 text-cream/90 shadow-lg backdrop-blur-md transition hover:border-white/35 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60",
+          muted && "border-saffron/60 bg-saffron/15 text-saffron",
+        )}
+      >
+        {muted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
+        <span className="hidden font-sans text-[0.58rem] font-bold uppercase tracking-[0.14em] sm:inline">
+          {muted ? t.experience.unmute : t.experience.mute}
+        </span>
+      </button>
+      <button
+        type="button"
         aria-haspopup="dialog"
         aria-label={label}
         onClick={() => panel.current?.showModal()}
-        className="pointer-events-auto grid size-14 place-items-center overflow-hidden rounded-full border-2 border-saffron bg-[#17232c] font-display text-xl shadow-lg focus-visible:ring-2 focus-visible:ring-white"
+        className="experience-portrait-trigger pointer-events-auto grid size-14 place-items-center overflow-hidden rounded-full border-2 border-saffron bg-[#17232c] font-display text-xl shadow-lg focus-visible:ring-2 focus-visible:ring-white"
       >
         {image ? <img src={image} alt="" draggable={false} className="size-full object-cover object-top" /> : persona.slice(0, 1)}
       </button>
@@ -117,7 +148,12 @@ function GuideHeader({ persona, image, children }: {
           if (event.key === "Escape") event.stopPropagation();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget || (event.target instanceof Element && event.target.closest("button"))) {
+          const button =
+            event.target instanceof Element ? event.target.closest("button") : null;
+          if (
+            event.target === event.currentTarget ||
+            (button && !button.closest(".experience-settings"))
+          ) {
             panel.current?.close();
           }
         }}
@@ -408,180 +444,209 @@ export function ExperienceHUD({
         </div>
       ) : null}
 
-      <GuideHeader persona={persona} image={portrait?.webpTiny ?? portrait?.png}>
-        <div className="experience-nav flex max-w-[85%] flex-wrap items-start gap-2">
+      <GuideHeader
+        persona={persona}
+        image={portrait?.webpTiny ?? portrait?.png}
+        muted={muted}
+        onToggleMute={onToggleMute}
+      >
+        <div className="experience-identity pointer-events-auto flex min-w-0 max-w-[21rem] items-center gap-3 justify-self-start rounded-2xl border border-white/15 bg-black/35 px-3 py-2 backdrop-blur-md lg:max-w-[24rem]">
+          <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
+            {portrait ? (
+              <picture className="contents">
+                <source srcSet={portrait.webpSmall ?? undefined} type="image/webp" />
+                <img
+                  src={portrait.png}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="size-full object-cover object-top"
+                />
+              </picture>
+            ) : (
+              persona.slice(0, 1)
+            )}
+            <span
+              className={cn(
+                "absolute bottom-0 end-0 size-2.5 rounded-full border border-black/70",
+                statusTone[voiceStatus],
+              )}
+            />
+          </span>
+          <div className="min-w-0 leading-tight">
+            <div className="flex items-center gap-1.5">
+              <p className="truncate font-display text-sm font-semibold text-cream">{persona}</p>
+              <span className="truncate font-sans text-[0.58rem] uppercase tracking-[0.14em] text-cream/45">
+                {city}
+              </span>
+              <span
+                className={cn(
+                  "experience-mode ms-auto shrink-0 rounded-full border px-1.5 py-0.5 font-sans text-[0.48rem] font-bold uppercase tracking-[0.08em]",
+                  modeTone,
+                )}
+              >
+                {modeLabel}
+              </span>
+            </div>
+            <p
+              className="mt-1 flex items-center gap-1.5 font-sans text-[0.56rem] font-bold uppercase tracking-[0.14em] text-cream/70"
+              aria-live="polite"
+            >
+              <span className={cn("size-1.5 shrink-0 rounded-full", statusTone[voiceStatus])} />
+              <span className="truncate">{statusLabels[voiceStatus]}</span>
+              {demo ? (
+                <span className="hidden truncate text-saffron/85 lg:inline">· {t.experience.demoBadge}</span>
+              ) : null}
+              {muted ? <span className="truncate text-cream/45">· {t.experience.mute}</span> : null}
+            </p>
+          </div>
+        </div>
+
+        <div className="experience-nav pointer-events-auto flex justify-self-center items-center gap-1 rounded-full border border-white/15 bg-black/35 p-1 backdrop-blur-md">
           <button
             type="button"
             onClick={onReturnToChat}
             aria-label={t.experience.returnToChat}
-            className={PILL}
+            className="inline-flex h-9 items-center gap-2 rounded-full px-3 font-sans text-[0.62rem] font-bold uppercase tracking-[0.12em] text-cream/85 transition hover:bg-white/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
           >
-            <MessageCircle className="size-3.5" />
-            <span className="hidden sm:inline">{t.experience.returnToChat}</span>
+            <MessageCircle className="size-3.5" aria-hidden />
+            <span className="hidden min-[1366px]:inline">{t.experience.returnToChat}</span>
           </button>
-
+          <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-white/15 sm:block min-[1366px]:hidden" />
           <button
             type="button"
             onClick={() => setCityPanelOpen(true)}
             aria-label={t.experience.cities}
             title={t.experience.cities}
-            className={cn(PILL, "xl:hidden")}
+            className="inline-flex h-9 items-center gap-2 rounded-full px-3 font-sans text-[0.62rem] font-bold uppercase tracking-[0.12em] text-cream/85 transition hover:bg-white/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60 xl:hidden"
           >
-            <MapPin className="size-3.5" />
-            <span className="hidden sm:inline">{t.experience.cities}</span>
+            <MapPin className="size-3.5" aria-hidden />
+            <span className="hidden min-[1366px]:inline">{t.experience.cities}</span>
           </button>
-
-          <div className="experience-identity pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 backdrop-blur-md">
-            <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-saffron/40 bg-emerald-400/15 font-display text-base text-saffron">
-              {portrait ? (
-                <picture className="contents">
-                  <source srcSet={portrait.webpSmall ?? undefined} type="image/webp" />
-                  <img
-                    src={portrait.png}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="size-full object-cover object-top"
-                  />
-                </picture>
-              ) : (
-                persona.slice(0, 1)
-              )}
-              <span
-                className={cn(
-                  "absolute bottom-0 end-0 size-2.5 rounded-full border border-black/70",
-                  statusTone[voiceStatus],
-                )}
-              />
-            </span>
-            <div className="min-w-0 leading-tight">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <p className="truncate font-display text-sm font-semibold text-cream">{persona}</p>
-                <span
-                  className={cn(
-                    "rounded-full border px-1.5 py-0.5 font-sans text-[0.48rem] font-bold uppercase tracking-[0.08em]",
-                    modeTone,
-                  )}
-                >
-                  {modeLabel}
-                </span>
-              </div>
-              <p className="mt-0.5 flex items-center gap-1 truncate font-sans text-[0.58rem] uppercase tracking-[0.16em] text-cream/50">
-                <MapPin className="size-2.5" />
-                {city}
-              </p>
-              <p
-                className="mt-1 flex items-center gap-1.5 font-sans text-[0.56rem] font-bold uppercase tracking-[0.16em] text-cream/70"
-                aria-live="polite"
-              >
-                <span className={cn("size-1.5 rounded-full", statusTone[voiceStatus])} />
-                {statusLabels[voiceStatus]}
-                {muted ? ` · ${t.experience.mute}` : ""}
-              </p>
-            </div>
-          </div>
-
-          {demo ? (
-            <span className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-saffron/25 bg-saffron/10 px-2.5 py-1 font-sans text-[0.55rem] font-bold uppercase tracking-[0.1em] text-saffron/90">
-              <Info className="size-3" />
-              {t.experience.demoBadge}
-            </span>
-          ) : null}
         </div>
 
-        <div className="experience-actions pointer-events-auto order-first ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:order-none">
-          <button
-            type="button"
-            onClick={inVR ? onExitVr : onEnterVr}
-            disabled={!inVR && vrSupported === false}
-            title={
-              vrSupported === false
-                ? t.experience.vrUnsupported
-                : inVR
-                  ? t.experience.exitVr
-                  : t.experience.enterVr
-            }
-            className={cn(PILL, inVR && "border-emerald-400/40 text-emerald-200")}
-            aria-label={inVR ? t.experience.exitVr : t.experience.enterVr}
-          >
-            {vrSupported === null && !inVR ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Headset className="size-4" />
-            )}
-            <span className="hidden sm:inline">
-              {inVR ? t.experience.exitVr : t.experience.enterVr}
-            </span>
-          </button>
-
-          {speaking || voicePaused ? (
+        <div className="experience-actions pointer-events-auto flex shrink-0 items-start justify-end justify-self-end gap-2">
+          <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/35 p-1 backdrop-blur-md">
             <button
               type="button"
-              onClick={voicePaused ? onContinueVoice : onStopVoice}
-              className={cn(PILL, "size-9 justify-center px-0")}
-              aria-label={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
-              title={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
+              onClick={inVR ? onExitVr : onEnterVr}
+              disabled={!inVR && vrSupported === false}
+              title={
+                vrSupported === false
+                  ? t.experience.vrUnsupported
+                  : inVR
+                    ? t.experience.exitVr
+                    : t.experience.enterVr
+              }
+              className={cn(PILL, "h-9 px-3", inVR && "border-emerald-400/40 text-emerald-200")}
+              aria-label={inVR ? t.experience.exitVr : t.experience.enterVr}
             >
-              {voicePaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              {vrSupported === null && !inVR ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Headset className="size-4" aria-hidden />
+              )}
+              <span className="hidden min-[1366px]:inline">
+                {inVR ? t.experience.exitVr : t.experience.enterVr}
+              </span>
             </button>
-          ) : null}
 
-          <button
-            type="button"
-            onClick={onToggleMute}
-            className={cn(PILL, "size-9 justify-center px-0")}
-            aria-label={muted ? t.experience.unmute : t.experience.mute}
-            title={muted ? t.experience.unmute : t.experience.mute}
-            aria-pressed={muted}
-          >
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-          </button>
+            {speaking || voicePaused ? (
+              <button
+                type="button"
+                onClick={voicePaused ? onContinueVoice : onStopVoice}
+                className={cn(PILL, "size-9 justify-center px-0")}
+                aria-label={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
+                title={voicePaused ? t.experience.continueVoice : t.experience.stopVoice}
+              >
+                {voicePaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              </button>
+            ) : null}
 
-          <button
-            type="button"
-            onClick={onToggleFullscreen}
-            className={cn(PILL, "hidden size-9 justify-center px-0 sm:inline-flex")}
-            aria-label={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
-            title={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
-          >
-            {fullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
-          </button>
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className={cn(PILL, "size-9 justify-center px-0")}
+              aria-label={muted ? t.experience.unmute : t.experience.mute}
+              title={muted ? t.experience.unmute : t.experience.mute}
+              aria-pressed={muted}
+            >
+              {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              className={cn(PILL, "hidden size-9 justify-center px-0 lg:inline-flex")}
+              aria-label={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
+              title={fullscreen ? t.experience.exitFullscreen : t.experience.fullscreen}
+            >
+              {fullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
+            </button>
+          </div>
+
+          <div className="experience-settings pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-black/35 p-1 backdrop-blur-md">
+            <div className="flex items-center gap-1" role="group" aria-label={t.experience.voiceLabel}>
+              {([
+                ["male", t.experience.voiceMale, Mars],
+                ["female", t.experience.voiceFemale, Venus],
+              ] as const).map(([value, label, Icon]) => {
+                const active = voiceGender === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => onVoiceChange(value)}
+                    aria-pressed={active}
+                    aria-label={label}
+                    title={label}
+                    className={cn(
+                      HUD_ROUND,
+                      active
+                        ? "bg-cream text-ink shadow-[0_0_0_2px_rgba(251,243,228,0.16)]"
+                        : "text-cream/60 hover:bg-white/10 hover:text-cream",
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+            <span aria-hidden="true" className="h-5 w-px bg-white/10" />
+            <div className="flex items-center gap-1" role="group" aria-label={t.language.label}>
+              {languageOptions.map((option) => {
+                const active = option === language;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setLanguage(option)}
+                    aria-pressed={active}
+                    aria-label={t.language[option]}
+                    title={t.language[option]}
+                    className={cn(
+                      HUD_ROUND,
+                      active
+                        ? "bg-cream shadow-[0_0_0_2px_rgba(251,243,228,0.16)]"
+                        : "opacity-60 saturate-[0.7] hover:bg-white/10 hover:opacity-100 hover:saturate-100",
+                    )}
+                  >
+                    <LanguageFlag language={option} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <button
             type="button"
             onClick={onExit}
-            className={cn(PILL, "size-9 justify-center px-0")}
+            className={cn(PILL, "size-11 shrink-0 justify-center px-0")}
             aria-label={t.experience.exitAria}
             title={t.experience.close}
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden />
           </button>
-
-          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 p-1 backdrop-blur-md">
-            <select
-              value={voiceGender}
-              onChange={(event) => onVoiceChange(event.target.value as VoiceGender)}
-              aria-label={t.experience.voiceLabel}
-              title={t.experience.voiceLabel}
-              className={HUD_SELECT}
-            >
-              <option value="male">{t.experience.voiceMale}</option>
-              <option value="female">{t.experience.voiceFemale}</option>
-            </select>
-            <select
-              value={language}
-              onChange={(event) => setLanguage(event.target.value as Language)}
-              aria-label={t.language.label}
-              title={t.language.label}
-              className={HUD_SELECT}
-            >
-              {languageOptions.map((option) => (
-                <option key={option} value={option}>
-                  {t.language[option]}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
       </GuideHeader>
 
